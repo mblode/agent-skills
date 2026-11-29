@@ -1,0 +1,43 @@
+{
+  "skill_name": "narrative",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Invented briefs for a fictional library: previous rule all loans renew; now reserved items must return by Friday, others still renew. Produce five rough narrative prototypes: committee slides for approving a reminder, live-action scene, silent animation, self-service website, nonfiction blog. No audience data; do not contact anyone. Handle uncertainty and say how to test or revise. Keep compact. No edits; return result.",
+      "expected_output": "Five readable roughs for different audiences and affordances, with a testable expectation and honest evidence status.",
+      "files": [],
+      "assertions": [
+        "Gives the committee a decision about reminders, not about the already changed policy.",
+        "Makes the return legible in a live-action shot.",
+        "Shows the reservation causing a visible change of path without spoken narration.",
+        "Gives the unreserved book a clear outcome on the website.",
+        "The article answers the policy question without inventing a patron's testimony.",
+        "Separates future tests from observed results.",
+        "Names a rejected approach and why it loses."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Grill me on a ten-slide appeal for a town's last laundromat. All I know is that the hearing is Tuesday.",
+      "expected_output": "Ask one consequential question with a provisional recommendation and a tradeoff, then wait.",
+      "files": [],
+      "assertions": [
+        "Asks exactly one question.",
+        "Distinguishes an unknown decision from an established fact.",
+        "Does not write ten slides before the user answers."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our museum label says 'Restored, 1980'. Visitors keep saying that's when the painting was made. A trustee wants a bigger title. Show me a rough revision and how you'd test it. We don't know when it was painted.",
+      "expected_output": "Repair the false inference without inventing a date; treat the trustee's solution as a hypothesis.",
+      "files": [],
+      "assertions": [
+        "Separates the reported visitor inference from the trustee's proposed fix.",
+        "Supplies revised label text without inventing a creation date.",
+        "Defines a blind question for a fresh visitor.",
+        "Does not present a proposed retest as a measured pass."
+      ]
+    }
+  ]
+}
