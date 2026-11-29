@@ -23,7 +23,7 @@ Copy the fields you need. Keep the maker's prediction separate from the material
 
 ## Screen, debrief, hand off
 
-Reader sees version ___ only. Give a neutral task: “What's happening here?” or “Show me what you'd do next.” Let silence run. On completion: “What on the page or screen made you think that?” Keep exact replies separate from interpretation. Do not ask whether they understood the intended point.
+Reader sees version ___ only. Give a neutral task: “What's happening here?” or “Show me what you'd do next.” Let silence run. Ask which cue led to the answer. Only *after* that unaided read ask which moment they would keep and which lost them. A suggested cut can accidentally remove the moment that won the reader over. [Arndt's sample reader questionnaire](https://www.pandemoniuminc.com/s/LMS-Questionnaire_Aug2023.pdf) probes both likes and dislikes; the order here is our safeguard against priming, not his protocol.
 
 | Beat or location | Observation or exact words | Author's hypothesis | Optional fix suggested by a peer | Author's decision |
 | --- | --- | --- | --- | --- |

@@ -38,6 +38,17 @@
         "Defines a blind question for a fresh visitor.",
         "Does not present a proposed retest as a measured pass."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Everyone predicts the retired lighthouse keeper will relight the lamp, but nobody wants her to. I can afford one new board. Which should it be and how will I know it works?",
+      "expected_output": "Use the board to make the choice matter to a viewer who already understands what happens. Offer a blind test that distinguishes predicting the act from wanting it.",
+      "files": [],
+      "assertions": [
+        "Proposes one board that changes the reason to want the light, not simply its visibility.",
+        "Asks what the viewer hopes for separately from what they predict.",
+        "Does not claim a new audience screening occurred."
+      ]
     }
   ]
 }
