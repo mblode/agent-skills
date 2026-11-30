@@ -49,6 +49,83 @@
         "Asks what the viewer hopes for separately from what they predict.",
         "Does not claim a new audience screening occurred."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "The board already voted to trial late opening at one pool. Give me three slides asking them to pick Thursday or Friday. This will also circulate as a PDF without me.",
+      "expected_output": "A spoken sequence and a standalone decision slide that keep the choice of night distinct from approving the trial.",
+      "files": [],
+      "assertions": [
+        "Names the two-night decision on the slide, not just in the notes.",
+        "Separates what the room hears from what the PDF must carry.",
+        "Does not invent attendance numbers to justify a night."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "A silent two-shot film: the custodian puts a lost mitten on the fence so its owner can see it, but readers think she's throwing it away. We have the actor, one fence and a phone. Reboard it.",
+      "expected_output": "A shootable cue for intention, a comparison shot and a cold viewing task.",
+      "files": [],
+      "assertions": [
+        "Specifies what the camera sees the custodian do with the mitten.",
+        "Uses the existing person and location rather than adding narration or backstory.",
+        "Defines a neutral test of the apparent intention."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Make an animatic for a fictional two-bin sorting machine. The gate reads the notch in each tile, not its colour. Previous viewers think blue always goes left. No sound, one new test tile.",
+      "expected_output": "Timed poses that separate the two candidate rules and test transfer without relying on colour.",
+      "files": [],
+      "assertions": [
+        "Uses a tile for which colour and notch predict different bins.",
+        "Shows the notch affecting the gate before the destination.",
+        "Tests a prediction before showing the answer."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "People land directly on a shared booking receipt, see 'Cancelled' and think the whole festival is off. Only their own workshop booking was cancelled. Prototype the receipt and its next action.",
+      "expected_output": "An entry-independent receipt that scopes the change and offers a relevant action without making claims about other bookings.",
+      "files": [],
+      "assertions": [
+        "Names the cancelled object on the receipt.",
+        "Does not require the festival homepage to interpret the receipt.",
+        "Tests with the receipt as the first screen."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Write the rough of a factual blog answering 'Did the new filter fix our stream?' In this invented dataset the only reading is downstream, one week after installation. We have no baseline. Don't invent a quote.",
+      "expected_output": "A useful answer-led article that distinguishes a measurement from causal evidence.",
+      "files": [],
+      "assertions": [
+        "Tells skimmers what cannot be concluded.",
+        "Uses the missing baseline to explain the evidence limit.",
+        "Does not introduce an invented resident or hero."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "A relay team loses the race as written. The reserve runner has spent the film doing invisible work. Give the ending a payoff without changing the result or adding a speech.",
+      "expected_output": "A concrete final choice that pays off planted work while preserving the external loss.",
+      "files": [],
+      "assertions": [
+        "Keeps the loss on the scoreboard.",
+        "Specifies an earlier cue the final action pays off.",
+        "Distinguishes the relationship or value that changes from the race result."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "My short's theme is 'independence'. A restorer refuses help because asking before once cost her a commission. Test the argument and write the temptation at the end. Don't have her announce the theme.",
+      "expected_output": "A contestable claim, a defensible alternative and a costly choice expressed in conduct.",
+      "files": [],
+      "assertions": [
+        "Replaces the topic with a proposition someone could dispute.",
+        "Gives the old belief a credible reward in the final choice.",
+        "Shows who acts and what the action costs without a closing speech."
+      ]
     }
   ]
 }

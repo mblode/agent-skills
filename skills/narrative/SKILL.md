@@ -9,6 +9,8 @@ Use this to decide **what changes for the audience, and which beat earns that ch
 
 ## Run two diamonds
 
+This is our narrative workshop adaptation of the [Design Council's Double Diamond](https://www.designcouncil.org.uk/resources/framework-for-innovation/) and [Pixar's peer-review loop](https://www.youtube.com/watch?v=FBcwt3QlY_8&t=99s), not a studio's prescribed method.
+
 1. **Discover (open the problem).** From the brief, collect a fact, a plausible but wrong expectation, and a competing audience need. Separate evidence from conjecture. List at least two different questions the piece could answer. For a revision, work backward from the first place the audience got lost, not from the requested fix.
 2. **Define (close on a read).** Pick one audience in one situation. Write: “Going in, they expect __ because __. At __ they should infer __ from __. Afterwards they can __.” Name a wrong but plausible reading that would fail. Identify promises you cannot substantiate. Save this card out of view of testers.
 3. **Develop (open the solutions).** Draft two genuinely different ways to earn that inference: change point of view, reveal order or evidence, not adjectives. State the cost of each. Pick the cheapest contrast that could disprove the risk. Make the actual rough artifact, not a plan to make it.
@@ -21,8 +23,18 @@ Ask **one** consequential question, give your recommended answer and the tradeof
 
 ## What to return
 
-Give the decision card, rejected alternative, playable/readable rough, screening evidence (or an unrun test), one revision and its retest status. For non-fiction a process, comparison or contested claim can carry the change; do not invent a person or imply causation for dramatic effect.
+Give the decision card, rejected alternative, readable or playable rough, and screening evidence. If a read failed, include the changed cue and retest result. If no reader was available, deliver the rough and an explicitly unrun test rather than inventing a revision. A nonfiction piece can follow a process, comparison or contested claim without inventing a protagonist.
 
-- Read [Narrative bible](references/narrative-bible.md) when a beat is missing, an argument feels forced, or a source heuristic conflicts with the brief.
-- Use [Workshop sheets](references/workshop-sheets.md) when recording choices, screening a rough or handing off a revision.
-- Read [One change, five forms](references/five-forms.md) when choosing a prototype for a specific medium.
+## Pick a chapter, not the whole shelf
+
+| When you need to… | Read |
+| --- | --- |
+| Find the first broken inference or run the room | [Diagnostic bible](references/narrative-bible.md) or [workshop sheets](references/workshop-sheets.md) |
+| Repair a weak commitment, a sagging middle or an unearned reversal | [Beginnings and middles](references/beginnings-and-middles.md) |
+| Pay off a promise or test the argument behind a choice | [Endings](references/endings.md) or [theme as argument](references/theme-as-argument.md) |
+| Locate a missing turn without imposing a page count | [Danvers and Arndt crosswalk](references/story-map.md) |
+| Compare the same idea in five formats | [One change, five forms](references/five-forms.md) |
+| Rehearse a spoken reveal or a decision deck | [Slides and talks](references/slides-and-talks.md) |
+| Stage a choice in a shot or teach a relationship through motion | [Live action](references/live-action.md) or [animation](references/animation.md) |
+| Test an interaction state or an evidence-led claim | [Websites and product UI](references/website-product-ui.md) or [articles and blogs](references/articles-and-blogs.md) |
+| Take an agreed spine into film production without spending on a guess | [Video-studio handoff](references/studio-handoff.md) |

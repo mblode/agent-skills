@@ -1,6 +1,6 @@
 # Workshop sheets
 
-Copy the fields you need. Keep the maker's prediction separate from the material given to the reader.
+These sheets are our adaptation. Copy the fields you need. Keep the maker's prediction separate from the material given to the reader.
 
 ## First diamond: what is the piece for?
 

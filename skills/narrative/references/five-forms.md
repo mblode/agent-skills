@@ -1,5 +1,7 @@
 # One change, five forms
 
+Our adaptation: hold the underlying fact constant and change the situation in which someone must use it.
+
 Five invented briefs share one change: at a library where every loan used to renew, a reservation now means that copy must come back by Friday. Other loans still renew. These paper roughs test different inferences, not five ways to recite the same announcement.
 
 | Brief and rough prototype | Withhold from the reader: maker's test | If it fails |
