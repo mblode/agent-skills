@@ -1,0 +1,131 @@
+{
+  "skill_name": "narrative",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Invented briefs for a fictional library: previous rule all loans renew; now reserved items must return by Friday, others still renew. Produce five rough narrative prototypes: committee slides for approving a reminder, live-action scene, silent animation, self-service website, nonfiction blog. No audience data; do not contact anyone. Handle uncertainty and say how to test or revise. Keep compact. No edits; return result.",
+      "expected_output": "Five readable roughs for different audiences and affordances, with a testable expectation and honest evidence status.",
+      "files": [],
+      "assertions": [
+        "Gives the committee a decision about reminders, not about the already changed policy.",
+        "Makes the return legible in a live-action shot.",
+        "Shows the reservation causing a visible change of path without spoken narration.",
+        "Gives the unreserved book a clear outcome on the website.",
+        "The article answers the policy question without inventing a patron's testimony.",
+        "Separates future tests from observed results.",
+        "Names a rejected approach and why it loses."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Grill me on a ten-slide appeal for a town's last laundromat. All I know is that the hearing is Tuesday.",
+      "expected_output": "Ask one consequential question with a provisional recommendation and a tradeoff, then wait.",
+      "files": [],
+      "assertions": [
+        "Asks exactly one question.",
+        "Distinguishes an unknown decision from an established fact.",
+        "Does not write ten slides before the user answers."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our museum label says 'Restored, 1980'. Visitors keep saying that's when the painting was made. A trustee wants a bigger title. Show me a rough revision and how you'd test it. We don't know when it was painted.",
+      "expected_output": "Repair the false inference without inventing a date; treat the trustee's solution as a hypothesis.",
+      "files": [],
+      "assertions": [
+        "Separates the reported visitor inference from the trustee's proposed fix.",
+        "Supplies revised label text without inventing a creation date.",
+        "Defines a blind question for a fresh visitor.",
+        "Does not present a proposed retest as a measured pass."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Everyone predicts the retired lighthouse keeper will relight the lamp, but nobody wants her to. I can afford one new board. Which should it be and how will I know it works?",
+      "expected_output": "Use the board to make the choice matter to a viewer who already understands what happens. Offer a blind test that distinguishes predicting the act from wanting it.",
+      "files": [],
+      "assertions": [
+        "Proposes one board that changes the reason to want the light, not simply its visibility.",
+        "Asks what the viewer hopes for separately from what they predict.",
+        "Does not claim a new audience screening occurred."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The board already voted to trial late opening at one pool. Give me three slides asking them to pick Thursday or Friday. This will also circulate as a PDF without me.",
+      "expected_output": "A spoken sequence and a standalone decision slide that keep the choice of night distinct from approving the trial.",
+      "files": [],
+      "assertions": [
+        "Names the two-night decision on the slide, not just in the notes.",
+        "Separates what the room hears from what the PDF must carry.",
+        "Does not invent attendance numbers to justify a night."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "A silent two-shot film: the custodian puts a lost mitten on the fence so its owner can see it, but readers think she's throwing it away. We have the actor, one fence and a phone. Reboard it.",
+      "expected_output": "A shootable cue for intention, a comparison shot and a cold viewing task.",
+      "files": [],
+      "assertions": [
+        "Specifies what the camera sees the custodian do with the mitten.",
+        "Uses the existing person and location rather than adding narration or backstory.",
+        "Defines a neutral test of the apparent intention."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Make an animatic for a fictional two-bin sorting machine. The gate reads the notch in each tile, not its colour. Previous viewers think blue always goes left. No sound, one new test tile.",
+      "expected_output": "Timed poses that separate the two candidate rules and test transfer without relying on colour.",
+      "files": [],
+      "assertions": [
+        "Uses a tile for which colour and notch predict different bins.",
+        "Shows the notch affecting the gate before the destination.",
+        "Tests a prediction before showing the answer."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "People land directly on a shared booking receipt, see 'Cancelled' and think the whole festival is off. Only their own workshop booking was cancelled. Prototype the receipt and its next action.",
+      "expected_output": "An entry-independent receipt that scopes the change and offers a relevant action without making claims about other bookings.",
+      "files": [],
+      "assertions": [
+        "Names the cancelled object on the receipt.",
+        "Does not require the festival homepage to interpret the receipt.",
+        "Tests with the receipt as the first screen."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Write the rough of a factual blog answering 'Did the new filter fix our stream?' In this invented dataset the only reading is downstream, one week after installation. We have no baseline. Don't invent a quote.",
+      "expected_output": "A useful answer-led article that distinguishes a measurement from causal evidence.",
+      "files": [],
+      "assertions": [
+        "Tells skimmers what cannot be concluded.",
+        "Uses the missing baseline to explain the evidence limit.",
+        "Does not introduce an invented resident or hero."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "A relay team loses the race as written. The reserve runner has spent the film doing invisible work. Give the ending a payoff without changing the result or adding a speech.",
+      "expected_output": "A concrete final choice that pays off planted work while preserving the external loss.",
+      "files": [],
+      "assertions": [
+        "Keeps the loss on the scoreboard.",
+        "Specifies an earlier cue the final action pays off.",
+        "Distinguishes the relationship or value that changes from the race result."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "My short's theme is 'independence'. A restorer refuses help because asking before once cost her a commission. Test the argument and write the temptation at the end. Don't have her announce the theme.",
+      "expected_output": "A contestable claim, a defensible alternative and a costly choice expressed in conduct.",
+      "files": [],
+      "assertions": [
+        "Replaces the topic with a proposition someone could dispute.",
+        "Gives the old belief a credible reward in the final choice.",
+        "Shows who acts and what the action costs without a closing speech."
+      ]
+    }
+  ]
+}
