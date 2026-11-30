@@ -83,6 +83,12 @@ For hero text or page-header entrances, split content into sections (or words) a
 .animate-enter-section {
   --delay: 100ms;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter {
+    animation: none;
+  }
+}
 ```
 
 **Section-level JSX:**
