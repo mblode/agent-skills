@@ -18,6 +18,8 @@ Grouped by the class of time each one removes. For each lever: what must be true
 
 **Cache writes off the merge path.** `actions/cache` saves in the post-job phase, so a job on the chain that saves a cache finishes later than one that only restores. Save from a job off the chain (default-branch-only, or the shortest shard) and restore everywhere; moving one cache write off the chain saved 42 seconds per pull request and merge-queue entry (Linear, 2026). Turbo and Nx remote caches write on the chain too; check the write is cheap.
 
+**Report before teardown.** Post steps (cache saves, artifact uploads, container shutdown) run after the tests and before any dependent job starts. Report the verdict as the last real step and keep cleanup off the chain. One team reports before the runner exits and has later jobs poll for finished ones instead of waiting on `needs:` (Moab, 2026).
+
 **Inline trivial matrix jobs.** A job whose body is "read a file, emit a matrix" costs a runner allocation before its consumers start. Fold it into a step of the first real job when the consumer is one job.
 
 ## Setup
@@ -34,7 +36,9 @@ Grouped by the class of time each one removes. For each lever: what must be true
 
 **Service boot.** Start only the services the suite connects to, after checking nothing calls the ones you drop. Excluding containers saves their pulls, not the boot: database init and health waits are the rest, so predict from the step's log, not the container count.
 
-**Database schema.** Replaying every migration into a fresh database costs seconds per migration per container; a generated schema snapshot restores in one or two. Keep the replay in one place (one integration job) so a broken migration still fails somewhere.
+**Database schema.** Replaying every migration into a fresh database costs seconds per migration per container; a generated schema snapshot restores in one or two. Store the snapshot with its fixtures loaded, apply only the migrations the PR adds, and skip the step when the PR changes no schema (Moab, 2026). Squash old migrations so the replay that remains stays short. Keep the replay in one place (one integration job) so a broken migration still fails somewhere.
+
+**Persistent runner disk.** A runner you control can keep a volume between runs. Put a git mirror on it so checkout becomes a shallow fetch, and point Docker's data root at it so images are already there, with a separate job baking new ones. Read the images and source once before the tests so later reads hit the page cache. One team holds median CI under a minute on this plus parallelism (Moab, 2026). Hosted runners start empty, so this needs self-hosted or vendor runners.
 
 **Browser install.** Cache the Playwright browser directory on the lockfile hash and install only OS dependencies on a hit. The OS dependency step still costs time on every job; a runner image that has them, or a container job on the Playwright image, removes it.
 
@@ -43,6 +47,10 @@ Grouped by the class of time each one removes. For each lever: what must be true
 **Keep CI off the host that runs agents.** A self-hosted runner on the machine where agents build and test shares its cores and memory with them. Under load every check slows and some time out, and the timeouts read as flakes. Run CI on separate machines, or cap agent concurrency by measured load before blaming the suite.
 
 ## Execution
+
+**Profile setup and teardown before sharding.** Building test data often costs more than the assertions: in Rails, factory_bot records are slow and fixtures fast (HN discussion). Persist factory records with a flush instead of a commit. Import lazily, and defer import-time work such as ORM model compilation and route tables until first use. Turn off telemetry and unused test plugins in CI (Moab, 2026). Sharding a slow setup multiplies it.
+
+**Fork a warm process.** pytest-xdist starts each worker from scratch, so every worker imports the application again. Import and initialise it once, then call `gc.freeze()` so the collector stops touching the shared pages, and `fork` one worker per vCPU. One team moved from xdist to native forking on the way to sub-minute CI; its earlier pytest and xdist setup timed out after 3 hours on the same suite (Moab, 2026). Fork before any thread starts: a forked child keeps only the calling thread, and locks the others held stay locked.
 
 **Shard across jobs.** `vitest run --shard=1/2`, `playwright test --shard=1/2`, or a task-runner filter per workspace. Gain is the suite time divided by shards, minus one setup per shard; shard the suites whose duration exceeds the setup tax by a wide margin and put everything else in one. A step that also runs migrations or seeds cannot be sharded as it stands (every shard replays them, or races the others on one database); move the migration into a step the shards `need`.
 
@@ -56,21 +64,25 @@ Grouped by the class of time each one removes. For each lever: what must be true
 
 **Memory-bound tests in parallel worktrees.** When several agent worktrees run suites on one machine, memory runs out before CPU: every worker that type-checks while it transforms holds its own compiler program. Use a transpile-only transform (Vitest's default, `@swc/jest`, or ts-jest in transpile-only mode) and run the type checker once as its own step; cap workers per suite (`--maxWorkers=2`) when worktrees run concurrently. A worker killed for memory fails a random test, so read the exit code before calling it a flake.
 
-**Balancing shards.** Vitest and Playwright shard by file count, not by duration. Split the long files instead of writing a duration-balancing sequencer: a shard is only as fast as its longest file, and a file of a few hundred tests serializes one worker. After splitting its large files, one team moved from 4 to 8 shards and the critical job got about 19 percent faster and cheaper (Linear, 2026). More shards is not always faster: every shard repeats checkout, install and boot, so add one only when the slowest shard's execution time dwarfs that setup. Balancing so jobs finish together took one team's slowest job from 403 to 300 seconds (OpenClaw, 2026).
+**Balancing shards.** Vitest and Playwright shard by file count, not by duration. Split the long files first: a shard is only as fast as its longest file, and a file of a few hundred tests serializes one worker. After splitting its large files, one team moved from 4 to 8 shards and the critical job got about 19 percent faster and cheaper (Linear, 2026). More shards is not always faster: every shard repeats checkout, install and boot, so add one only when the slowest shard's execution time dwarfs that setup. Balancing so jobs finish together took one team's slowest job from 403 to 300 seconds (OpenClaw, 2026). Once the suite spans many runners, assign by recorded duration. Spread tests across runners using the last runs' timings, and within a runner give the longest remaining test to the next free worker. Hash-partition tests with no timing so the split stays deterministic. This keeps one team's CI flat as its test count grows (Moab, 2026).
 
-**Remote task cache.** Turbo or Nx remote caching turns a hit into a network fetch, a disk write, and a read by the next task, so a fully cached run on a hosted runner still takes real time. It pays for build outputs consumed downstream, less for test tasks whose only output is a pass. Without it, every task in CI is a miss and `turbo run test` is only a parallel runner.
+**Test selection is a trade.** Running only the tests a diff affects pays for speed with certainty. One team runs every unit test on every push because customers treat its data as their financial record, and reached sub-minute through parallelism alone (Moab, 2026). Compiled languages such as Rust rarely get under a minute without a remote build cache and incremental test selection (HN discussion).
+
+**Remote task cache.** Turbo or Nx remote caching turns a hit into a network fetch, a disk write, and a read by the next task, so a fully cached run on a hosted runner still takes real time. It pays for build outputs consumed downstream, less for test tasks whose only output is a pass. Without it, every task in CI is a miss and `turbo run test` is only a parallel runner. Run the same task runner locally and in CI, so both compute one input hash and share one cache (HN discussion).
 
 **Playwright workers.** `workers: 1` in CI is a correctness choice when specs share a database. Raise it only with per-worker fixtures, and measure `fullyParallel` on the real API before trusting it.
 
 ## Toolchain
 
-**Faster runners.** Standard hosted GitHub runners are two to four slow vCPUs on shared disks. Third-party runners (Blacksmith, Depot, Namespace, RWX, Sengi, or self-hosted) run the same YAML on faster CPUs and NVMe; one team measured jobs 34 percent faster on average and `tsc` 52 percent faster (Linear, 2026). It is a spend, so it is the user's call, made on one run of the unchanged pipeline on each. Measure after the split and setup work, because a faster machine shortens every job and hides which one was the problem.
+**Faster runners.** Standard hosted GitHub runners are two to four slow vCPUs on shared disks. Third-party runners (Blacksmith, Depot, Namespace, RWX, Sengi, or self-hosted) run the same YAML on faster CPUs and NVMe; one team measured jobs 34 percent faster on average and `tsc` 52 percent faster (Linear, 2026). It is a spend, so it is the user's call, made on one run of the unchanged pipeline on each. Measure after the split and setup work, because a faster machine shortens every job and hides which one was the problem. Time from push to first step counts as well. Profile runner start by size: one team's 16 vCPU runners start in 8 to 12 seconds, and two of them started sooner than one 32 vCPU machine (Moab, 2026).
 
 **Native TypeScript.** `tsgo` (`@typescript/native-preview`) cut one team's weekly median type-check by 73 percent (Linear, 2026). It does not support `baseUrl`, some `paths` shapes, `moduleResolution: node10` (usually inherited or defaulted rather than written in the tsconfig it fails on), or every `tsc -b` layout; check each tsconfig and keep `tsc` for the ones it refuses. The gain lands on the chain only when type-checking is on it.
 
 **Lint without the type graph.** Rules that build the program are the expensive ones. Oxlint and Biome run syntax-only rules in seconds; type-aware rules stay in a separate, sharded, or default-branch-only job.
 
-**Formatter scope.** `oxfmt --check .` or `prettier --check .` walks the whole tree. Check only files changed against the base on pull requests and the whole tree on the default branch.
+**Diff scope.** `oxfmt --check .`, `prettier --check .` and a full Semgrep scan walk the whole tree. Check only files changed against the base on pull requests and the whole tree on the default branch (Moab, 2026).
+
+**Python toolchain.** uv, ruff and ty replace pip, flake8 or black, and mypy; one team moved to them on the way to sub-minute CI (Moab, 2026). Time each against the tool it replaces on the same step.
 
 ## Image Build
 
@@ -89,6 +101,7 @@ Wall-clock and runner minutes move independently; the ledger writes both:
 - Splitting one 10-minute job into a 4-minute static job and three 5-minute shards takes the chain from 10 to 5 minutes and runner minutes from 10 to 19.
 - Excluding containers, caching browsers and `isolate: false` lower both.
 - A faster runner lowers wall-clock and may raise the bill per minute.
+- GitHub Actions bills each job rounded up to a whole minute, so twenty 20-second jobs bill 20 minutes where one batched job bills 7 (HN discussion). Fan out anyway when an author's waiting time costs more than the minutes.
 
 On a public repository with hosted runners, minutes are free and wall-clock is the only number. On a private one, or paid third-party runners, say what the extra minutes cost per month before choosing shards over shared state.
 
