@@ -71,6 +71,10 @@ Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training),
 - **[agent-skills-creator](./skills/agent-skills-creator/SKILL.md)**: Creates and audits skills by their added value, with portable workflows, a validator, and regression scenarios.
 - **[save-md](./skills/save-md/SKILL.md)**: Writes a named source as a markdown file the next turn can reread.
 
+### Capy
+
+- **[capy-team-setup](./skills/capy-team-setup/SKILL.md)**: Sets up a team's Capy with repo-first rules, one private head Captain per person, function Captains, read-only listeners and a morning digest.
+
 ## License
 
 MIT
