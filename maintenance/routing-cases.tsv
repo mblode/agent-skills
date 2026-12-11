@@ -1,0 +1,31 @@
+agent-ready-repo	Check whether a coding agent can safely change this repository.
+agent-ready-site	Make our public docs easier for agents to discover.
+agent-skills-creator	Write a new skill for reviewing invoices.
+agents-md	Verify the setup commands in AGENTS.md.
+app-verification	Add a repeatable verification harness to this app.
+autoship	Ship the remaining approved tasks autonomously.
+ax-audit	Audit the approval flow for agent users.
+chat-history	Find the earlier chat where we chose the database.
+ci-speedup	Shorten the critical path in CI.
+codebase-architecture	Map the module boundaries in this codebase.
+dx-audit	Audit the developer experience of this SDK.
+eli5	Explain this algorithm in plain English.
+ghostwriter	Draft a short email in my voice.
+multi-tenant-architecture	Design tenant isolation for a shared database.
+narrative	Find the story in these research notes.
+planning	Plan a migration in small testable slices.
+pr-babysitter	Watch this pull request and fix failing checks.
+pr-creator	Open a pull request for my branch.
+presentation-creator	Turn the workshop notes into slides.
+product-design	Design how a customer can undo an order.
+save-md	Save this article as Markdown.
+scaffold-cli	Scaffold a TypeScript command line package.
+scaffold-nextjs	Start a new Next.js project.
+seo	Diagnose the missing search snippets on our site.
+test-audit	Audit the test suite for redundant coverage.
+tidy	Review this diff and remove unnecessary complexity.
+typography-audit	Audit the font sizes and line spacing.
+ui-animation	Animate the menu opening and closing.
+ui-design	Design the settings screen.
+ui-verification	Check this page for overflow in a narrow browser.
+none	What is the capital of Finland?
