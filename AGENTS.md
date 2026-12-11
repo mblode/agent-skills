@@ -86,6 +86,7 @@ Run the validator on every skill you touch, and `python3 -m unittest discover -s
 
 ## Maintenance
 
+- Keep `maintenance/routing-cases.tsv` in sync with the catalogue. Add a public example prompt after a tab for each new skill. The offline test checks label coverage, not model choices.
 - When adding or removing a skill, add or remove its bullet under the matching category heading in `README.md`.
 - When renaming folders or reference files, grep all `SKILL.md` files for stale paths.
 - Verify counts and bullets with `skills/agent-skills-creator/scripts/validate.sh --all`. Don't count with `ls skills/ | wc -l`: git leaves empty directories behind when a skill moves out, which inflates it.
