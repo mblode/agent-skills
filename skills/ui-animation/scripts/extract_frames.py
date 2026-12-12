@@ -55,7 +55,7 @@ def run(cmd):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("video", help="path to the screen recording (mp4, mov, gif, ...)")
-    p.add_argument("outdir", help="directory for extracted frames (created if missing)")
+    p.add_argument("outdir", help="new directory to create for this pass")
     p.add_argument("--fps", type=int, default=DEFAULT_FPS, help=f"frames per second to sample (default {DEFAULT_FPS})")
     p.add_argument("--cols", type=int, default=DEFAULT_COLS, help=f"contact-sheet columns (default {DEFAULT_COLS})")
     p.add_argument("--start", type=float, default=None, help="window start in seconds (trim long recordings)")
@@ -66,7 +66,10 @@ def main():
 
     if not os.path.isfile(args.video):
         sys.exit(f"video not found: {args.video}")
-    os.makedirs(args.outdir, exist_ok=True)  # solve, don't punt: create it
+    try:
+        os.makedirs(args.outdir)
+    except FileExistsError:
+        sys.exit(f"{args.outdir} already exists; choose a new directory for this pass")
 
     # Trim as OUTPUT seeking (-ss/-t AFTER -i): frame-accurate, which matters for a
     # sub-second window. Input seeking (before -i) is faster but snaps to keyframes
