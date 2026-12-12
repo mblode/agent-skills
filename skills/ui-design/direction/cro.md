@@ -6,8 +6,7 @@ Landing page conversion strategy. Load when building or auditing marketing pages
 
 - [Persuasion principles](#persuasion-principles)
 - [Social proof patterns](#social-proof-patterns)
-- [Conversion benchmarks](#conversion-benchmarks)
-- [Voice of Customer research](#voice-of-customer-research)
+- [Copy brief](#copy-brief)
 - [Page length decision](#page-length-decision)
 
 ---
@@ -26,13 +25,9 @@ Cialdini's seven principles for landing pages. Each is a tool, not a trick; misu
 | **Scarcity** | Limited-time offers, remaining seats, closing deadlines | Fake countdown timers that reset on refresh; permanent "last chance" banners |
 | **Unity** | In-group language ("fellow founders"), shared identity framing | Exclusionary language that alienates adjacent audiences |
 
-Urgency (a subset of scarcity) lifts conversion substantially when real, and destroys credibility when fabricated.
-
 ---
 
 ## Social proof patterns
-
-Pages with social proof convert 34% better. Not all proof is equal.
 
 ### Credibility hierarchy
 
@@ -42,13 +37,13 @@ Highest to lowest trust:
 2. **Specific-outcome testimonials:** "Cut our reporting from 4 hours to 20 minutes." Named person, real photo, company.
 3. **X/Twitter testimonials:** publicly verifiable. Underused but high-trust because anyone can check.
 4. **Logo walls:** recognisable companies use the product. Less persuasive alone.
-5. **User counts:** "Join 50,000+ teams." Effective at scale, meaningless below ~1,000.
+5. **User counts:** state what you counted (active teams, not all signups).
 6. **Vague praise:** "Great product, love it!" Almost never moves the needle.
 
 ### Placement rules
 
 - **Near the CTA:** within one scroll of every conversion point.
-- **Above the fold:** 3-5 logos or one credibility stat; don't delay trust signals. Every logo, number, and quote must be real and checkable. If the product has none yet, leave the slot empty or show the product working; a fabricated logo strip is the single most common AI tell on a landing page.
+- **Above the fold:** use logos, numbers or quotes only when verified and cleared for publication. Otherwise show the product working or leave the slot empty.
 - **Adjacent to pricing:** testimonials matched to plan type reduce choice anxiety.
 - **After objection sections:** proof answers "but does it actually work?"
 
@@ -58,36 +53,15 @@ If a competitor could use the same testimonial unchanged, it's too generic. "Gre
 
 ---
 
-## Conversion benchmarks
+## Copy brief
 
-Median conversion rates by industry and channel:
+`ui-design` places the CTA and proof. Give `ghostwriter` these facts for the wording:
 
-| Segment | Median | Top quartile |
-|---------|--------|--------------|
-| All industries | 6.6-8.1% | 10%+ |
-| Financial services | 8.4% | 12%+ |
-| Legal services | 7.4% | 11%+ |
-| eCommerce | 4.3% | 8%+ |
-| Healthcare | 3.0-4.2% | 8-10% |
-| B2B SaaS (cold) | 1-3% | 5%+ |
+- Who the reader is and what the offer includes today.
+- The CTA destination and what happens there (a waitlist form records interest, not a signup for immediate access).
+- Each verified claim or quote cleared for publication, with its source and limits. Say when there's no publishable proof.
 
-| Traffic source | Average conversion |
-|----------------|-------------------|
-| Email campaigns | 19.3% |
-| Webinar pages | 22.3% |
-| Organic search | 4-6% |
-| Paid search | ~1.2% |
-| Paid social | 2-4% |
-
-Directional benchmarks, not targets. 3% for a $50K ACV product is a different business than 3% for a free trial.
-
-CRO tools report average ROI of 223%. AI-assisted A/B testing, common in mid-market, lifts median rates.
-
----
-
-## Voice of Customer research
-
-Copy research (mining reviews, tickets, and transcripts for the reader's exact words) is done here; the reader's words then go into `ghostwriter`'s copy brief.
+Use private research to identify objections. Summarise the concern without identifying details or customer wording. Keep speculative gains out of the brief. Measure changes against the page's own baseline for the same audience and action.
 
 ---
 
@@ -99,10 +73,10 @@ Short-form and long-form pages serve different situations. Decide by the reader'
 
 | Price | Complexity | Awareness | Recommended length |
 |-------|-----------|-----------|-------------------|
-| Low | Simple | High (warm traffic) | Short: under 125 words. 15% higher conversion. |
+| Low | Simple | High (warm traffic) | Short: under 125 words. |
 | Low | Simple | Low (cold traffic) | Medium: establish context, then convert. |
 | High | Complex | High | Medium-long: address objections, show proof. |
-| High | Complex | Low | Long: full persuasion sequence. Crazy Egg saw 363% lift. |
+| High | Complex | Low | Long: full persuasion sequence. |
 
 ### Short-form rules
 

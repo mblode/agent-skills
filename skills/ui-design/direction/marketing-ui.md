@@ -127,7 +127,7 @@ If deleting 30 percent of the copy improves the page, keep deleting.
 
 ## Conversion strategy
 
-For conversion-goal pages, load [cro.md](cro.md) (persuasion, social proof, benchmarks, page length), [testing.md](testing.md) (experiment planning), and [modern.md](modern.md) (mobile, speed, personalisation, microcopy). Below are the track-level layout decisions; the references cover the psychology and the numbers.
+For conversion-goal pages, load [cro.md](cro.md) for proof placement and the copy brief, [testing.md](testing.md) for experiments and [modern.md](modern.md) for mobile behaviour.
 
 ### Conversion-aware layout
 
