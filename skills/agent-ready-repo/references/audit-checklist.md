@@ -74,6 +74,7 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 | 4.6 | Seed and accounts | Seed is deterministic and idempotent; test accounts per role | `app-verification` |
 | 4.7 | Worktree isolation | Two worktrees verify at once; a worktree with no slot is refused | `app-verification` `worktree-isolation.md` |
 | 4.8 | Repro before fix | Bug PRs carry a repro and a failing test | `app-verification` `bug-handoff.md` |
+| 4.9 | Monorepo changes reach consumers | Trace one workspace change. Both local and CI runs cover affected consumers, by selection or the full suite (P10, P11). Single project: `n/a`. | `monorepo.md` |
 
 ## 5. Agent instructions
 
@@ -113,7 +114,7 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 | # | Rule | Check | Owner |
 |---|---|---|---|
 | 8.1 | Strict compiler | The base tsconfig has the flags in P2 | `build-playbook.md` |
-| 8.2 | One package manager | A guard names the replacement for any other manager or runner (P6) | `build-playbook.md` |
+| 8.2 | One package manager per toolchain | A guard names the replacement for any competing manager or runner (P6). | `build-playbook.md` |
 | 8.3 | Env in one place | Runtime code reads env only through `env.ts`; `.env.example` lists every key | `codebase-architecture` `guardrail-tooling.md` |
 | 8.4 | Pins have reasons | Every override, pin and patch has a written reason (P6) | `build-playbook.md` |
 | 8.5 | Migrations immutable | CI fails an edit to a shipped migration (P6) | `build-playbook.md` |
@@ -136,14 +137,14 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 ```markdown
 Agent-friendly audit: <repo> @ <sha>   <passed>/<applicable> rows
 
-| Section | Verdict | Passed | Gaps filed |
+| Section | Verdict | Passed | Gaps |
 |---|---|---|---|
 | 1. Codebase shape | partial | 5/7 | #<n>, #<n> |
-| 4. Verification | fail | 2/8 | #<n> |
+| 4. Verification | fail | 2/9 | #<n> |
 
 Gaps (highest leverage first):
 - 4.2 No verify command; every change needs a person to check it. #<n>
 - 2.3 Router boundary message says "not allowed" with no fix. #<n>
 ```
 
-File each gap in the repo's tracker titled `<row id>: <rule>`, with the row's check as the done condition and the playbook step or owner in the body.
+Title each proposed task `<row id>: <rule>`, with the row's check as the done condition and the playbook step or owner in the body. Add tracker links only when filed.

@@ -1,7 +1,7 @@
 ---
 name: agent-ready-repo
 description: >-
-  For a codebase: makes it safe for agents to work in by building the guardrails, AGENTS.md, verification and laws they need, or audits a repo against the catalogue and fixes the top gap. Use when asked to "make this repo agent-friendly", "set up a repo for agents", "audit this for agents", or "agents keep making the same mistake". For a public website or docs site use agent-ready-site.
+  Builds or audits a repo's guardrails and verification for coding agents. Use when asked "what makes a monorepo agent-friendly?", "make this repo agent-friendly" or "agents keep making the same mistake". For a public website or docs site use agent-ready-site.
 ---
 
 # Agent ready repo
@@ -18,6 +18,7 @@ The build order comes from a production monorepo of dozens of apps written mostl
 
 | File | Read when |
 |------|-----------|
+| `references/monorepo.md` | Any mode with multiple workspaces, or when asked what an ideal agent-friendly monorepo looks like. Trace one change through its consumers. Skip for a single project. |
 | `references/build-playbook.md` | Build mode, or Apply mode when the gap is a missing step: the ordered steps, each with the incident behind it, its check and its owner |
 | `references/audit-checklist.md` | Audit mode: rule, check and owner per row, and the verdict rules |
 | `references/doctrine.md` | Explain mode: worked examples of each rule in a real repo |
@@ -28,7 +29,7 @@ The build order comes from a production monorepo of dozens of apps written mostl
 
 - **Build:** walk `references/build-playbook.md` in order, skipping steps the repo already passes (check each with its audit row first). Each step lands green with its existing violations fixed or listed, and is proven to bite. Done when the repo's one `check` command exits 0, a planted violation of every guard added fails with a message naming the fix, and the plants are reverted.
 - **Explain:** find the section, state the rule, why it applies to this code, the check that would prove it, and the owner to read next. Done when all four are in the answer.
-- **Audit:** score every section with `references/audit-checklist.md`, a verdict per section with evidence per row, then file each gap in the repo's tracker with the row's check as its done condition. Done when every section has a verdict and every gap has a task.
+- **Audit:** score every section with `references/audit-checklist.md`. Give a verdict per section and evidence per row. List each gap with the row's check as its done condition. File tasks only when authorised.
 - **Apply:** pick the highest-leverage gap: first anything blocking verification, then the highest ladder rung that stops a recurring mistake, then the rest. Fix it by its owner's method, prove it (a planted violation fails, the check passes), and delete any prose the fix replaces. Done when the row's check passes in the working tree.
 
 ## The catalogue
@@ -88,7 +89,7 @@ Owners: `app-verification` `worktree-isolation.md`; `ci-speedup`; `tidy`; `test-
 
 ### 8. Stack
 The stack decides how much an agent can get wrong silently.
-- Strictest compiler settings, branded ids, row-level security, one package manager, env read in one file, pinned versions with written reasons.
+- Strictest compiler settings, branded ids, row-level security. One package manager per toolchain, env read in one file, pinned versions with written reasons.
 Owners: `codebase-architecture` `stack-defaults.md`; `references/build-playbook.md`.
 
 ### 9. Tools and CLIs agents use
@@ -102,7 +103,7 @@ Owners: `agent-ready-site`; `seo`.
 
 ## Permissions
 
-Explain and Audit are read-only: reading files and running the repo's own check, test and doctor commands change nothing, so run them freely. Build and Apply edit the working tree and rerun checks until green without asking. A change that loosens a law, a guard's config, an exception list or CI goes to a person for review; adding or tightening one does not.
+Explain and Audit are read-only. Run non-mutating local checks freely. Use existing tests or logs for planted failures. Build and Apply can edit the working tree and rerun checks on disposable fixtures until green. Deploys and other external writes need separate permission. Loosening a law or guard needs human review, as does widening an exception list or weakening CI. Adding or tightening a guard does not.
 
 ## Gotchas
 
