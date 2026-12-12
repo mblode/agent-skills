@@ -38,6 +38,10 @@ check() {
   if [ "$4" -eq 0 ]; then record PASS "$1" "$2" ""; else record FAIL "$1" "$2" "$3"; fi
 }
 
+check_list() {
+  if [[ $3 == *[![:space:]]* ]]; then record FAIL house "$1" "$2$3"; else record PASS house "$1" ""; fi
+}
+
 validate_skill() {
   skill_dir="${1%/}"
   name="$(basename "$skill_dir")"
@@ -145,24 +149,28 @@ validate_skill() {
   # which made this check pass and the kebab check miss the very name it exists
   # to catch. Process substitution, not a pipe, so $orphans survives the loop.
   orphans=""
+  no_toc=""
   while IFS= read -r -d '' f; do
-    base="$(basename "$f")"
+    base="${f##*/}"
     named=0
     # Grep each root .md itself. `find -exec grep {} +` hits ARG_MAX (and
     # sandboxes that deny sysconf(_SC_ARG_MAX)), which made every file look
     # unreachable even when SKILL.md named it. -F so a dot is literal.
     for root_md in "$skill_dir"/*.md; do
       [ -f "$root_md" ] || continue
-      [ "$(basename "$root_md")" = "NOTICE.md" ] && continue
+      [ "${root_md##*/}" = "NOTICE.md" ] && continue
       if grep -qF -- "$base" "$root_md"; then
         named=1
         break
       fi
     done
     [ "$named" -eq 1 ] || orphans="$orphans $base"
+
+    fl=$(wc -l <"$f" | tr -d ' ')
+    [ "${fl:-0}" -le 100 ] && continue
+    head -20 "$f" | grep -qiE '^#{2,3} (contents|table of contents)' || no_toc="$no_toc $base:${fl}L"
   done < <(find "$skill_dir" -name '*.md' -not -name 'SKILL.md' -not -path '*/rules*' -not -path "$skill_dir/evals/*" -print0 2>/dev/null)
-  check house all-md-reachable "unreachable from SKILL.md or a root track file:$orphans" \
-    "$(printf '%s' "$orphans" | wc -w | tr -d ' ')"
+  check_list all-md-reachable "unreachable from SKILL.md or a root track file:" "$orphans"
 
   if [ -d "$skill_dir/references" ]; then
 
@@ -171,29 +179,19 @@ validate_skill() {
     chains=""
     for f in "$skill_dir"/references/*.md; do
       [ -f "$f" ] || continue
-      self="$(basename "$f")"
+      self="${f##*/}"
       for g in "$skill_dir"/references/*.md; do
-        other="$(basename "$g")"
+        other="${g##*/}"
         [ "$self" = "$other" ] && continue
         grep -qiE "\b(load|read)\b[^.]*$other" "$f" && chains="$chains $self->$other"
       done
     done
-    check house no-reference-chains "imperative chain:$chains" "$(printf '%s' "$chains" | wc -w | tr -d ' ')"
+    check_list no-reference-chains "imperative chain:" "$chains"
   else
     record SKIP house references-linked "no references/ folder"
   fi
 
-  # TOC on long references and track files. Rule files are exempt: _template.md
-  # fixes their schema, so they are single-topic by construction and a TOC there
-  # is noise, not navigation.
-  no_toc=""
-  while IFS= read -r -d '' f; do
-    fl=$(wc -l <"$f" | tr -d ' ')
-    [ "${fl:-0}" -le 100 ] && continue
-    head -20 "$f" | grep -qiE '^#{2,3} (contents|table of contents)' || no_toc="$no_toc $(basename "$f"):${fl}L"
-  done < <(find "$skill_dir" -name '*.md' -not -name 'SKILL.md' -not -path '*/rules*' -not -path "$skill_dir/evals/*" -print0 2>/dev/null)
-  check house toc-over-100-lines "over 100 lines with no Contents heading:$no_toc" \
-    "$(printf '%s' "$no_toc" | wc -w | tr -d ' ')"
+  check_list toc-over-100-lines "over 100 lines with no Contents heading:" "$no_toc"
 
   # Fixture repositories keep the real names of the files they model (AGENTS.md, README.md).
   # bash 3.2 mis-parses `case` inside $( ), so build this in the current shell.
@@ -204,7 +202,7 @@ validate_skill() {
     if [ "$b" = "SKILL" ] || [ "$b" = "NOTICE" ] || [ "$b" = "_sections" ] || [ "$b" = "_template" ]; then continue; fi
     printf '%s' "$b" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || bad_names="$bad_names ${b// /<space>}"
   done < <(find "$skill_dir" -name '*.md' -not -path "$skill_dir/evals/fixtures/*" -print0 2>/dev/null)
-  check house kebab-case-filenames "not kebab-case:$bad_names" "$(printf '%s' "$bad_names" | wc -w | tr -d ' ')"
+  check_list kebab-case-filenames "not kebab-case:" "$bad_names"
 
   # Root-level track files belong to the simple/hub pattern only.
   root_md=$(find "$skill_dir" -maxdepth 1 -name '*.md' -not -name 'SKILL.md' -not -name 'NOTICE.md' 2>/dev/null | wc -l | tr -d ' ')
@@ -241,9 +239,8 @@ validate_skill() {
       done
       [ "$matched" -eq 0 ] && bad_prefix="$bad_prefix $b"
     done
-    check house rules-prefix-in-sections "prefix not in $rname/_sections.md:$bad_prefix" \
-      "$(printf '%s' "$bad_prefix" | wc -w | tr -d ' ')"
-    check house rules-frontmatter "no frontmatter:$no_fm" "$(printf '%s' "$no_fm" | wc -w | tr -d ' ')"
+    check_list rules-prefix-in-sections "prefix not in $rname/_sections.md:" "$bad_prefix"
+    check_list rules-frontmatter "no frontmatter:" "$no_fm"
   done
 
   # Counts stated in the SKILL.md BODY (priority tables, gotchas) drift too, and
@@ -263,8 +260,7 @@ validate_skill() {
     for n in $(grep -oE '[0-9]+ rules' "$md" | grep -oE '^[0-9]+' | sort -u); do
       case "$valid" in *" $n "*) ;; *) stale="$stale $n" ;; esac
     done
-    check house rules-body-counts "SKILL.md states a rule count matching no folder, prefix, or total:$stale" \
-      "$(printf '%s' "$stale" | wc -w | tr -d ' ')"
+    check_list rules-body-counts "SKILL.md states a rule count matching no folder, prefix, or total:" "$stale"
   fi
 
   if [ "$found_rules" -eq 1 ]; then
@@ -287,7 +283,7 @@ validate_skill() {
 
   # --- hygiene ---
   aux="$(find "$skill_dir" -maxdepth 1 \( -name 'README.md' -o -name 'CHANGELOG.md' -o -name 'INSTALLATION_GUIDE.md' \) -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
-  check house no-auxiliary-docs "auxiliary docs in the skill folder: $aux" "$(printf '%s' "$aux" | wc -w | tr -d ' ')"
+  check_list no-auxiliary-docs "auxiliary docs in the skill folder: " "$aux"
 
   # Only a real command line counts. Prose warning against cp -R is correct content.
   n=$(grep -rhE '^[[:space:]]*cp -R.*\.claude/skills' "$skill_dir" 2>/dev/null | wc -l | tr -d ' ')
@@ -367,7 +363,7 @@ validate_skill() {
         stale="$stale $rname(use:${rreplacement:-none})"
       fi
     done <"$retired_file"
-    check house no-retired-names "names a retired skill:$stale" "$(printf '%s' "$stale" | wc -w | tr -d ' ')"
+    check_list no-retired-names "names a retired skill:" "$stale"
   else
     record SKIP house no-retired-names "no maintenance/retired-names.tsv"
   fi
@@ -385,10 +381,10 @@ validate_skill() {
       # A bare word like `url` is a prose placeholder, not a path.
       case "$target" in *.*|*/*) ;; *) continue ;; esac
       [ -n "$target" ] || continue
-      [ -e "$dir/$target" ] || dead="$dead $(basename "$f")->$target"
+      [ -e "$dir/$target" ] || dead="$dead ${f##*/}->$target"
     done < <(perl -ne 'next if /^\s*```/ ... /^\s*```/; while (/\]\(([^)\s]+)\)/g) { print "$1\n" }' "$f")
   done < <(find "$skill_dir" -name '*.md' -not -path "$skill_dir/evals/fixtures/*" -print0 2>/dev/null)
-  check house md-links-resolve "link target missing:$dead" "$(printf '%s' "$dead" | wc -w | tr -d ' ')"
+  check_list md-links-resolve "link target missing:" "$dead"
 
   fi
 
