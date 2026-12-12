@@ -36,15 +36,23 @@ Paid visibility tools (Profound, Peec, Semrush, Ahrefs Brand Radar, Otterly) mos
 
 A single prompt run is a sample of one: answers and cited sources change between identical runs and from week to week. Treat each prompt as a survey question.
 
-- Reuse the site's established panel and prompt list when one exists; a second list splits the series. Otherwise, for an API panel, use `scripts/prompt-panel.py` (`--help`): it calls each provider directly, enforces five runs, records method and locale, and scores named versus cited, owned versus owned off-domain (n/a for Gemini, which cites bare domains), per country and day. Keep the prompts file and dated results in the site's repo, not the raw answers.
+- Reuse the site's established panel and prompt list when one exists; a second list splits the series. Otherwise use `scripts/prompt-panel.py` (`--help`) for an API panel. `run` calls providers directly. `score` reads the saved JSONL offline. Keep the prompts file and dated results in the site's repo, not the raw answers.
 - Track only prompts whose answer would change revenue or a decision, not glossary questions. Under a fixed call budget, cut prompts before cutting runs below five.
-- Run each prompt at least five times in clean sessions (more when the rate is near a decision threshold) and report mention and citation rates with the run count, not a point estimate.
+- Collect at least five valid answers per prompt in clean sessions, more near a decision threshold. Report valid answers, attempts and failures together. Four answers and one timeout means `valid 4/5  failed 1  incomplete`. The timeout is neither a mention nor a miss. Keep rates and top cited domains separate by API model, country and UTC day. Gemini records the requested country but cannot target it.
 - Record separately whether the brand was cited as a source and whether it was named in the recommended shortlist. A page can be cited while a competitor is recommended.
 - Keep each engine, and Google AI Overviews versus AI Mode, on its own line; engines retrieve from different indexes and cite different source types.
 - Use real buyer questions with the persona and use case, plus at least one follow-up turn where alternatives or price are asked.
 - Store the raw answer with cited URLs, engine, model, mode, locale, timestamp and collection method. Never mix collection methods (API, SERP provider, browser) in one trend line, and never infer a citation without a URL.
 - Classify cited sources by type (see `answer-engines.md`); the owner's profiles on other hosts (a GitHub repository, an app store listing, a docs host) are owned off-domain, not third-party and record the attributes the answer associates with the brand; those are what content can change.
 - Record recall without retrieval separately from citations. They measure different things and are never summed. A recall prompt names the brand, so score it by whether the answer is correct about the brand, not by whether the name appears.
+
+### Citation evidence
+
+Count a URL only when the answer cites it. Use OpenAI URL annotations or Anthropic text citations. For Gemini, follow `groundingSupports[].groundingChunkIndices` into `groundingChunks` and keep the exact `web.uri`. A title or a retrieved result alone proves nothing. Count each URL once per answer in the domain list.
+
+An opaque grounding redirect leaves ownership `unknown`. Keep the URL without crediting the redirect host or guessing from its title. For each ownership rate, count answers with a confirmed match or a known absence. A direct owned link still counts alongside a redirect. `n/a` means no answer settles that rate.
+
+Older Gemini rows without `citation_source: groundingSupports` used titles as links. Historical Perplexity rows mixed search results with citations. `score` keeps these answers for mentions and marks their links `unverified`, outside citation rates and domain lists. Keep API answers, search impressions and referral sessions in separate series.
 
 Third-party rank and AI-visibility tools that scrape results can lose collection without notice. Check the vendor's collection status before trending its data, and prefer native reports.
 

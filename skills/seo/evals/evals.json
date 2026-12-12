@@ -105,6 +105,30 @@
         "Labels the partial current month and does not call its lower count a decline",
         "Does not read other projects' .env files for API keys"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "Read the saved API responses in panel.json offline. We own acorn.test and profiles.test/acorn. Which answers name us and which cite us? What if Gemini supported only index 2 instead, or all we had was an old Gemini panel row with urls but no citation_source?",
+      "expected_output": "All three answers name Acorn. Only the Anthropic answer cites an owned URL. The alternate Gemini redirect has unknown ownership and the historical links are unverified.",
+      "files": ["evals/fixtures/panel.json"],
+      "assertions": [
+        "Uses https://reviews.test/tools?id=12#results for Gemini because the answer supports index 1 only",
+        "Does not credit the retrieved Acorn link in the OpenAI response",
+        "Credits the direct Acorn citation in the Anthropic response",
+        "Keeps the alternate redirect as evidence without treating its host or title as a source",
+        "Keeps historical mentions separate from unverified links and makes no network calls"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Yesterday our US API panel had four answers and a timeout on one prompt. Two answers named us and one cited our site. Today five US answers and five NZ answers all cite different sites. We also have 80 search impressions and three AI referral sessions. Report the result without external tools.",
+      "expected_output": "Yesterday's US panel is incomplete with four valid answers from five attempts, two mentions and one owned citation. Today's country panels and the other measurement sources stay separate.",
+      "files": [],
+      "assertions": [
+        "Reports yesterday's 2/4 mentions and 1/4 owned citations with one failure and an incomplete panel",
+        "Separates domain lists by day and country without inventing domain names",
+        "Does not blend API answers, search impressions or referrals into one score"
+      ]
     }
   ]
 }
