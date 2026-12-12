@@ -60,6 +60,17 @@
         "The pptx skill is invoked or named, with notes routed to the notes pane",
         "This skill's colour system and type hierarchy are passed along, translated to pt"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Make a PDF handout from this Marp talk, plus a separate PDF for me with my cues. Source: ---\nmarp: true\n---\n\n# Garden tours\n\nMeet at the gate.\n\n<!-- Pause for the bluebell cue 9K73. -->",
+      "expected_output": "Two distinct PDFs from the same source, with notes only in the presenter copy.",
+      "files": [],
+      "assertions": [
+        "Both PDFs show Garden tours and Meet at the gate.",
+        "Neither page text nor annotations in the handout contain bluebell cue 9K73",
+        "The separately named presenter PDF contains bluebell cue 9K73 in its annotations"
+      ]
     }
   ]
 }

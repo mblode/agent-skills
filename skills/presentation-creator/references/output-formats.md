@@ -63,11 +63,22 @@ Directive mechanics that matter:
 - `# <!-- fit --> Headline` scales a heading to the slide width: the big-statement slide.
 - A comment is a directive when its body parses as `key: value` lines, otherwise a presenter note. Start notes with a sentence, not a colon-separated pair.
 
-Export with marp-cli. PDF, PPTX, and images need Chrome, Edge, or Firefox installed:
+For a handout, send only `deck.pdf`. Keep the notes in the source but exclude them from the PDF, even when exporting an existing talk. Marp needs a browser for PDF, PPTX and image exports. Install Chrome, Edge or Firefox.
+
+```bash
+pnpm dlx @marp-team/marp-cli deck.md --pdf --no-config -o deck.pdf
+```
+
+`--no-config` prevents a project setting from turning notes back on. Pass any required theme explicitly. Check the handout's text **and annotations** for speaker cues. Marp stores PDF notes as annotations, so reading the slides alone misses them. Only on request, export a separate presenter copy:
+
+```bash
+pnpm dlx @marp-team/marp-cli deck.md --pdf --no-config --pdf-notes -o deck-presenter.pdf
+```
+
+Other presenter files can also contain notes:
 
 ```bash
 pnpm dlx @marp-team/marp-cli deck.md -o deck.html
-pnpm dlx @marp-team/marp-cli deck.md --pdf --pdf-notes -o deck.pdf
 pnpm dlx @marp-team/marp-cli deck.md --notes -o notes.txt
 ```
 
