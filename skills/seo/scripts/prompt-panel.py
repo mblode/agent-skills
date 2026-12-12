@@ -4,20 +4,24 @@
   prompt-panel.py run PROMPTS.json OUT.jsonl [--engines openai,claude,gemini] [--runs 5] [--country US]
   prompt-panel.py score PROMPTS.json OUT.jsonl
 
-PROMPTS.json: {"brand": "Done Bear", "match": "done\\\\s?bear",
-               "owned": ["donebear.com"], "owned_off_domain": ["github.com/mblode/donebear"],
+PROMPTS.json: {"brand": "Acorn", "match": "acorn",
+               "owned": ["acorn.test"], "owned_off_domain": ["profiles.test/acorn"],
                "prompts": [{"kind": "category" | "recall", "q": "..."}]}
 
 Every series is an API series ("OpenAI API", not "ChatGPT"); never trend it with app or SERP data.
 Keys come from the environment only: OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY.
 Each provider is called directly, because a model gateway can drop citations. Perplexity is not
 supported: Sonar Chat Completions ended on 2026-09-27 and its replacement is not ported.
-Gemini cites bare domains, so its owned off-domain count is reported as n/a.
+Scoring is offline. Gemini redirects have unknown ownership. Older Gemini and Perplexity
+rows lack citation evidence, so only their answer text counts.
 """
 import argparse, collections, json, os, re, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.parse import urlparse
+
+
+MIN_RUNS = 5
 
 
 def post(url, body, headers, timeout=180):
@@ -42,6 +46,8 @@ def openai(q, country):
              {"model": "gpt-5.5", "input": q, "reasoning": {"effort": "low"},
               "tools": [{"type": "web_search", "user_location": {"type": "approximate", "country": country}}]},
              {"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]})
+    if d.get("status", "completed") != "completed":
+        raise RuntimeError(f"incomplete answer: status {d['status']}")
     text, urls = "", []
     for item in d.get("output", []):
         if item.get("type") == "message":
@@ -72,12 +78,20 @@ def gemini(q, country):
              {"contents": [{"parts": [{"text": q}]}], "tools": [{"google_search": {}}]},
              {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
     c = d["candidates"][0]
+    if c.get("finishReason", "STOP") != "STOP":
+        raise RuntimeError(f"incomplete answer: finishReason {c['finishReason']}")
     text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
-    # Grounding URIs are redirects; the chunk title carries the source domain.
-    urls = ["https://" + ch["web"]["title"] + "/"
-            for ch in c.get("groundingMetadata", {}).get("groundingChunks", []) if (ch.get("web") or {}).get("title")]
-    return "Gemini API gemini-flash-latest + Google Search grounding (no locale control)", text, urls
-
+    metadata = c.get("groundingMetadata") or {}
+    chunks = metadata.get("groundingChunks") or []
+    urls = []
+    for support in metadata.get("groundingSupports") or []:
+        for i in support.get("groundingChunkIndices") or []:
+            if type(i) is not int or not 0 <= i < len(chunks):
+                continue
+            uri = (chunks[i].get("web") or {}).get("uri")
+            if isinstance(uri, str) and uri.strip():
+                urls.append(uri)
+    return "Gemini API gemini-flash-latest + Google Search grounding (no locale control)", text, list(dict.fromkeys(urls))
 
 
 ENGINES = {"openai": (openai, "OPENAI_API_KEY"), "claude": (claude, "ANTHROPIC_API_KEY"),
@@ -85,7 +99,8 @@ ENGINES = {"openai": (openai, "OPENAI_API_KEY"), "claude": (claude, "ANTHROPIC_A
 
 
 def run(a):
-    spec = json.load(open(a.prompts))
+    with open(a.prompts) as f:
+        spec = json.load(f)
     engines = a.engines.split(",")
     missing = [e for e in engines if e not in ENGINES or not os.environ.get(ENGINES[e][1])]
     if missing:
@@ -100,6 +115,10 @@ def run(a):
                "country": a.country, "method": "api", "ts": datetime.now(timezone.utc).isoformat()}
         try:
             rec["model"], rec["text"], rec["urls"] = ENGINES[e][0](p["q"], a.country)
+            if not rec["text"].strip():
+                raise RuntimeError("empty answer")
+            if e == "gemini":
+                rec["citation_source"] = "groundingSupports"
         except Exception as ex:
             rec["error"] = str(ex)
         with lock, open(a.out, "a") as f:
@@ -109,42 +128,83 @@ def run(a):
         list(ex.map(job, jobs))
 
 
+def source(url, owned, off):
+    try:
+        p = urlparse(url)
+        host = (p.hostname or "").removeprefix("www.")
+    except ValueError:
+        return None, "unknown"
+    if (p.scheme not in ("http", "https") or not host or any(ch.isspace() for ch in url)
+            or host == "vertexaisearch.cloud.google.com" or p.path.startswith("/grounding-api-redirect/")
+            or (host == "google.com" and p.path == "/url")):
+        return None, "unknown"
+    if any(host == o or host.endswith("." + o) for o in owned):
+        return host, "owned"
+    path = (host + p.path.lower()).rstrip("/")
+    if any(path == o or path.startswith(o + "/") for o in off):
+        return host, "owned_off_domain"
+    return host, "other"
+
+
+def api_panels(path):
+    panels = collections.defaultdict(list)
+    with open(path) as f:
+        for line in f:
+            r = json.loads(line)
+            if r.get("method", "api") != "api":
+                continue
+            day = r.get("ts", "")[:10] or "undated"
+            engine = (r.get("engine") or r["model"].split()[0]).lower()
+            panels[day, r.get("country", "unset"), engine, r["kind"], r["prompt"]].append(r)
+    return panels
+
+
 def score(a):
-    spec = json.load(open(a.prompts))
+    with open(a.prompts) as f:
+        spec = json.load(f)
     match = re.compile(spec["match"], re.I)
-    owned = tuple(spec.get("owned", []))
+    owned = tuple(o.lower() for o in spec.get("owned", []))
     off = tuple(o.lower().rstrip("/") for o in spec.get("owned_off_domain", []))
-
-    def kind_of(u):
-        p = urlparse(u); h = p.netloc.lower().removeprefix("www.")
-        if any(h == o or h.endswith("." + o) for o in owned): return "owned"
-        s = (h + p.path.lower()).rstrip("/")
-        if any(s == o or s.startswith(o + "/") for o in off): return "owned_off_domain"
-        return "other"
-
-    recs = [json.loads(l) for l in open(a.out)]
-    errors = sum("error" in r for r in recs)
-    agg = collections.defaultdict(lambda: collections.Counter())
+    agg = collections.defaultdict(collections.Counter)
     cited = collections.defaultdict(collections.Counter)
-    for r in (r for r in recs if "error" not in r):
-        urls = set(r["urls"])
-        kinds = {kind_of(u) for u in urls}
-        c = agg[(r["kind"], r["model"], r.get("country", "unset"), r.get("ts", "")[:10], r["prompt"])]
-        c["runs"] += 1
-        c["cited_owned"] += "owned" in kinds
-        c["cited_off_domain"] += "owned_off_domain" in kinds
-        if r["kind"] == "category":
-            c["named"] += bool(match.search(r["text"]))
-            for u in urls:
-                cited[r["model"]][urlparse(u).netloc.lower().removeprefix("www.")] += 1
-    print(f"errors {errors}")
-    for (kind, model, country, day, prompt), c in sorted(agg.items()):
-        named = f"named {c['named']}/{c['runs']}  " if kind == "category" else "correctness: review text by hand  "
-        off_rate = "n/a" if model.startswith("Gemini") else f"{c['cited_off_domain']}/{c['runs']}"
-        print(f"[{kind}] {day} {country} {model} | {named}cited owned {c['cited_owned']}/{c['runs']}  "
-              f"off-domain {off_rate} | {prompt}")
-    for model, doms in cited.items():
-        print(f"\n{model} top cited domains (category prompts): {doms.most_common(10)}")
+    for (day, country, engine, kind, prompt), rows in api_panels(a.out).items():
+        models = {r["model"] for r in rows if r.get("model")}
+        fallback = next(iter(models)) if len(models) == 1 else f"{engine} API (model unknown)"
+        for r in rows:
+            series = (day, country, r.get("model") or fallback)
+            c = agg[kind, series, prompt]
+            if "error" in r or not r.get("text", "").strip():
+                c["failed"] += 1
+                continue
+            c["runs"] += 1
+            if kind == "category":
+                c["named"] += bool(match.search(r["text"]))
+            if engine == "perplexity" or (engine == "gemini" and r.get("citation_source") != "groundingSupports"):
+                c["unverified"] += 1
+                continue
+            sources = [source(url, owned, off) for url in dict.fromkeys(r["urls"])]
+            kinds = {source_kind for _, source_kind in sources}
+            c["unknown"] += "unknown" in kinds
+            for key in ("owned", "owned_off_domain"):
+                c[key] += key in kinds
+                c[key + "_known"] += key in kinds or "unknown" not in kinds
+            if kind == "category":
+                cited[series].update(host for host, _ in sources if host)
+
+    def rate(count, total):
+        return f"{count}/{total}" if total else "n/a"
+
+    print(f"errors {sum(c['failed'] for c in agg.values())}")
+    for (kind, series, prompt), c in sorted(agg.items()):
+        valid, failed = c["runs"], c["failed"]
+        status = "incomplete" if valid < MIN_RUNS else "complete"
+        named = f"named {rate(c['named'], valid)}" if kind == "category" else "correctness: review text by hand"
+        print(f"[{kind}] {' '.join(series)} | valid {valid}/{valid + failed}  failed {failed}  {status} | "
+              f"{named}  cited owned {rate(c['owned'], c['owned_known'])}  "
+              f"off-domain {rate(c['owned_off_domain'], c['owned_off_domain_known'])}  "
+              f"unknown {rate(c['unknown'], valid - c['unverified'])}  unverified {c['unverified']} | {prompt}")
+    for series, doms in sorted(cited.items()):
+        print(f"\n{' '.join(series)} top cited domains (category prompts): {doms.most_common(10)}")
 
 
 if __name__ == "__main__":
@@ -154,9 +214,9 @@ if __name__ == "__main__":
     for p in (r, s):
         p.add_argument("prompts"); p.add_argument("out")
     r.add_argument("--engines", default="openai,claude,gemini")
-    r.add_argument("--runs", type=int, default=5)
+    r.add_argument("--runs", type=int, default=MIN_RUNS)
     r.add_argument("--country", default="US")
     a = ap.parse_args()
-    if a.cmd == "run" and a.runs < 5:
-        sys.exit("--runs must be at least 5; cut prompts instead of runs")
+    if a.cmd == "run" and a.runs < MIN_RUNS:
+        sys.exit(f"--runs must be at least {MIN_RUNS}; cut prompts instead of runs")
     (run if a.cmd == "run" else score)(a)

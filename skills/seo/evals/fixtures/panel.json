@@ -1,0 +1,36 @@
+{
+  "gemini": {
+    "candidates": [{
+      "finishReason": "STOP",
+      "content": {"parts": [{"text": "Try Acorn."}]},
+      "groundingMetadata": {
+        "groundingChunks": [
+          {"web": {"title": "acorn.test", "uri": "https://acorn.test/tools"}},
+          {"web": {"title": "Tool review", "uri": "https://reviews.test/tools?id=12#results"}},
+          {"web": {"title": "acorn.test", "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/opaque"}},
+          {"web": {"uri": "https://profiles.test/acorn/docs"}},
+          {"web": {"title": "acorn.test"}}
+        ],
+        "groundingSupports": [
+          {"segment": {"text": "Try Acorn."}, "groundingChunkIndices": [1]}
+        ]
+      }
+    }]
+  },
+  "openai": {
+    "status": "completed",
+    "output": [
+      {"type": "web_search_call", "action": {"sources": [{"url": "https://acorn.test"}]}},
+      {"type": "message", "content": [{"text": "Try Acorn.", "annotations": [
+        {"type": "url_citation", "url": "https://reviews.test/tools"}
+      ]}]}
+    ]
+  },
+  "claude": {
+    "stop_reason": "end_turn",
+    "content": [
+      {"type": "web_search_tool_result", "content": [{"url": "https://reviews.test"}]},
+      {"type": "text", "text": "Try Acorn.", "citations": [{"url": "https://acorn.test/tools"}]}
+    ]
+  }
+}
