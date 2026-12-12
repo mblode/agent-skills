@@ -4,7 +4,11 @@ Read when writing or editing as a company: landing pages, hero and subheads, CTA
 
 ## Brief, then write
 
-Settle purpose (the one action), reader (who, how they arrived), product (the concrete outcome), and voice (the company profile). Infer what the user did not say and mark it so they correct it against real copy. Then write one recommended draft; alternatives only when asked to compare directions. For a headline or tagline, reach that draft by drafting four internally, each from a different angle (the outcome, the method, the switch from what the reader uses now, the scope), and outputting only the one that best serves purpose and reader. Four rewordings of one angle are one draft. A product category in the brief is context, not a line to paste into the headline or subhead: express its benefit for the reader while keeping the supplied facts and inventing no capabilities. A button task returns labels, not a headline bundle. No company profile is a setup gap: say so, and label the draft provisional.
+Identify the reader, how they arrived and the one action to take. Use the company voice. Check the actual offer against the CTA destination and what the reader gets next. If the form only records interest, write "Join the waitlist", not "Start now". Ask if the offer is unclear rather than guessing.
+
+Check each claim against its source and confirm it's cleared for publication. Keep private feedback and unverified gains out of the copy, even as paraphrases. Without proof, describe what the product does.
+
+Write one recommended draft; alternatives only when asked to compare directions. For a headline or tagline, reach that draft by drafting four internally, each from a different angle (the outcome, the method, the switch from what the reader uses now, the scope), and outputting only the one that best serves purpose and reader. Four rewordings of one angle are one draft. A product category in the brief is context, not a line to paste into the headline or subhead: express its benefit for the reader while keeping the supplied facts and inventing no capabilities. A button task returns labels, not a headline bundle. No company profile is a setup gap: say so, and label the draft provisional.
 
 ## The rules that change the copy
 

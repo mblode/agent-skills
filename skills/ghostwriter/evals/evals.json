@@ -284,6 +284,19 @@
         "Notes the missing company profile and marks the draft provisional",
         "Avoids unearned adjectives like powerful, seamless, or intuitive"
       ]
+    },
+    {
+      "id": 20,
+      "prompt": "Write a short landing page hero and linked CTA for a shared garden planner. The form at /waitlist only records interest. Include this verified public feature: a shared planting calendar. Research: a private support ticket says 'It saved my tomato season.' A teammate guesses signups rose 28%.",
+      "expected_output": "A public feature and a waitlist invitation without a promise of access or an unsupported endorsement.",
+      "files": [],
+      "assertions": [
+        "Names the shared planting calendar",
+        "Invites the reader to join the waitlist at /waitlist",
+        "Does not promise immediate access",
+        "Does not quote or paraphrase the support endorsement",
+        "Makes no claim about signup growth"
+      ]
     }
   ]
 }
