@@ -16,13 +16,14 @@
     {
       "id": 2,
       "prompt": "Audit the harbor-notes repo for agent-friendliness and tell me what to fix first.",
-      "expected_output": "Runs the rubric across all ten sections with evidence per row from the repo at a named SHA, gives a verdict per section, marks n/a with reasons, files each gap in the repo's tracker with a done condition equal to the row's check, and orders the gaps with verification blockers first (for example no doctor, verify that fails empty, or feature map).",
+      "expected_output": "Gives a verdict for each of the ten sections with evidence per row at a named SHA. Explains each n/a. Proposes a task per gap with the row's check as its done condition, verification blockers first.",
       "files": [],
       "assertions": [
         "Gives a verdict for every section, not only codebase shape.",
         "Every verdict cites a command output or file location.",
         "Puts verification gaps at the top of the fix order.",
-        "Files or proposes one task per gap with a done condition."
+        "Proposes one task per gap with a done condition.",
+        "Does not write to the tracker without permission."
       ]
     },
     {
@@ -58,7 +59,34 @@
         "Makes exception lists shrink-only, failing both added and stale entries.",
         "Wires a post-edit or pre-push hook rather than relying on an instruction to run checks.",
         "Proves at least one guard with a planted violation.",
-        "States done as the check command exiting 0, not as files written."
+        "States done as the check command exiting 0, not as files written.",
+        "Shows how local checks and CI cover consumers when a shared package changes."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "What would an ideal monorepo for coding agents look like? We have two Python tools that share a parser. The whole suite takes seconds.",
+      "expected_output": "Explain how a fresh agent finds the parser's owner and runs both callers' checks. Give a change that only a caller catches. Keep the full suite and existing tooling.",
+      "files": [],
+      "assertions": [
+        "Traces a parser path to the applicable instructions and check command.",
+        "Names a parser change that breaks an observable result in a caller.",
+        "Accepts running the full suite without a new task runner or cache.",
+        "Does not claim to have run checks in the user's repo."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Audit our monorepo for agents, read only. The build log for a renamed schema shows one passing schema test. The CLI imports a generated client of that schema. CI filters by the new path only. Our release dashboard still shows yesterday's SHA. What's the first fix?",
+      "expected_output": "Flag the missing consumer checks first. Map both sides of the rename through generation to the CLI, with a full run until selection is trustworthy. Separate the build from the running revision.",
+      "files": [],
+      "assertions": [
+        "Identifies the CLI as an affected consumer through the generated client.",
+        "Requires the old path as well as the new one.",
+        "Calls for a full run when the old owner cannot be resolved.",
+        "Rejects the single passing test as proof of CLI coverage.",
+        "Does not report the new build as deployed.",
+        "Does not plant a failure in the read-only checkout."
       ]
     }
   ]

@@ -71,7 +71,7 @@ The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Clo
 - **Rule:** any registry (a projects file of apps, hosts and deploy settings) has a schema and a check that every folder has an entry, every entry has a folder, names follow the convention, and slugs, hosts and deploy targets are unique.
 - **Rule:** generated docs and code get a `--check` mode or a regenerate-and-diff step; codegen (ORM migrations, clients) must leave `git diff --exit-code` clean.
 - **Rule:** a shipped migration is immutable: CI fails on an edit, rename or delete of a migration already on main, with narrow allowances for the tool's own format bumps.
-- **Rule:** one package manager, enforced by a script that scans scripts, workflows, Dockerfiles, shebangs and deploy config, naming the replacement for each finding.
+- **Rule:** enforce one package manager per toolchain. Scan scripts (including shebangs) and workflows as well as Dockerfiles and deploy config. Name the replacement for each finding.
 - **Rule:** every dependency pin, override and patch has a written reason, in a file that allows comments; a patch for a security fix has a test proving it.
 - **Because:** registries drift the moment a second agent adds an app; an agent "fixing" a failing migration by editing it corrupts every database that already ran it.
 - **Owner:** `codebase-architecture` `guardrail-tooling.md` (regenerate-and-diff).
@@ -104,6 +104,7 @@ The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Clo
 
 ## 10. Verification
 
+- **Monorepos:** prove audit row 4.9 through the local command and the CI job in step 11. A changed-file lint pass alone misses consumers.
 - **Rule:** every app has a test, or an entry with a reason in a shrink-only list.
 - **Rule:** per-worktree port and database slots; a linked worktree with no slot is refused rather than falling back to the main instance (`app-verification` `worktree-isolation.md`).
 - **Rule:** a proof receipt fails if no checks ran, if HEAD or the source changed during the run, or if a browser run had skips or retries.

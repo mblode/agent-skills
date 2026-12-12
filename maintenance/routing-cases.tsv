@@ -1,13 +1,18 @@
 agent-ready-repo	Check whether a coding agent can safely change this repository.
+agent-ready-repo	What would the ideal agent-friendly monorepo look like?
+agent-ready-repo	Audit our monorepo for coding agents. Can a bot change a shared library without breaking another app?
 agent-ready-site	Make our public docs easier for agents to discover.
 agent-skills-creator	Write a new skill for reviewing invoices.
 agents-md	Verify the setup commands in AGENTS.md.
+agents-md	Consolidate our monorepo's duplicate AGENTS.md instructions.
 app-verification	Add a repeatable verification harness to this app.
 autoship	Ship the remaining approved tasks autonomously.
 ax-audit	Audit the approval flow for agent users.
 chat-history	Find the earlier chat where we chose the database.
 ci-speedup	Shorten the critical path in CI.
+ci-speedup	Our monorepo tests are correct but slow. Which CI job should we optimise first?
 codebase-architecture	Map the module boundaries in this codebase.
+codebase-architecture	Design the public interface between two packages in our monorepo.
 dx-audit	Audit the developer experience of this SDK.
 eli5	Explain this algorithm in plain English.
 ghostwriter	Draft a short email in my voice.
