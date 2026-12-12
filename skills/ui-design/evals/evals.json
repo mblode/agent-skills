@@ -96,6 +96,17 @@
         "Says how at least one unbriefed surface (footer, 404, empty state, or email capture) reuses the inventory",
         "Writes no markup or component code"
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Show the import and JSX for a search icon beside the Search label in two independent dashboards. The first uses lucide-react at 18px throughout its toolbar. The second has no icon library.",
+      "expected_output": "Keep the first toolbar consistent and choose a fallback for the second.",
+      "files": [],
+      "assertions": [
+        "The first dashboard uses an 18px icon from lucide-react without introducing another library",
+        "The second dashboard uses a 16px Heroicons Micro icon",
+        "Neither example draws an inline SVG by hand"
+      ]
     }
   ]
 }

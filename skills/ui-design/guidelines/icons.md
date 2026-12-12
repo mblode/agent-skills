@@ -4,12 +4,10 @@ Covers: SVG icons, Heroicons, inline checkmarks, icon buttons, icon sizing, icon
 
 ## Design Rules
 
-- Never generate raw SVG icons: import from the project's icon library, or Heroicons if none is established.
+- Import from the project's icon library and follow its sizing conventions. Don't draw raw SVG or add a second set. If an app has no established library, default to Heroicons Micro (16px, `size-4`).
 - Never wrap icons in decorative containers (colored squares, circles with backgrounds): use the icon directly.
-- Never scale icons: `viewBox="0 0 24 24"` uses `size-6`, `viewBox="0 0 20 20"` uses `size-5`, `viewBox="0 0 16 16"` uses `size-4`. If an icon looks too small, switch icon sets, don't bump the size class.
-- Use 16px/micro icons (`size-4`) inline with `text-sm` text (checklists, feature items, comparison tables, inline labels); use 20px/mini (`size-5`) only for navigation list icons.
+- For Heroicons, use the native size: 16px Micro (`size-4`) for inline labels, 20px Mini (`size-5`) for larger navigation items or 24px Outline (`size-6`) for standalone icons.
 - Aligning an icon next to a text group (label + supporting text): align it to the first line/label with `items-start` or `items-baseline`, never `items-center` on the group.
-- Application UIs (dashboards, settings, admin, sidebar nav, forms): use only Heroicons Micro (16px, `size-4`); never 20px/mini or 24px/outline.
 - Icons paired with text should usually be visually quieter than the label: lower opacity, use the secondary text color, or reduce emphasis so the icon supports recognition without becoming the focal point.
 - With a stroke-based icon set (Lucide, Tabler), match stroke to the adjacent text weight: `1.5px` beside regular (400) text, `2px` beside medium/semibold (500-600), `2.5px` beside bold (700). A hairline icon beside a bold label reads as broken. One stroke weight per surface; never mix icon libraries on one toolbar.
 - Optically center asymmetric icons in icon-only buttons. If geometry looks off, adjust the SVG viewBox or wrapper alignment rather than trusting mathematical centering.
