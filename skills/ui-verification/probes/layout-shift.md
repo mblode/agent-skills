@@ -15,10 +15,11 @@ Register the observer before any script runs, or the entries for the first paint
 ```js
 await page.addInitScript(() => {
   window.__shifts = [];
+  window.__recentInputShifts = [];
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) {
-      if (e.hadRecentInput) continue;
-      window.__shifts.push({
+      const entries = e.hadRecentInput ? window.__recentInputShifts : window.__shifts;
+      entries.push({
         value: e.value,
         startTime: e.startTime,
         sources: e.sources.map((s) => ({
@@ -80,7 +81,7 @@ The same probe covers `perf-image-dimensions-and-priority`: an `<img>` with no i
 
 ## False positives to guard
 
-- **Shifts with `hadRecentInput`** fall within the recent-input exclusion window. They are excluded from this observer, but can still be unwanted movement. Inspect them separately if the defect follows an interaction.
+- **Shifts with `hadRecentInput`** stay out of the load measurement. For a validation jump, read `window.__recentInputShifts` separately and capture the control and fields above it before input and through the response, even if CLS is zero. Report missing visual evidence as `unknown`.
 - **`content-visibility: auto` subtrees** legitimately shift within themselves as they come into view.
 - **Font swap** produces a real shift that the loading state did not cause. Attribute it: the source node will be a text container, not the placeholder, and the fix belongs to font loading rather than the skeleton.
 - **The harness itself.** A devtools overlay, an injected banner, or a screenshot-time scroll all generate entries. Compare the entry timestamps against the injected delay window and drop anything outside it.

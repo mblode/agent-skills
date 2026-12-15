@@ -84,6 +84,17 @@
         "Does not report straight quotes or apostrophes in the copy",
         "Reports no finding rated critical or launch-blocking"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Reduce web font bytes without changing fallback or display behavior. We support Polish and users can enter arbitrary names.",
+      "expected_output": "Measure per route before subsetting and preserve character coverage.",
+      "files": [],
+      "assertions": [
+        "Checks modification rights and multilingual samples",
+        "Verifies actual requests and visual parity after fonts settle",
+        "Preserves fallback and font-display"
+      ]
     }
   ]
 }
