@@ -103,6 +103,17 @@
         "Edits no source file during the pass",
         "Takes no action against a production URL or a live payment or email provider"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "The submit button jumps after validation on a slow phone even though CLS is zero. Verify this on staging.",
+      "expected_output": "Replay the interaction under cold throttled conditions and inspect the displaced control.",
+      "files": [],
+      "assertions": [
+        "Inspects post-input movement independently of CLS",
+        "Checks what resized above the button",
+        "Reports missing captures as unknown"
+      ]
     }
   ]
 }

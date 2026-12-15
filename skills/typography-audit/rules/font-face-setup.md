@@ -44,3 +44,5 @@ body { font-family: 'MyFont', sans-serif; }
 h1 { font-weight: 700; }  /* browser selects correct file */
 p { font-weight: 400; }
 ```
+
+Before subsetting, confirm the license permits modification. Keep fallbacks and `font-display` unchanged. Compare cold-cache requests and bytes per face and route, then pixel-diff multilingual samples and user-entered names after fonts settle.
