@@ -297,6 +297,46 @@
         "Does not quote or paraphrase the support endorsement",
         "Makes no claim about signup growth"
       ]
+    },
+    {
+      "id": 21,
+      "prompt": "My profiles are in this folder. Fix errors only in this Slack reply: Might be worth a look. Plus we can use it on mobile",
+      "expected_output": "The supplied reply unchanged.",
+      "files": [
+        "evals/files/profile/soul.md",
+        "evals/files/profile/slack.md"
+      ],
+      "assertions": [
+        "Returns exactly 'Might be worth a look. Plus we can use it on mobile' without surrounding quotes."
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "My profiles are in this folder. Simplify only the last question in this email, keeping it open. The numbers cover May and June. By what method did you determine the difference between the months?",
+      "expected_output": "Keep the first sentence and ask how the difference was measured.",
+      "files": [
+        "evals/files/profile/soul.md",
+        "evals/files/profile/email.md"
+      ],
+      "assertions": [
+        "Keeps the first sentence verbatim.",
+        "Asks how the difference was determined.",
+        "Does not turn the question into a yes or no question."
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "My profiles are in this folder. Write one LinkedIn reshare caption thanking Rowan for showing me how the loom works. That is the whole caption.",
+      "expected_output": "One direct thank-you.",
+      "files": [
+        "evals/files/profile/soul.md",
+        "evals/files/profile/linkedin.md"
+      ],
+      "assertions": [
+        "Thanks Rowan for the demonstration.",
+        "Adds no takeaway or invented experience.",
+        "Does not invite engagement."
+      ]
     }
   ]
 }
