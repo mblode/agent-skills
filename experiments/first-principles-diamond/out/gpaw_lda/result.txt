@@ -1,0 +1,2 @@
+GPAW LDA ALDA: eps_inf no local fields 6.2921, local fields 5.8032
+GPAW LDA RPA: eps_inf no local fields 5.9435, local fields 5.5406

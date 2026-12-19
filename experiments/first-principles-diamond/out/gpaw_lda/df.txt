@@ -1,0 +1,242 @@
+Reading ground state calculation:
+  /home/user/agent-skills/experiments/first-principles-diamond/out/gpaw_lda/es.gpw
+Number of blocks: 1
+Using integrator: PointIntegrator
+NonLinearFrequencyDescriptor(from 0.000 to 40.032 eV, 1507 points)
+Nonperiodic BCs:  [False False False]
+Using integrator: PointIntegrator
+NonLinearFrequencyDescriptor(from 0.000 to 40.032 eV, 1507 points)
+Nonperiodic BCs:  [False False False]
+
+RPA Macroscopic Dielectric Constant:
+
+Sat Dec 19 20:41:07 2026
+Calculating chi0 body with:
+    Ground state adapter containing:
+    Number of spins: 1
+    Number of kpoints: 4096
+    Number of irreducible kpoints: 145
+    Number of completely occupied states: 4
+    Number of partially occupied states: 4
+    Occupied states memory: 0.20599365234375 M / cpu
+
+    Linear response parametrization:
+    q_c: [0.0, 0.0, 0.0]
+    Number of frequency points: 1507
+    Planewave cutoff: 200.0
+    Number of bands: 48
+    Number of planewaves: 65
+    Broadening (eta): 0.05
+    comm.size: 4
+    kncomm.size: 4
+    blockcomm.size: 1
+
+    Memory estimate of potentially large arrays:
+        chi0_wGG: 97.15385437011719 M / cpu
+        Memory usage before allocation: 135.3515625 M / cpu
+Integrating chi0 body.
+Point group included. Time reversal included. Disabled non-symmorphic symmetries. Found 48 allowed symmetries. 145 groups of equivalent kpoints. 96.4599609375% reduction. 
+
+  ( 1  0  0)  ( 1  0  0)  ( 1  0 -1)  ( 1  0 -1)  ( 1 -1  0)  ( 1 -1  0)
+  ( 0  1  0)  ( 0  0  1)  ( 0  1 -1)  ( 0  0 -1)  ( 0 -1  1)  ( 0 -1  0)
+  ( 0  0  1)  ( 0  1  0)  ( 0  0 -1)  ( 0  1 -1)  ( 0 -1  0)  ( 0 -1  1)
+
+  ( 0  1  0)  ( 0  1  0)  ( 0  1 -1)  ( 0  1 -1)  ( 0  0  1)  ( 0  0  1)
+  ( 1  0  0)  ( 0  0  1)  ( 1  0 -1)  ( 0  0 -1)  ( 1  0  0)  ( 0  1  0)
+  ( 0  0  1)  ( 1  0  0)  ( 0  0 -1)  ( 1  0 -1)  ( 0  1  0)  ( 1  0  0)
+
+  ( 0  0 -1)  ( 0  0 -1)  ( 0 -1  1)  ( 0 -1  1)  ( 0 -1  0)  ( 0 -1  0)
+  ( 1  0 -1)  ( 0  1 -1)  ( 1 -1  0)  ( 0 -1  0)  ( 1 -1  0)  ( 0 -1  1)
+  ( 0  1 -1)  ( 1  0 -1)  ( 0 -1  0)  ( 1 -1  0)  ( 0 -1  1)  ( 1 -1  0)
+
+  (-1  1  0)  (-1  1  0)  (-1  0  1)  (-1  0  1)  (-1  0  0)  (-1  0  0)
+  (-1  0  1)  (-1  0  0)  (-1  1  0)  (-1  0  0)  (-1  1  0)  (-1  0  1)
+  (-1  0  0)  (-1  0  1)  (-1  0  0)  (-1  1  0)  (-1  0  1)  (-1  1  0)
+
+  (-1  0  0)  (-1  0  0)  (-1  0  1)  (-1  0  1)  (-1  1  0)  (-1  1  0)
+  ( 0 -1  0)  ( 0  0 -1)  ( 0 -1  1)  ( 0  0  1)  ( 0  1 -1)  ( 0  1  0)
+  ( 0  0 -1)  ( 0 -1  0)  ( 0  0  1)  ( 0 -1  1)  ( 0  1  0)  ( 0  1 -1)
+
+  ( 0 -1  0)  ( 0 -1  0)  ( 0 -1  1)  ( 0 -1  1)  ( 0  0 -1)  ( 0  0 -1)
+  (-1  0  0)  ( 0  0 -1)  (-1  0  1)  ( 0  0  1)  (-1  0  0)  ( 0 -1  0)
+  ( 0  0 -1)  (-1  0  0)  ( 0  0  1)  (-1  0  1)  ( 0 -1  0)  (-1  0  0)
+
+  ( 0  0  1)  ( 0  0  1)  ( 0  1 -1)  ( 0  1 -1)  ( 0  1  0)  ( 0  1  0)
+  (-1  0  1)  ( 0 -1  1)  (-1  1  0)  ( 0  1  0)  (-1  1  0)  ( 0  1 -1)
+  ( 0 -1  1)  (-1  0  1)  ( 0  1  0)  (-1  1  0)  ( 0  1 -1)  (-1  1  0)
+
+  ( 1 -1  0)  ( 1 -1  0)  ( 1  0 -1)  ( 1  0 -1)  ( 1  0  0)  ( 1  0  0)
+  ( 1  0 -1)  ( 1  0  0)  ( 1 -1  0)  ( 1  0  0)  ( 1 -1  0)  ( 1  0 -1)
+  ( 1  0  0)  ( 1  0 -1)  ( 1  0  0)  ( 1 -1  0)  ( 1  0 -1)  ( 1 -1  0)
+
+
+Integral kind: spectral function
+0.8735918998718262s |----------------------------------------| Time: 1.084s
+
+Sat Dec 19 20:41:55 2026
+Calculating chi0 optical extensions with:
+    Ground state adapter containing:
+    Number of spins: 1
+    Number of kpoints: 4096
+    Number of irreducible kpoints: 145
+    Number of completely occupied states: 4
+    Number of partially occupied states: 4
+    Occupied states memory: 0.20599365234375 M / cpu
+
+    Linear response parametrization:
+    Number of frequency points: 1507
+    Planewave cutoff: 200.0
+    Number of bands: 48
+    Number of planewaves: 65
+    Broadening (eta): 0.05
+Integrating chi0 head and wings.
+Point group included. Time reversal included. Disabled non-symmorphic symmetries. Found 48 allowed symmetries. 145 groups of equivalent kpoints. 96.4599609375% reduction. 
+
+  ( 1  0  0)  ( 1  0  0)  ( 1  0 -1)  ( 1  0 -1)  ( 1 -1  0)  ( 1 -1  0)
+  ( 0  1  0)  ( 0  0  1)  ( 0  1 -1)  ( 0  0 -1)  ( 0 -1  1)  ( 0 -1  0)
+  ( 0  0  1)  ( 0  1  0)  ( 0  0 -1)  ( 0  1 -1)  ( 0 -1  0)  ( 0 -1  1)
+
+  ( 0  1  0)  ( 0  1  0)  ( 0  1 -1)  ( 0  1 -1)  ( 0  0  1)  ( 0  0  1)
+  ( 1  0  0)  ( 0  0  1)  ( 1  0 -1)  ( 0  0 -1)  ( 1  0  0)  ( 0  1  0)
+  ( 0  0  1)  ( 1  0  0)  ( 0  0 -1)  ( 1  0 -1)  ( 0  1  0)  ( 1  0  0)
+
+  ( 0  0 -1)  ( 0  0 -1)  ( 0 -1  1)  ( 0 -1  1)  ( 0 -1  0)  ( 0 -1  0)
+  ( 1  0 -1)  ( 0  1 -1)  ( 1 -1  0)  ( 0 -1  0)  ( 1 -1  0)  ( 0 -1  1)
+  ( 0  1 -1)  ( 1  0 -1)  ( 0 -1  0)  ( 1 -1  0)  ( 0 -1  1)  ( 1 -1  0)
+
+  (-1  1  0)  (-1  1  0)  (-1  0  1)  (-1  0  1)  (-1  0  0)  (-1  0  0)
+  (-1  0  1)  (-1  0  0)  (-1  1  0)  (-1  0  0)  (-1  1  0)  (-1  0  1)
+  (-1  0  0)  (-1  0  1)  (-1  0  0)  (-1  1  0)  (-1  0  1)  (-1  1  0)
+
+  (-1  0  0)  (-1  0  0)  (-1  0  1)  (-1  0  1)  (-1  1  0)  (-1  1  0)
+  ( 0 -1  0)  ( 0  0 -1)  ( 0 -1  1)  ( 0  0  1)  ( 0  1 -1)  ( 0  1  0)
+  ( 0  0 -1)  ( 0 -1  0)  ( 0  0  1)  ( 0 -1  1)  ( 0  1  0)  ( 0  1 -1)
+
+  ( 0 -1  0)  ( 0 -1  0)  ( 0 -1  1)  ( 0 -1  1)  ( 0  0 -1)  ( 0  0 -1)
+  (-1  0  0)  ( 0  0 -1)  (-1  0  1)  ( 0  0  1)  (-1  0  0)  ( 0 -1  0)
+  ( 0  0 -1)  (-1  0  0)  ( 0  0  1)  (-1  0  1)  ( 0 -1  0)  (-1  0  0)
+
+  ( 0  0  1)  ( 0  0  1)  ( 0  1 -1)  ( 0  1 -1)  ( 0  1  0)  ( 0  1  0)
+  (-1  0  1)  ( 0 -1  1)  (-1  1  0)  ( 0  1  0)  (-1  1  0)  ( 0  1 -1)
+  ( 0 -1  1)  (-1  0  1)  ( 0  1  0)  (-1  1  0)  ( 0  1 -1)  (-1  1  0)
+
+  ( 1 -1  0)  ( 1 -1  0)  ( 1  0 -1)  ( 1  0 -1)  ( 1  0  0)  ( 1  0  0)
+  ( 1  0 -1)  ( 1  0  0)  ( 1 -1  0)  ( 1  0  0)  ( 1 -1  0)  ( 1  0 -1)
+  ( 1  0  0)  ( 1  0 -1)  ( 1  0  0)  ( 1 -1  0)  ( 1  0 -1)  ( 1 -1  0)
+
+
+Integral kind: spectral function wings
+8.95356273651123s |----------------------------------------| Time: 0.774s
+
+Finished calculating chi0
+
+Timing:                             incl.     excl.
+----------------------------------------------------------
+Get eigenvalues:                    0.027     0.027   0.1% |
+Get kpoints:                        0.059     0.002   0.0% |
+ Group kpoints:                     0.007     0.007   0.0% |
+ Initialize:                        0.050     0.001   0.0% |
+  Analyze:                          0.012     0.000   0.0% |
+   Group kpoints:                   0.012     0.012   0.0% |
+  Analyze symmetries.:              0.000     0.000   0.0% |
+  Initialize_G_maps:                0.037     0.037   0.1% |
+Get matrix element:                 1.527     0.265   0.5% |
+ Get kpoint pair:                   0.475     0.006   0.0% |
+  fft indices:                      0.007     0.007   0.0% |
+  get k-points:                     0.462     0.001   0.0% |
+   Get a k-point:                   0.462     0.010   0.0% |
+    Load projections:               0.035     0.035   0.1% |
+    load wfs:                       0.416     0.416   0.8% |
+ Group kpoints:                     0.005     0.005   0.0% |
+ get_optical_pair_density_head:     0.195     0.012   0.0% |
+  Optical limit:                    0.183     0.130   0.3% |
+   Derivatives:                     0.053     0.053   0.1% |
+ get_pair_density:                  0.587     0.003   0.0% |
+  conj:                             0.003     0.003   0.0% |
+  paw:                              0.580     0.042   0.1% |
+   Calculate pair-densities:        0.539     0.159   0.3% |
+    fft:                            0.320     0.320   0.6% |
+    gemm:                           0.061     0.061   0.1% |
+Hilbert transform:                 46.280    46.280  89.4% |-----------------------------------|
+Read ground state:                  0.396     0.396   0.8% |
+symmetrize_wGG:                     0.276     0.276   0.5% |
+symmetrize_wvv:                     0.021     0.021   0.0% |
+symmetrize_wxvG:                    0.981     0.981   1.9% ||
+Other:                              2.197     2.197   4.2% |-|
+----------------------------------------------------------
+Total:                                       51.763 100.0%
+
+Sat Dec 19 20:41:58 2026
+  x direction
+    Without local field: 5.943475
+    Include local field: 5.540572
+
+ALDA Macroscopic Dielectric Constant:
+Calculating ALDA kernel
+Calculating f(G)
+    Calculating PAW corrections
+
+    RSHE of atom 0
+      (l,m)   max weight  avg weight  included
+      (0,0)   1.00000000  0.99945118  yes     
+      (1,-1)  0.00000000  0.00000000  yes     
+      (1,0)   0.00000000  0.00000000  yes     
+      (1,1)   0.00000000  0.00000000  yes     
+      (2,-2)  0.00000000  0.00000000  yes     
+      (2,-1)  0.00000000  0.00000000  yes     
+      (2,0)   0.00000000  0.00000000  yes     
+      (2,1)   0.00000000  0.00000000  yes     
+      (2,2)   0.00000000  0.00000000  yes     
+      (3,-3)  0.00000000  0.00000000  yes     
+      (3,-2)  0.00410652  0.00054689  yes     
+      (3,-1)  0.00000000  0.00000000  yes     
+      (3,0)   0.00000000  0.00000000  yes     
+      (3,1)   0.00000000  0.00000000  yes     
+      (3,2)   0.00000000  0.00000000  yes     
+      (3,3)   0.00000000  0.00000000  yes     
+      (4,-4)  0.00000000  0.00000000  yes     
+      (4,-3)  0.00000000  0.00000000  yes     
+      (4,-2)  0.00000000  0.00000000  yes     
+      (4,-1)  0.00000000  0.00000000  yes     
+      (4,0)   0.00000055  0.00000004  yes     
+      (4,1)   0.00000000  0.00000000  yes     
+      (4,2)   0.00000000  0.00000000  yes     
+      (4,3)   0.00000000  0.00000000  yes     
+      (4,4)   0.00000039  0.00000003  yes     
+      In total: 0.9999981339195421 of the surface norm square is covered on average
+      In total: 0.9999981339195421 of the surface norm square could be covered on average
+
+    RSHE of atom 1
+      (l,m)   max weight  avg weight  included
+      (0,0)   1.00000000  0.99945118  yes     
+      (1,-1)  0.00000000  0.00000000  yes     
+      (1,0)   0.00000000  0.00000000  yes     
+      (1,1)   0.00000000  0.00000000  yes     
+      (2,-2)  0.00000000  0.00000000  yes     
+      (2,-1)  0.00000000  0.00000000  yes     
+      (2,0)   0.00000000  0.00000000  yes     
+      (2,1)   0.00000000  0.00000000  yes     
+      (2,2)   0.00000000  0.00000000  yes     
+      (3,-3)  0.00000000  0.00000000  yes     
+      (3,-2)  0.00410651  0.00054689  yes     
+      (3,-1)  0.00000000  0.00000000  yes     
+      (3,0)   0.00000000  0.00000000  yes     
+      (3,1)   0.00000000  0.00000000  yes     
+      (3,2)   0.00000000  0.00000000  yes     
+      (3,3)   0.00000000  0.00000000  yes     
+      (4,-4)  0.00000000  0.00000000  yes     
+      (4,-3)  0.00000000  0.00000000  yes     
+      (4,-2)  0.00000000  0.00000000  yes     
+      (4,-1)  0.00000000  0.00000000  yes     
+      (4,0)   0.00000055  0.00000004  yes     
+      (4,1)   0.00000000  0.00000000  yes     
+      (4,2)   0.00000000  0.00000000  yes     
+      (4,3)   0.00000000  0.00000000  yes     
+      (4,4)   0.00000039  0.00000003  yes     
+      In total: 0.999998133931329 of the surface norm square is covered on average
+      In total: 0.999998133931329 of the surface norm square could be covered on average
+
+Finished calculating f(G)
+  x direction
+    Without local field: 6.292077
+    Include local field: 5.803223
