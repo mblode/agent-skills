@@ -48,6 +48,8 @@ Three tints of the same idea waste the round: the user learns nothing by flippin
 
 - Each option states its axis in a phrase: layout, density, personality, motion, or interaction model. Two options differing only in accent colour, spacing, or copy are one option. Replace one with a real alternative.
 - Sharing the project's tokens is not convergence. Every option should look like it could ship tomorrow, so keep using the existing palette, type scale, and radii.
+- No two options share a position on the same axis. Name each for its direction ("Quiet", "Editorial", "Dense"), never "Option A/B/C", so the user is choosing a direction rather than a letter.
+- Judge one at a time, full size, in real context, never at thumbnail size.
 - Every option fully works: real interactions, real motion, product-shaped copy. A variant with lorem ipsum or a dead button loses on execution and teaches nothing about the direction it stood for.
 
 ## Guardrails

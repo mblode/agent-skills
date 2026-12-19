@@ -133,6 +133,17 @@ validate_skill() {
     record FAIL house body-under-500-lines "$lines lines, split into references/"
   fi
 
+  # Claude Code re-attaches only the first 5,000 tokens of an invoked skill
+  # after auto-compaction, so a longer body silently loses its tail (usually
+  # Gotchas). 18,000 bytes keeps markdown with code under that at ~3.6 bytes
+  # per token; prose alone runs nearer 4.
+  bytes=$(wc -c <"$md" | tr -d ' ')
+  if [ "$bytes" -le 18000 ]; then
+    record PASS house body-within-compaction-budget ""
+  else
+    record FAIL house body-within-compaction-budget "$bytes bytes, max 18000; move mode-specific detail into references/"
+  fi
+
   # Windows separators, only on lines that look like paths, to avoid flagging
   # regex or LaTeX inside fenced blocks.
   n=$(grep -cE '[A-Za-z0-9_.-]+\\[A-Za-z0-9_.-]+\.(md|json|sh|py|ts)' "$md" 2>/dev/null || true)

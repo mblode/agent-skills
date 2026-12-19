@@ -54,7 +54,7 @@ Two bullets are absolute regardless of count, because they misinform rather than
 
 ## Study references
 
-- Study the annotated "Reference calibration" list in [SKILL.md](../SKILL.md) (Linear, Raycast, Things 3, OpenAI, ElevenLabs, Mintlify, Family, Zed) for what each is calibration for.
+- Reference calibration, for what each product calibrates: **Linear** (restrained, dense without clutter, keyboard-first), **Raycast** (dark-first polish, crisp iconography), **Things 3** (calm, spacious, friendly without being cute), **OpenAI** (typography-led editorial minimalism), **ElevenLabs** (AI-product clarity, confident whitespace), **Mintlify** (docs-grade legibility, quiet colour), **Family** (delight in small moments), **Zed** (minimal chrome, developer-tool austerity).
 
 ## Upgrade choices
 

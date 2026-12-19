@@ -23,11 +23,7 @@ description: Builds, reviews, and measures UI motion, including springs, gesture
 | [references/svg-animation.md](references/svg-animation.md) | Animating vector art: line drawing (`stroke-dashoffset`), SVG transform-origin traps, path morphing, shakes, ambient life |
 | [references/review-format.md](references/review-format.md) | Reviewing animation code: ten standards (each with flag-on-sight triggers), Before/After/Why table, Block/Approve verdict |
 | [references/contextual-animations.md](references/contextual-animations.md) | Contextual icon swaps, word-level stagger entrances, peripheral de-emphasis, fixed-offset exits |
-| [references/transition-recipes.md](references/transition-recipes.md) | Installing a CSS transition: container morph, card resize, badge, dropdown and tooltip (with library origin variables), modal (with `@starting-style` entry), panel and drawer, page slide, icon swap, number pop-in, odometer roll, text swap, success, avatar hover, error shake |
-| [references/measurement-guide.md](references/measurement-guide.md) | Reverse-engineer: what to measure, eye vs script, reading `metrics.json`, choosing an ROI |
-| [references/curve-fitting.md](references/curve-fitting.md) | Reverse-engineer: reading `fit_curves.py` output, spring vs bezier, judging fit error, asymmetric open/close |
-| [references/code-output.md](references/code-output.md) | Reverse-engineer: emitting code for CSS, Motion/Framer Motion, SwiftUI, React Native, UIKit |
-| [references/choreography.md](references/choreography.md) | Reverse-engineer: multi-element/multi-phase motion: staggers, blur-before-move, per-edge settling |
+| [references/transition-recipes.md](references/transition-recipes.md) | Installing a CSS transition: 14 recipes indexed by UI pattern (container morph, dropdown, modal, panel, page slide, icon swap, odometer, error shake, and more) |
 | [references/vocabulary.md](references/vocabulary.md) | Naming a motion effect the user describes vaguely ("what's it called when...") |
 | [references/interface-sfx.md](references/interface-sfx.md) | Click sounds, interface audio, UI SFX, haptic-plus-sound, or "why is the web afraid of sound" |
 
@@ -90,29 +86,6 @@ Keep routine UI under 300ms; scale duration with distance (a full-screen slide c
 
 Avoid `ease-in` for UI: it starts slow, so the element lags the user's action and feels sluggish. Prefer custom curves from [easing.dev](https://easing.dev/) over built-in `ease`/`ease-out`, whose gentle acceleration reads soft, not decisive.
 
-## Transition decision rules
-
-Match the UI element first, then pick the recipe from [references/transition-recipes.md](references/transition-recipes.md):
-
-| UI pattern | Recipe |
-|---|---|
-| Trigger + floating dot/count | Notification badge |
-| Trigger grows into the surface it opens | Container morph |
-| Trigger + anchored surface | Menu dropdown |
-| Centred surface on top of page | Modal dialog |
-| Panel sliding into existing container | Panel reveal |
-| List ↔ detail or wizard steps | Page side-by-side slides |
-| Element dimension changes | Card resize |
-| Text updating in place | Text state swap |
-| Two icons in same slot | Icon swap |
-| Number arriving on its own | Number pop-in |
-| Number the user is driving | Odometer digit roll |
-| Confirmation / success moment | Success celebration |
-| Hovering item in horizontal stack | Avatar group hover |
-| Form validation error | Error state shake |
-
-Prefer lower-overhead transitions (CSS-only) unless the design requires JS orchestration.
-
 ## Spatial and sequencing
 
 - Popover `transform-origin` at the trigger (modals stay `center`), dialog/menu entrances from `scale(0.9-0.96)` not `scale(0)` (small popovers at the low end, full dialogs at the high end: a large surface already travels far in absolute pixels), and 30-50ms staggers (total under 300ms, most important element leading). Full rules and code in [references/transition-recipes.md](references/transition-recipes.md) and [references/contextual-animations.md](references/contextual-animations.md).
@@ -131,7 +104,6 @@ Prefer lower-overhead transitions (CSS-only) unless the design requires JS orche
 - Do not animate drag via CSS variables on a container; every update recalculates styles for all children. Set `transform` directly on the moving element.
 - Motion `x`/`y` values are the default for axis movement and drag (they bypass React re-renders). Use a full `transform` string when one owner must combine multiple transform functions, interop with non-Motion code, or survive a busy main thread: the shorthands run on `requestAnimationFrame` and drop frames when motion coincides with navigation, data loading, or hydration; CSS/WAAPI stay smooth there.
 - Motion that janks only sometimes (on open, during navigation, while data lands) is usually a long task sharing the tick, not a costly animation. Don't start an animation and expensive work in the same tick: start the motion, let a frame land, then do the work, or defer it to `transitionend`.
-- See [references/performance-deep-dive.md](references/performance-deep-dive.md) for WAAPI, compositing layers, long tasks during animation, and the CSS vs JS comparison table.
 
 ## Anti-patterns
 
@@ -183,38 +155,7 @@ For "where should this animate", run the Discovery sweep in `references/decision
 
 ## Reverse-engineer workflow
 
-Use this branch to measure an existing animation from a screen recording, then emit code and a handoff spec that reproduce it. The scripts under `scripts/` are the canonical, deterministic path; run them rather than reconstructing their logic.
-
-Resolve every `scripts/` command below relative to the installed skill directory, not the application working directory.
-
-**Dependencies:** `ffmpeg` for frame extraction (`brew install ffmpeg`); Python with `pip install opencv-python numpy scipy` for tracking and curve fitting. Degrades gracefully: with only ffmpeg you can extract frames and reason visually; tracking and fitting need the Python packages.
-
-```text
-Reverse-engineer progress:
-- [ ] Step 1: Extract frames + contact sheet (per direction if open differs from close)
-- [ ] Step 2: Vision pass: identify element, effects, phases
-- [ ] Step 3: Decide precision (eye-only vs scripted)
-- [ ] Step 4: Track motion and fit curves (if escalating)
-- [ ] Step 5: Annotate choreography (delays, asymmetry)
-- [ ] Step 6: Emit code for the target(s)
-- [ ] Step 7: Validate against the recording
-```
-
-1. **Extract.** Run `python3 scripts/extract_frames.py <video> <outdir>`. Let the script create a new directory for each pass, including retries. Trim with `--start`/`--duration` and measure open and close separately (e.g. `frames/open` and `frames/close`). Match `--fps` to the source (probe with `ffprobe`), never sampling above the source rate. Open `contact_sheet.png` first.
-2. **Vision pass.** Name the element(s) that move, every effect (translate, scale often anisotropic, opacity, blur, corner radius, shadow, color), and the phases, noting which property leads and lags. Use the checklist in `references/measurement-guide.md`.
-3. **Decide precision.** Simple fade or linear slide: read timing off the contact sheet, skip to step 5. Elastic, springy, or multi-property motion: escalate to step 4 (eyeballing a spring is unreliable).
-4. **Track and fit.** Run `python3 scripts/track_motion.py <outdir>` for `metrics.json` (pass `--bbox X,Y,W,H` to isolate one element), then `python3 scripts/fit_curves.py <outdir>/metrics.json` for spring params, cubic-bezier, and per-property fit error. Pass the same `--fps` you extracted with. Read `references/curve-fitting.md` to pick the model; high error on both means multi-phase motion (split and fit each segment).
-5. **Annotate.** Load `references/choreography.md`. Build the timing-offset table (when each property starts and settles); lead/lag gaps and over-stretch carry more feel than any single curve.
-6. **Emit.** Substitute fitted parameters into the templates in `references/code-output.md` for the target. Keep movement on `transform`/`opacity`. Emit two transitions when open and close differ, plus the consolidated handoff spec so it can be implemented without the video.
-7. **Validate.** Re-derive: play the emitted animation, screen-record it, run it back through `extract_frames.py`, and compare contact sheets side by side. Slow to 0.1x to confirm phase order and over-stretch survive. Confirm the code only animates `transform`, `opacity`, and `filter`.
-
-**Reverse-engineer gotchas:**
-
-- `fit_curves.py` defaults to `--fps 30`: extract at 60 but fit at the default and every `duration_ms` doubles while fitted stiffness drops to a quarter. Always pass the extraction fps to the fit.
-- Sampling above the source rate duplicates frames: a 24 fps GIF extracted at 60 inflates fit error with plateaued runs in `metrics.json`. Probe and match the source rate.
-- Screen recordings drop frames and iOS/QuickTime captures are variable-frame-rate; consecutive identical rows are duplicated frames, not a pause. Re-record at a steadier rate if plateaus dominate.
-- Measure open and close as separate clips and report two curves; never fit one and reuse it reversed (see `references/choreography.md`). Treat a fit `error` above 0.08 as suspect.
-
+To measure an existing animation from a screen recording and emit code plus a handoff spec, load [references/reverse-engineer.md](references/reverse-engineer.md): seven steps from frame extraction through curve fitting to validation, using the bundled `scripts/`. Its steps also load [references/measurement-guide.md](references/measurement-guide.md) for the vision pass, [references/curve-fitting.md](references/curve-fitting.md) when fitting, [references/choreography.md](references/choreography.md) for multi-element or multi-phase timing, and [references/code-output.md](references/code-output.md) when emitting CSS, Motion, SwiftUI, React Native, or UIKit.
 
 ## Related skills
 

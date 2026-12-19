@@ -38,7 +38,7 @@ Claude Code substitutions such as `${CLAUDE_SKILL_DIR}`, `$ARGUMENTS`, and shell
 
 Put the task, completion evidence, and essential constraints in SKILL.md. Give each optional reference a direct path and a condition for loading it. Keep references focused so the agent can read only the material needed now. Avoid chains that require loading one document merely to discover another.
 
-Skills do not provide a universal context budget, reload policy, compaction behavior, installation directory, or dependency manager. Resolve those from the active host and installer. A sibling skill named in prose may be absent; give a fallback or report the specific missing dependency when it is essential.
+Skills do not provide a universal context budget, reload policy, compaction behavior, installation directory, or dependency manager. Resolve those from the active host and installer. One documented case shapes this collection: Claude Code keeps an invoked skill in the conversation as a single message, and after auto-compaction re-attaches only the first 5,000 tokens of each, with older skills dropped first once the 25,000-token combined budget fills. A body longer than that loses its tail mid-task, so the validator's `body-within-compaction-budget` check caps SKILL.md size with headroom for code-heavy markdown. A sibling skill named in prose may be absent; give a fallback or report the specific missing dependency when it is essential.
 
 ## Validation and execution
 

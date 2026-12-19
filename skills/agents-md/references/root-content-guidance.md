@@ -67,9 +67,9 @@ When a convention already has an exemplar in the repo, name the file instead of 
 
 Block-level HTML comments (`<!-- maintainer note -->`) are stripped before Claude Code injects a file, so notes for humans cost nothing there; other tools send them as text, so keep them short.
 
-## Emphasis for critical rules
+## Critical rules: plain words, then enforcement
 
-Use emphasis markers ("IMPORTANT:", "YOU MUST", "NEVER") only on rules agents skip: security, data-loss, and deployment constraints. If everything is "IMPORTANT", nothing is.
+Write a critical rule as one plain, concrete line. Emphasis markers ("IMPORTANT:", "YOU MUST", "NEVER", all caps) make agents over-apply a rule rather than follow it more precisely, and when several lines carry them none stands out. A rule that keeps being skipped needs one of two fixes: a shorter file, when the line is getting lost, or enforcement outside the file (a hook, a deny rule, a CI check), when it cannot bend. A marker is defensible only on a security or data-loss line that no tool can enforce.
 
 ## Common anti-patterns
 

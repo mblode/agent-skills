@@ -110,6 +110,7 @@ When installation behavior changed, install the edited local source into a dispo
 - `toc-over-100-lines` wants `## Contents` inside the first 20 lines of any reference over 100 lines. A Contents heading further down does not count, so the file fails while looking fine.
 - A description that omits "Use when" fails `description-triggers` outright, but a description that has the phrase and the wrong trigger words fails nothing and simply never routes. The validator cannot see this; only a routing eval can.
 - `description-length` passes anything under 1024 characters, and a collection of descriptions that each pass can still overrun the host's listing budget together, at which point the host shortens every one of them and the "Use when" clauses go first. Judge a description in the listing next to its siblings, not alone.
+- A long SKILL.md works in every short test and fails only after compaction, when Claude Code re-attaches the first 5,000 tokens and the Gotchas at the end vanish mid-task. `body-within-compaction-budget` catches it; the fix is moving a mode's procedure into its reference, not trimming the Gotchas.
 - A step reading "stop here and present the result for review" ends the task on current frontier models even when the user asked for the whole job and is not watching. The step reads as a safety rule, so it is rarely questioned during a constraint cut, and the skill ships stopping one implementation short.
 
 ## Anti-patterns

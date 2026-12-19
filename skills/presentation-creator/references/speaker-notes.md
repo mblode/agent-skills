@@ -7,7 +7,7 @@ Scannable prompts for natural delivery, not scripts to read verbatim.
 ```markdown
 ### Slide [N]: [Headline]
 
-**Key point:** [The ONE thing they must remember]
+**Key point:** [The one thing they must remember]
 
 **Open with:** [First sentence or hook, conversational tone]
 
