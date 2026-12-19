@@ -1,0 +1,22 @@
+{
+ "RPA, no local fields": {
+  "n_589nm": 2.4746,
+  "dispersion_BG": 0.0534,
+  "critical_angle_deg": 23.83
+ },
+ "RPA, local fields": {
+  "n_589nm": 2.3859,
+  "dispersion_BG": 0.0479,
+  "critical_angle_deg": 24.78
+ },
+ "TDDFT-ALDA, local fields": {
+  "n_589nm": 2.4438,
+  "dispersion_BG": 0.0515,
+  "critical_angle_deg": 24.15
+ },
+ "experiment (Sellmeier)": {
+  "n_589nm": 2.4173,
+  "dispersion_BG": 0.0444,
+  "critical_angle_deg": 24.44
+ }
+}

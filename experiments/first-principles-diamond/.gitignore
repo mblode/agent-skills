@@ -1,0 +1,6 @@
+# Large or regenerable outputs
+out/*.gpw
+out/gpaw_lda/*.gpw
+out/*.npy
+out/*.ppm
+rattle/build/

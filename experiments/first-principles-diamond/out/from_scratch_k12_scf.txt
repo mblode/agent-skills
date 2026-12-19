@@ -1,0 +1,34 @@
+diamond: a = 3.567 A, 2 atoms, cell 76.568 bohr^3, cutoff 20 Ha, 4 threads
+scf  1: charge 8.000000, density change 6.08e0
+scf  2: charge 8.000000, density change 3.04e0
+scf  3: charge 8.000000, density change 1.47e0
+scf  4: charge 8.000000, density change 7.16e-1
+scf  5: charge 8.000000, density change 3.56e-1
+scf  6: charge 8.000000, density change 1.84e-1
+scf  7: charge 8.000000, density change 9.84e-2
+scf  8: charge 8.000000, density change 5.48e-2
+scf  9: charge 8.000000, density change 3.15e-2
+scf 10: charge 8.000000, density change 1.87e-2
+scf 11: charge 8.000000, density change 1.12e-2
+scf 12: charge 8.000000, density change 6.77e-3
+scf 13: charge 8.000000, density change 4.11e-3
+scf 14: charge 8.000000, density change 2.49e-3
+scf 15: charge 8.000000, density change 1.51e-3
+scf 16: charge 8.000000, density change 9.19e-4
+scf 17: charge 8.000000, density change 5.58e-4
+scf 18: charge 8.000000, density change 3.39e-4
+scf 19: charge 8.000000, density change 2.06e-4
+scf 20: charge 8.000000, density change 1.25e-4
+scf 21: charge 8.000000, density change 7.58e-5
+scf 22: charge 8.000000, density change 4.60e-5
+scf 23: charge 8.000000, density change 2.79e-5
+scf 24: charge 8.000000, density change 1.69e-5
+scf 25: charge 8.000000, density change 1.03e-5
+scf 26: charge 8.000000, density change 6.23e-6
+scf 27: charge 8.000000, density change 3.78e-6
+scf 28: charge 8.000000, density change 2.30e-6
+scf 29: charge 8.000000, density change 1.39e-6
+scf 30: charge 8.000000, density change 8.46e-7
+Gamma: valence top 13.468 eV, conduction bottom 19.081 eV, direct gap 5.613 eV
+gap on the optics mesh 4.245 eV
+eps_inf: no local fields 5.9980, RPA 5.5816, TDDFT-ALDA 5.8421
