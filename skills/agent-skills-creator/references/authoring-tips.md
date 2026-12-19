@@ -163,7 +163,7 @@ Three patterns recur. Name them explicitly when reaching for one.
 
 ### Template pattern
 
-A fixed or flexible output format for consistent results. **Strict** when the format is a contract ("ALWAYS use this exact template"); **flexible** when a starting point ("sensible default; adjust sections as needed").
+A fixed or flexible output format for consistent results. **Strict** when the format is a contract ("use this exact template; downstream parsing depends on it"); **flexible** when a starting point ("sensible default; adjust sections as needed").
 
 ```markdown
 # [Title]
@@ -221,7 +221,7 @@ Store durable task artifacts outside the installed skill directory, where update
 
 ## Standing Instructions, Not One-Time Steps
 
-Put enduring constraints and routing before optional detail. Skill reloads, context retention, and compaction differ by host; do not encode a universal token budget or assume a reference remains available forever.
+Put enduring constraints and routing before optional detail. A host reads an invoked skill once and keeps it as a message rather than re-reading the file, so guidance that applies throughout a task must read as a standing instruction, not a step that is over once done. Skill reloads, context retention, and compaction differ by host; do not assume a reference remains available forever. Claude Code, for one, re-attaches only the first 5,000 tokens of each invoked skill after auto-compaction, and the validator holds every body within that so the tail (usually Gotchas) survives.
 
 ## Store Scripts and Generate Code
 

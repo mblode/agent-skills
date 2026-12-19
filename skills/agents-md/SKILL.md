@@ -125,7 +125,7 @@ In priority order:
 3. Diff each project skill (`.claude/skills/`, `.agents/skills/`, `skills/`) against the root file. Where both state the same fact or procedure, keep one copy (the skill for a procedure, root for what every task needs) and leave a one-line pointer in the other.
 4. Rewrite blanket prohibitions as the outcome they were protecting; keep the absolute only where the harmful-precision test clears it.
 5. Move detail needed in fewer than ~30% of tasks to a location that loads on demand: a nested `AGENTS.md` in the directory it concerns, a path-scoped `.claude/rules/*.md`, or a skill (not an `@import`; see Gotchas).
-6. Add emphasis ("IMPORTANT:", "YOU MUST") only on critical rules agents skip, one line at a time.
+6. For a rule agents keep skipping, shorten the file if the line is getting lost, or propose a hook, deny rule, or CI check if the rule cannot bend. Do not add emphasis: "IMPORTANT:" or "YOU MUST" makes agents over-apply the rule rather than follow it.
 
 For an audit request, propose the diffs. A request to improve, refactor, or write the file already authorizes those edits; apply them and report the rationale.
 
@@ -159,7 +159,7 @@ The identifier check proves existence, not visibility: a documented middleware m
 - Project-specific commands in `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` load in every repo, so one project's `pnpm dev` becomes noise or a wrong command everywhere else.
 - A committed `AGENTS.override.md` replaces `AGENTS.md` in that directory for Codex, so one checked in by accident silently swaps the rule set while the AGENTS.md everyone edits looks correct.
 - Audit `CLAUDE.local.md` only for broken commands and contradictions with the shared file; it's gitignored personal config, and it exists only in the worktree that created it.
-- Don't strip emphasis markers (IMPORTANT, YOU MUST) during a density cut; they exist because plain phrasing was already ignored once. When many lines carry them, none stands out, so the fix for a new skipped rule is emphasis on that one line, not another pass over the file.
+- Emphasis markers (IMPORTANT, YOU MUST, all caps) do not fix a skipped rule; piled on, they make agents apply it where it is wrong. During a density cut, rewrite a marked line as plain, concrete prose. If the rule was marked because it kept being skipped, the cause is a file too long for the line to land or a rule that needed an exit code, so move it to a hook, deny rule, or CI check and keep one plain pointer.
 - Content auto-memory owns (user preferences, personal feedback, evolving project status) collects in `CLAUDE.md` from the old `#`-hotkey habit. It loads every session, isn't repo knowledge, and drifts silently because nothing in the codebase contradicts it. Cut it to memory or `CLAUDE.local.md`.
 - A passing quick score doesn't prove commands run; stale commands hide behind checklist passes. Step 6 smoke-runs aren't optional.
 - Don't rewrite a whole file when targeted diffs would pass; full rewrites destroy battle-tested wording and inflate review burden.

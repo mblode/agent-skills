@@ -35,7 +35,7 @@ A count above three on one page opens a candidate. Confirm by reading where each
 ## False positives
 
 - **Mockup copy.** A product preview that shows the feature working ("Back online: both versions, side by side") demonstrates the claim rather than restating it. Do not count it.
-- **The CTA's own terms.** "14-day trial, no card" beside each primary button is reassurance at the moment of decision, and one per CTA is fine. The finding is the count of CTAs, which `SKILL.md`'s Deslop scope already deletes as repeated CTA blocks.
+- **The CTA's own terms.** "14-day trial, no card" beside each primary button is reassurance at the moment of decision, and one per CTA is fine. The finding is the count of CTAs, which the Deslop scope in `references/audit-mode.md` already deletes as repeated CTA blocks.
 - **Long pages with real depth**, where each mention of a fact adds a detail (how the relay is encrypted, where both versions are saved), are explaining, not padding.
 
 ## Fix

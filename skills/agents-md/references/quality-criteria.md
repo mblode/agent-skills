@@ -56,7 +56,7 @@ Score each AGENTS.md root file against this checklist. Standard: the file helps 
 27. Marks scope boundaries: monorepo root vs workspace files
 28. Avoids restating what the agent or harness already does (tool-use conventions, read before edit, todo tracking, run tests after a change)
 29. Rules name the condition that triggers them, so precision lands on *when* a rule applies rather than on forbidding a whole class of action
-30. Emphasis markers (IMPORTANT, NEVER, YOU MUST) used sparingly on critical rules agents skip
+30. Critical rules are plain, concrete lines; emphasis markers (IMPORTANT, NEVER, YOU MUST, all caps) are absent or limited to a security or data-loss rule no hook, deny rule, or CI check can enforce
 31. Guidance states the outcome wanted; blanket prohibitions appear only where the harmful-precision test clears them
 32. No rule contradicts a parent instruction file, an installed skill, or another section of the same file; precedence is stated where overlap is deliberate
 33. Conventions with an exemplar in the repo name that file path instead of describing the pattern in prose

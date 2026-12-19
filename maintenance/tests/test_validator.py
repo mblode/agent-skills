@@ -69,6 +69,12 @@ class ValidatorContract(unittest.TestCase):
         reference.write_text('# Details\n\n## Contents\n' + 'Detail.\n' * 100)
         self.assertEqual(self.run_validator()[0], 0)
 
+    def test_body_over_compaction_budget_fails(self):
+        self.md.write_text(self.md.read_text() + 'A long detail sentence that pads the body well past the budget.\n' * 300)
+        code, rows = self.run_validator()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(r[1] == 'FAIL' and r[3] == 'body-within-compaction-budget' for r in rows))
+
     def test_empty_cases_cannot_claim_coverage(self):
         cases = self.skill / 'evals/evals.json'
         cases.parent.mkdir()

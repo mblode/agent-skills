@@ -18,7 +18,7 @@ Use when adapting a standalone source image into a dark-mode-suitable version.
 
 ## Rules
 
-- You MUST load and follow `imagegen` before any image generation or editing: not optional. Do not skip it, replace it with an ad hoc workflow, or call image tooling directly first. Let `imagegen` choose the workflow; for normal dark-mode variants that usually means its default built-in `image_gen` tool mode
+- Load and follow `imagegen` before any image generation or editing, rather than calling image tooling directly or improvising a workflow: it owns the save-path and local-image handling the rules below depend on. Let `imagegen` choose the workflow; for normal dark-mode variants that usually means its default built-in `image_gen` tool mode
 - If the source is a local file, follow `imagegen`'s local-image guidance before editing so the image is visible in the conversation context
 - Follow `imagegen`'s save-path policy: move or copy project-bound generated outputs into the workspace; never leave a project-referenced dark-mode asset only under `$CODEX_HOME/*`
 - Choose a background color that feels like an appropriate inversion of the original background: black or dark gray for white, dark gray for off-white, or the specific dark color the user provides; if the original background matched the site background, match the dark-mode site background instead
