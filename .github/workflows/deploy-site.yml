@@ -1,0 +1,23 @@
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths: ['README.md', 'skills/**']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Redeploy blode.co/agent-skills
+        env:
+          URL: ${{ secrets.VERCEL_DEPLOY_HOOK_AGENT_SKILLS_WEB }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::error::The VERCEL_DEPLOY_HOOK_AGENT_SKILLS_WEB secret is empty. Set it to the agent-skills-web deploy hook."
+            exit 1
+          fi
+          curl -fsS -X POST "$URL" -o /dev/null
