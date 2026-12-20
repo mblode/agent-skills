@@ -2,7 +2,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ['skills/**']
+    paths: ['README.md', 'skills/**']
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -14,10 +14,10 @@ jobs:
     steps:
       - name: Redeploy blode.co/agent-skills
         env:
-          URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          URL: ${{ secrets.VERCEL_DEPLOY_HOOK_AGENT_SKILLS_WEB }}
         run: |
           if [ -z "$URL" ]; then
-            echo "::error::Set the VERCEL_DEPLOY_HOOK_URL secret to the agent-skills-web deploy hook."
+            echo "::error::The VERCEL_DEPLOY_HOOK_AGENT_SKILLS_WEB secret is empty. Set it to the agent-skills-web deploy hook."
             exit 1
           fi
           curl -fsS -X POST "$URL" -o /dev/null
