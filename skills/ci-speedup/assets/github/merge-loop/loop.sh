@@ -67,14 +67,16 @@ matches_any() {
   return 1
 }
 
+# Reads all of stdin even after a match: under pipefail, closing the pipe early kills
+# the writer and turns a right answer into exit 141. No pipeline here ends in head.
 tier_of_files() {
-  local pats f
+  local pats f tier=low
   pats=$(jq -r '.risk.high_paths[]?' "$CONFIG")
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    if matches_any "$f" <<<"$pats"; then echo high; return; fi
+    if [ "$tier" = low ] && matches_any "$f" <<<"$pats"; then tier=high; fi
   done
-  echo low
+  echo "$tier"
 }
 
 ensure_labels() {
@@ -84,7 +86,7 @@ ensure_labels() {
   done
 }
 
-marker() { sed -n 's/.*<!-- merge-loop \(.*\) -->.*/\1/p' | head -n 1; }
+marker() { sed -n 's/.*<!-- merge-loop \(.*\) -->.*/\1/p' | awk 'NR == 1'; }
 
 # One open issue per check; while it is open the controller leaves that check alone.
 escalate() {
@@ -612,8 +614,8 @@ cmd_agent_run() {
   cost=$(api GET "/v1/sessions/$session" | jq -r '.usage.list_cost.amount // "0"')
   note "agent session $session ended $status (${stop:-no stop reason}), list cost \$$(awk -v c="$cost" 'BEGIN { printf "%.2f", c / 100 }')"
   # The agent's last message is untrusted text: quote it, never run or parse it.
-  said=$(jq -rs '[.[] | select(.type == "agent.message")] | last | [.content[]? | .text // empty] | join("\n")' "$TMP/events.jsonl" |
-    head -c 2000 | sed 's/^/> /')
+  said=$(jq -rs '[.[] | select(.type == "agent.message")] | last | [.content[]? | .text // empty] | join("\n") | .[:2000]' "$TMP/events.jsonl" |
+    sed 's/^/> /')
   if [ -n "$said" ]; then note "$said"; fi
   for _ in 1 2 3; do # outputs are indexed a few seconds after the session idles
     bundle=$(api GET "/v1/files?scope_id=$session" | jq -r '[.data[] | select(.filename == "work.bundle")][0].id // empty')
@@ -791,7 +793,7 @@ cmd_sample() {
           | select((test("\\[bot\\]$") or (. as $l | $bots | index($l))) | not)] | length == 0)
       | [.number, (.additions + .deletions + 1), .url, .title] | @tsv' |
     awk -F'\t' -v seed="$RANDOM" 'BEGIN { srand(seed) } { printf "%.12f\t%s\t%s\n", -log(1 - rand()) / $2, $3, $4 }' |
-    sort -g | head -n "$n" | cut -f2- | awk -F'\t' '{ printf "- [ ] %s %s\n", $1, $2 }')
+    sort -g | awk -v n="$n" 'NR <= n' | cut -f2- | awk -F'\t' '{ printf "- [ ] %s %s\n", $1, $2 }')
   if [ -z "$picked" ]; then note "no automated merges since $since"; return; fi
   note "audit sample: $picked"
   [ "$RUNG" -ge 1 ] || return 0

@@ -73,6 +73,11 @@ class Tier(MergeLoop):
     def test_one_risky_path_is_high(self):
         self.assertEqual(self.tier({'src/a.ts': '1', 'packages/auth/session.ts': '1'}), 'high')
 
+    def test_long_file_list_after_a_risky_path(self):
+        # More paths than one pipe buffer holds, with the match first.
+        files = {f'src/{"long-directory-name/" * 5}{i}.ts': '' for i in range(1500)}
+        self.assertEqual(self.tier({'.github/a.yml': '1', **files}), 'high')
+
     def test_non_ascii_name_is_still_risky(self):
         self.assertEqual(self.tier({'.github/workflows/\u00e9.yml': '1'}), 'high')
 
@@ -184,6 +189,18 @@ class Attribute(MergeLoop):
     def test_same_commit_green_before_is_a_flake(self):
         self.assertEqual(self.attribute(self.HEAD, status='identical', commits=0),
                          ('flake', f'passed and failed on head {self.HEAD}'))
+
+
+class Sample(MergeLoop):
+    def test_full_page_of_merges(self):
+        # The listing limit, with titles long enough to overfill one pipe buffer.
+        prs = [{'number': i, 'title': f'{i} ' + 'x' * 250, 'url': f'https://example.test/{i}', 'additions': i,
+                'deletions': 0, 'reviews': []} for i in range(300)]
+        (self.root / 'prs.json').write_text(json.dumps(prs))
+        self.stub('gh', f'cat "{self.root}/prs.json"')
+        done = self.loop('sample', 5)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stderr.count('- [ ] https://example.test/'), 5)
 
 
 class RunCheck(MergeLoop):
