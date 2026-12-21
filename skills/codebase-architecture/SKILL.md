@@ -62,7 +62,7 @@ Load only when the condition applies.
 | [references/api-design.md](references/api-design.md) | Design, Deepen | Designing endpoints, module interfaces, request context, error shapes, or forwarded credentials |
 | [references/distributed-correctness.md](references/distributed-correctness.md) | Design, Deepen | The work provably touches an external system, webhook, retry, audit trail, or money. In Deepen you can grep for it; in Design it is a question about requirements, so confirm before loading rather than inferring it from the product's domain |
 | [references/brief-conventions.md](references/brief-conventions.md) | Design | Writing the conventions, testing, quality-bar, or rollout and rollback sections of the brief |
-| [references/deepening-existing.md](references/deepening-existing.md) | Deepen | Running Deepen: opportunity patterns, design it twice, ranking, measuring an agent-facing change, output template |
+| [references/deepening-existing.md](references/deepening-existing.md) | Deepen | Running Deepen: the steps, opportunity patterns, design it twice, ranking, measuring an agent-facing change, output template |
 | [references/domain-language.md](references/domain-language.md) | Deepen | Writing or fixing a glossary, resolving naming divergence, recording a decision |
 | [references/enforcement-ladder.md](references/enforcement-ladder.md) | Harden | Adding any check to a repo that already violates it |
 | [references/guardrail-tooling.md](references/guardrail-tooling.md) | Harden | Choosing and wiring the actual checks: dead code, duplication, cycles, module and package boundaries, file size, staleness gates |
@@ -77,14 +77,7 @@ Load [references/design-mode.md](references/design-mode.md) for the seven steps 
 
 ## Deepen mode (existing codebase)
 
-Goal: domain-informed deepening, not a rewrite. Load [references/deepening-existing.md](references/deepening-existing.md) for the analysis method, opportunity patterns, and output template.
-
-1. **Map the domain language and decisions.** Read `CONTEXT.md`, `docs/adr/`, or local equivalents if present, then read the code for entities, actions, and contexts as the team names them. Note divergence (one concept, three names; or one name, three concepts). Format and ADR rules in [references/domain-language.md](references/domain-language.md).
-2. **Scope the scan by where change lands.** Deepening pays off on code that keeps changing, so `git log --oneline` over a good stretch of history first and weight the files that keep coming up. An unscoped scan drifts into speculative cleanup.
-3. **Find deepening opportunities.** Look for anemic concepts, shallow modules, leaking seams, naming divergence, duplicated concepts, primitive obsession, misplaced logic, and tests forced past the public interface. Record each with file paths, never a vague smell. Check deletion first on every candidate: a concept with no live caller, a flag whose branch never runs, a layer with one implementation. Deleting it is the deepening, and it is the only move that cannot make the codebase harder to read.
-4. **Rank by leverage.** Prefer opportunities that pass the deletion test, localize named future changes, have low churn, meet a current requirement, and have a viable testing seam. Rank candidates before designing target interfaces; drop speculative cleanups. For the top candidate, design the interface twice before picking one.
-5. **Migrate one vertical slice first.** Prove the highest-leverage move end to end through one slice before generalizing.
-6. **Enforce the new seam** with lint, type, or test checks so it cannot decay, then roll out module by module. Continue into Harden mode for the enforcement rung and the check-bites test.
+Goal: domain-informed deepening, not a rewrite. Load [references/deepening-existing.md](references/deepening-existing.md) for the six steps, opportunity patterns, and output template. The shape: map the domain language and decisions, scope the scan by where git history shows change lands, find opportunities with file paths and check deletion first on each, rank by leverage, migrate one vertical slice, and enforce the new seam before continuing into Harden mode. Design the interface twice for the top candidate only.
 
 ## Harden mode (make it stick)
 
