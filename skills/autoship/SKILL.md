@@ -130,8 +130,6 @@ Stop and report on a gate still failing after 5 iterations or any failed merge p
 - `gh pr list --json headBranch` and `gh pr checks --json conclusion` are invalid fields and error. Use `headRefName` and `bucket`.
 - The Monitor tool's default `timeout_ms` is 300000 (5 minutes). A CI run that outlasts it kills the watch with a timeout that looks like silence. Pass `timeout_ms: 3600000` for CI watches.
 - Poll every 30 seconds or slower. Faster loops burn the GitHub API rate limit (`gh api rate_limit --jq .resources.core.remaining`) and stall the flow mid-release.
-- `git add -A` commits pre-commit-hook artifacts and fixer churn into the release commit. Stage explicit paths.
-- `major` without explicit instruction signals breaking changes to every consumer. Default to `patch`.
 
 ## Related Skills
 
