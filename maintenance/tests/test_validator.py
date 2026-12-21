@@ -118,6 +118,12 @@ class ValidatorContract(unittest.TestCase):
         code, rows = self.run_validator()
         self.assertTrue(any(r[1] == 'FAIL' and r[3] == 'no-absolute-paths' for r in rows), rows)
 
+    def test_local_bytecode_is_not_skill_content(self):
+        cache = self.skill / 'scripts/__pycache__'
+        cache.mkdir(parents=True)
+        (cache / 'tool.pyc').write_text('/home/writer/checkout/tool.py')
+        self.assertEqual(self.run_validator()[0], 0)
+
     def test_fixture_repositories_keep_real_file_names(self):
         fixture = self.skill / 'evals/fixtures/sample/base'
         fixture.mkdir(parents=True)
@@ -157,6 +163,63 @@ class ValidatorContract(unittest.TestCase):
         code, rows = self.run_validator()
         self.assertEqual(code, 1)
         self.assertTrue(any(r[1] == 'FAIL' and r[3] == 'md-links-resolve' and 'missing.md' in r[4] for r in rows))
+
+    def retired(self, policy, description=None, body=''):
+        """The retired names the validator reports for one skill, using the list beside it."""
+        text = '---\nname: example\ndescription: >-\n  %s\n---\n\n# Example\n\n%s\n'
+        self.md.write_text(text % (description or 'Reviews examples. Use when reviewing examples.', body))
+        row, = [r for r in self.run_validator(policy)[1] if r[0] == 'example' and r[3] == 'no-retired-names']
+        return row[1], [item.split('(')[0] for item in row[4].partition('skill: ')[2].split()]
+
+    def test_private_policy_uses_the_list_beside_the_validator(self):
+        self.assertEqual(self.retired('private', body='Pair with `ui-audit`.'), ('FAIL', ['ui-audit']))
+        self.assertEqual(self.retired('private', body='Pair with `ui-design`.'), ('PASS', []))
+        # A public-policy repository keeps its own list.
+        self.assertEqual(self.retired('public', body='Pair with `ui-audit`.')[0], 'SKIP')
+
+    def test_retired_name_routed_to_in_a_description(self):
+        for description, name in [
+            ('Counts acorns. For the label on the jar use\n  copywriting; for the jar itself use jar-maker.', 'copywriting'),
+            ('Counts acorns. For the squirrel use agent-friendly.', 'agent-friendly'),
+            ('Counts acorns (use docs-writing).', 'docs-writing'),
+            ('Counts acorns. For pine cones, use the ui-audit skill first.', 'ui-audit')]:
+            self.assertEqual(self.retired('private', description), ('FAIL', [name]), description)
+
+    def test_ordinary_words_are_not_retired_names(self):
+        for description in [
+            'Teaches squirrels copywriting, branding and knitting.',
+            'Sorts jars by branding. Use when the copywriting on a jar is smudged.',
+            'Makes a tree house agent-friendly. Use when asked "is this tree agent-ready?".',
+            'Paints jars. For gifts, use branding that the squirrel chose.',
+            'Reads a blog-post aloud. For owls use agent-friendly defaults.']:
+            self.assertEqual(self.retired('private', description, 'Good copywriting and branding, plainly named.'),
+                             ('PASS', []), description)
+
+    def test_live_skill_another_repository_ships(self):
+        for body in ['Squirrel Co ships `copywriting`.', 'Squirrel Co ships `jar-maker`, `copywriting` and `knitting`.']:
+            self.assertEqual(self.retired('private', body=body), ('PASS', []), body)
+        for body in ['Squirrel Co ships `jar-maker`. Use `copywriting` for labels.',
+                     'Squirrel Co ships jars, so label them with `copywriting`.',
+                     'Squirrel Co ships `copywriting`, but here use `copywriting` too.']:
+            self.assertEqual(self.retired('private', body=body), ('FAIL', ['copywriting']), body)
+
+    def test_symlinked_skill_folder_is_searched(self):
+        self.md.write_text(self.md.read_text() + '\nPair with `ui-audit`.\n')
+        real = self.repo / 'elsewhere/example'
+        real.parent.mkdir()
+        self.skill.rename(real)
+        self.skill.symlink_to(real)
+        self.assertTrue(any(r[1] == 'FAIL' and r[3] == 'no-retired-names' for r in self.run_validator('private')[1]))
+
+    def test_malformed_retired_list_names_the_line(self):
+        maintenance = self.repo / 'maintenance'
+        maintenance.mkdir()
+        (maintenance / 'retired-names.tsv').write_text('# name\treplacement\n\nold-skill example\n')
+        result = subprocess.run([str(VALIDATOR), '--repo', str(self.repo)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('retired-names.tsv:3:', result.stderr)
+        self.assertIn('old-skill example', result.stderr)
+        self.assertNotIn('ruby failed', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

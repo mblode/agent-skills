@@ -89,6 +89,13 @@ class PromptPanel(unittest.TestCase):
         self.assertIn("cited owned 0/5", self.score(self.collect("openai")))
         self.assertIn("cited owned 5/5", self.score(self.collect("claude")))
 
+    def test_series_labels_are_stable(self):
+        # Rows already collected carry these labels; a changed one splits the series.
+        for engine, label in [("openai", "OpenAI API gpt-5.5 + web_search"),
+                              ("claude", "Anthropic API claude-sonnet-5-6 + web_search"),
+                              ("gemini", "Gemini API gemini-flash-latest + Google Search grounding (no locale control)")]:
+            self.assertEqual({row["model"] for row in self.collect(engine)}, {label})
+
     def test_top_domains_stay_in_their_series(self):
         row = self.collect("openai")[0]
         cases = [("2026-01-01", "US", "one"), ("2026-01-02", "US", "two"), ("2026-01-01", "NZ", "three")]

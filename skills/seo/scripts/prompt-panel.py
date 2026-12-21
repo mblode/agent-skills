@@ -22,8 +22,10 @@ from urllib.parse import urlparse
 
 
 MIN_RUNS = 5
-# Saved with every row and part of each scored series, so changing it starts a new series.
+# Saved with every row and part of each scored series, so changing one starts a new series.
+OPENAI_MODEL = "gpt-5.5"
 CLAUDE_MODEL = "claude-sonnet-5-6"
+GEMINI_MODEL = "gemini-flash-latest"
 
 
 def post(url, body, headers, timeout=180):
@@ -45,7 +47,7 @@ def post(url, body, headers, timeout=180):
 
 def openai(q, country):
     d = post("https://api.openai.com/v1/responses",
-             {"model": "gpt-5.5", "input": q, "reasoning": {"effort": "low"},
+             {"model": OPENAI_MODEL, "input": q, "reasoning": {"effort": "low"},
               "tools": [{"type": "web_search", "user_location": {"type": "approximate", "country": country}}]},
              {"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]})
     if d.get("status", "completed") != "completed":
@@ -56,7 +58,7 @@ def openai(q, country):
             for c in item.get("content", []):
                 text += c.get("text", "")
                 urls += [a["url"] for a in c.get("annotations", []) if a.get("type") == "url_citation"]
-    return "OpenAI API gpt-5.5 + web_search", text, urls
+    return f"OpenAI API {OPENAI_MODEL} + web_search", text, urls
 
 
 def claude(q, country):
@@ -78,7 +80,7 @@ def claude(q, country):
 
 
 def gemini(q, country):
-    d = post("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+    d = post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
              {"contents": [{"parts": [{"text": q}]}], "tools": [{"google_search": {}}]},
              {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
     c = d["candidates"][0]
@@ -95,7 +97,7 @@ def gemini(q, country):
             uri = (chunks[i].get("web") or {}).get("uri")
             if isinstance(uri, str) and uri.strip():
                 urls.append(uri)
-    return "Gemini API gemini-flash-latest + Google Search grounding (no locale control)", text, list(dict.fromkeys(urls))
+    return f"Gemini API {GEMINI_MODEL} + Google Search grounding (no locale control)", text, list(dict.fromkeys(urls))
 
 
 ENGINES = {"openai": (openai, "OPENAI_API_KEY"), "claude": (claude, "ANTHROPIC_API_KEY"),

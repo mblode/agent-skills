@@ -6,7 +6,7 @@ agent-skills-creator	Write a new skill for reviewing invoices.
 agents-md	Verify the setup commands in AGENTS.md.
 agents-md	Consolidate our monorepo's duplicate AGENTS.md instructions.
 app-verification	Add a repeatable verification harness to this app.
-autoship	Ship the remaining approved tasks autonomously.
+autoship	Release this package to npm.
 ax-audit	Audit the approval flow for agent users.
 chat-history	Find the earlier chat where we chose the database.
 ci-speedup	Shorten the critical path in CI.

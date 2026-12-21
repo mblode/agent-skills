@@ -4,14 +4,25 @@ Find domain-informed deepening opportunities in existing code. "Deepening" means
 
 ## Contents
 
-1. [Vocabulary](#vocabulary)
-2. [Map the domain language](#map-the-domain-language)
-3. [Deepening opportunity patterns](#deepening-opportunity-patterns)
-4. [Module-depth screen](#module-depth-screen)
-5. [Dependency and testing checks](#dependency-and-testing-checks)
-6. [Rank by leverage](#rank-by-leverage)
-7. [Output template](#output-template)
-8. [Anti-patterns](#anti-patterns)
+1. [Steps](#steps)
+2. [Vocabulary](#vocabulary)
+3. [Map the domain language](#map-the-domain-language)
+4. [Deepening opportunity patterns](#deepening-opportunity-patterns)
+5. [Module-depth screen](#module-depth-screen)
+6. [Dependency and testing checks](#dependency-and-testing-checks)
+7. [Design it twice](#design-it-twice)
+8. [Rank by leverage](#rank-by-leverage)
+9. [Output template](#output-template)
+10. [Anti-patterns](#anti-patterns)
+
+## Steps
+
+1. **Map the domain language and decisions.** Read `CONTEXT.md`, `docs/adr/`, or local equivalents if present, then read the code for entities, actions, and contexts as the team names them. Note divergence (one concept, three names; or one name, three concepts). Format and ADR rules in `domain-language.md`.
+2. **Scope the scan by where change lands.** Deepening pays off on code that keeps changing, so `git log --oneline` over a good stretch of history first and weight the files that keep coming up. An unscoped scan drifts into speculative cleanup.
+3. **Find deepening opportunities.** Look for anemic concepts, shallow modules, leaking seams, naming divergence, duplicated concepts, primitive obsession, misplaced logic, and tests forced past the public interface. Record each with file paths, never a vague smell. Check deletion first on every candidate: a concept with no live caller, a flag whose branch never runs, a layer with one implementation. Deleting it is the deepening, and it is the only move that cannot make the codebase harder to read.
+4. **Rank by leverage.** Prefer opportunities that pass the deletion test, localize named future changes, have low churn, meet a current requirement, and have a viable testing seam. Rank candidates before designing target interfaces; drop speculative cleanups. For the top candidate, design the interface twice before picking one.
+5. **Migrate one vertical slice first.** Prove the highest-leverage move end to end through one slice before generalizing.
+6. **Enforce the new seam** with lint, type, or test checks so it cannot decay, then roll out module by module. Continue into Harden mode for the enforcement rung and the check-bites test.
 
 ## Vocabulary
 

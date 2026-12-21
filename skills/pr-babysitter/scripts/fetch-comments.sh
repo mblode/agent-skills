@@ -45,10 +45,12 @@ exit 0 on success, 1 on any failure with one sentence on stderr.
 USAGE
 }
 
-# One temp file so gh's own stderr can be folded into our single sentence
-# rather than leaking alongside it.
-ERRF=$(mktemp) || die "could not create a temp file"
-trap 'rm -f "$ERRF"' EXIT
+# Fetched JSON stays in files: Linux caps one argument at 128 KiB, which a
+# bot-heavy PR's comments and diff hunks pass. ERRF holds gh's own stderr so it
+# can be folded into our single sentence rather than leaking alongside it.
+WORK=$(mktemp -d) || die "could not create a temp directory"
+trap 'rm -rf "$WORK"' EXIT
+ERRF="$WORK/err"
 ghwhy() { sed -e 's/^gh: //' -e 's/^GraphQL: //' "$ERRF" | tr '\n' ' ' | sed 's/ *$//'; }
 
 PR=""; REPO=""
@@ -117,51 +119,52 @@ gql_threads() {
 }
 
 # Page the thread list.
-threads="[]"; cursor=""; head_oid=""
+: >"$WORK/threads.jsonl"; cursor=""; head_oid=""
 while :; do
-  res=$(gql_threads "$cursor" 2>"$ERRF") \
+  gql_threads "$cursor" >"$WORK/page.json" 2>"$ERRF" \
     || die "thread fetch failed for $REPO#$PR: $(ghwhy)"
-  node=$(jq -c '.data.repository.pullRequest // empty' <<<"$res")
-  [ -n "$node" ] || die "PR #$PR not found in $REPO"
-  head_oid=$(jq -r '.headRefOid' <<<"$node")
-  threads=$(jq -c -n --argjson a "$threads" \
-    --argjson b "$(jq -c '.reviewThreads.nodes' <<<"$node")" '$a + $b')
-  [ "$(jq -r '.reviewThreads.pageInfo.hasNextPage' <<<"$node")" = "true" ] || break
-  cursor=$(jq -r '.reviewThreads.pageInfo.endCursor' <<<"$node")
+  head_oid=$(jq -r '.data.repository.pullRequest.headRefOid // empty' "$WORK/page.json")
+  [ -n "$head_oid" ] || die "PR #$PR not found in $REPO"
+  jq -c '.data.repository.pullRequest.reviewThreads.nodes[]' "$WORK/page.json" >>"$WORK/threads.jsonl"
+  cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo
+    | if .hasNextPage then .endCursor else empty end' "$WORK/page.json")
+  [ -n "$cursor" ] || break
 done
+jq -s '.' "$WORK/threads.jsonl" >"$WORK/threads.json"
 
 # Page any thread whose comments were truncated. Thread comments come oldest
 # first, so a truncated page hides the newest comment, which is the one that
 # decides whether a reply is owed.
-for tid in $(jq -r '.[] | select(.comments.pageInfo.hasNextPage) | .id' <<<"$threads"); do
-  ccur=$(jq -r --arg t "$tid" '.[] | select(.id == $t) | .comments.pageInfo.endCursor' <<<"$threads")
-  extra="[]"
-  while [ -n "$ccur" ] && [ "$ccur" != "null" ]; do
-    cres=$(gh api graphql -f query="$COMMENT_Q" -f t="$tid" -f c="$ccur" 2>"$ERRF") \
+jq -r '.[] | select(.comments.pageInfo.hasNextPage) | [.id, .comments.pageInfo.endCursor] | @tsv' \
+  "$WORK/threads.json" >"$WORK/truncated.tsv"
+while IFS=$'\t' read -r tid ccur; do
+  : >"$WORK/extra.jsonl"
+  while [ -n "$ccur" ]; do
+    gh api graphql -f query="$COMMENT_Q" -f t="$tid" -f c="$ccur" >"$WORK/page.json" 2>"$ERRF" </dev/null \
       || die "comment paging failed on thread $tid: $(ghwhy)"
-    extra=$(jq -c -n --argjson a "$extra" \
-      --argjson b "$(jq -c '.data.node.comments.nodes' <<<"$cres")" '$a + $b')
-    if [ "$(jq -r '.data.node.comments.pageInfo.hasNextPage' <<<"$cres")" = "true" ]; then
-      ccur=$(jq -r '.data.node.comments.pageInfo.endCursor' <<<"$cres")
-    else
-      ccur=""
-    fi
+    jq -c '.data.node.comments.nodes[]' "$WORK/page.json" >>"$WORK/extra.jsonl"
+    ccur=$(jq -r '.data.node.comments.pageInfo
+      | if .hasNextPage then .endCursor else empty end' "$WORK/page.json")
   done
-  threads=$(jq -c --arg t "$tid" --argjson extra "$extra" \
-    'map(if .id == $t then .comments.nodes += $extra else . end)' <<<"$threads")
-done
+  jq --arg t "$tid" --slurpfile extra "$WORK/extra.jsonl" \
+    'map(if .id == $t then .comments.nodes += $extra else . end)' \
+    "$WORK/threads.json" >"$WORK/merged.json"
+  mv "$WORK/merged.json" "$WORK/threads.json"
+done <"$WORK/truncated.tsv"
 
 # per_page=100 is the REST maximum; --paginate follows the Link header and
 # emits one array per page, which jq -s 'flatten(1)' joins into one list.
-reviews=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" 2>"$ERRF" \
-  | jq -c -s 'flatten(1)') || die "could not fetch reviews for $REPO#$PR: $(ghwhy)"
-issue_comments=$(gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" 2>"$ERRF" \
-  | jq -c -s 'flatten(1)') || die "could not fetch issue comments for $REPO#$PR: $(ghwhy)"
+gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" 2>"$ERRF" \
+  | jq -s 'flatten(1)' >"$WORK/reviews.json" || die "could not fetch reviews for $REPO#$PR: $(ghwhy)"
+gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" 2>"$ERRF" \
+  | jq -s 'flatten(1)' >"$WORK/issue_comments.json" || die "could not fetch issue comments for $REPO#$PR: $(ghwhy)"
 
 jq -n \
   --arg me "$ME" --arg repo "$REPO" --arg head "$head_oid" --argjson pr "$PR" \
-  --argjson threads "$threads" --argjson reviews "$reviews" \
-  --argjson issue_comments "$issue_comments" '
+  --slurpfile threads "$WORK/threads.json" --slurpfile reviews "$WORK/reviews.json" \
+  --slurpfile issue_comments "$WORK/issue_comments.json" '
+# --slurpfile wraps each file in an array of its documents.
+($threads[0]) as $threads | ($reviews[0]) as $reviews | ($issue_comments[0]) as $issue_comments |
 
 # Normalize bot login suffixes across REST and GraphQL responses.
 def canon: sub("\\[bot\\]$"; "");
@@ -294,7 +297,7 @@ def anchor($t; $first):
     # from failing on it and matches what GitHub shows in the UI.
     id, author: (.user.login // "ghost"),
     isMe: ((.user.login // "") == $me),
-    state, submittedAt,
+    state, submittedAt: .submitted_at,
     commitId: .commit_id,
     isStale: ((.commit_id // "") != $head),
     bodyEmpty: (((.body // "") | gsub("\\s"; "")) == ""),
@@ -307,7 +310,7 @@ def anchor($t; $first):
     # from failing on it and matches what GitHub shows in the UI.
     id, author: (.user.login // "ghost"),
     isMe: ((.user.login // "") == $me),
-    createdAt, updatedAt: .updated_at,
+    createdAt: .created_at, updatedAt: .updated_at,
     wasEdited: (.updated_at != .created_at),
     url: .html_url,
     body: (.body // ""),

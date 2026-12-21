@@ -71,7 +71,7 @@ For the judgement a script cannot make (what to include, how prescriptive to be,
 
 ## Verification
 
-Run the validator on every skill you touch, and `python3 -m unittest discover -s maintenance/tests` when changing the validation protocol. CI (`.github/workflows/validate.yml`) runs `validate.sh --all` and the unit tests on every pull request and push to `main`. Authored scenarios validate structurally only; behavioral evidence (with and without the skill) requires separate isolated runs, as `agent-skills-creator` describes. Compare the full installed skill folder when install behavior changes. There is no doctor command or feature map; the validator is the only automated proof, so a prose change is unverified until someone runs its scenarios.
+Run the validator on every skill you touch, and `python3 -m unittest discover -s maintenance/tests` when changing the validation protocol or a script they cover. CI (`.github/workflows/validate.yml`) runs `validate.sh --all`, the unit tests and `skills/chat-history/evals/test_history.py` (needs ripgrep) on every pull request and push to `main`. Authored scenarios validate structurally only; behavioral evidence (with and without the skill) requires separate isolated runs, as `agent-skills-creator` describes. Compare the full installed skill folder when install behavior changes. There is no doctor command or feature map; the validator is the only automated proof, so a prose change is unverified until someone runs its scenarios.
 
 ## Gotchas
 

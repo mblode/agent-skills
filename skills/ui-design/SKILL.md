@@ -22,7 +22,7 @@ Resolve one mode before acting, and load only that mode's files.
 
 | Mode | Dispatch when the user asks for | Load |
 |------|--------------------------------|------|
-| **Direction** | visual direction, palettes, fonts, tokens, a brand kit, "pick a style"; deliverable is a spec, not code | the Direction section below |
+| **Direction** | visual direction, palettes, fonts, tokens, a brand kit, "pick a style"; deliverable is a spec, not code | [direction-mode.md](./direction-mode.md), then the files its track names |
 | **Extract** | recording what an existing codebase already decided: "what design system does this use", "document our tokens", "inventory our components and scales" | [references/design-system-extract.md](./references/design-system-extract.md) only |
 | **Build** | the target does not exist yet: "build a landing page", "create a dashboard", "add a pricing section" | [direction/aesthetic-direction.md](./direction/aesthetic-direction.md), [design-guidelines.md](./design-guidelines.md), then the applicable files from its index |
 | **Audit** | the target exists and no change was named: "audit this component", "check my UI", "is this accessible", "design QA this page", "is this ready to ship". **Deslop scope** on "remove AI slop", "looks vibe coded", "simplify this UI" | [references/audit-mode.md](./references/audit-mode.md), [references/feature-playbooks.md](./references/feature-playbooks.md), and `rules/` only |
@@ -44,31 +44,7 @@ A decision skill. It does one thing: choose the visual system. It writes no mark
 
 Output a decision set: a one-sentence visual thesis (mood, material, energy), palette as CSS variables, type pairing and scale, spacing grid, radius and depth strategy, the layout pattern for the primary surface, and for conversion pages the section sequence, CTA plan, and proof placement. Include the closed motif inventory the thesis allows (colours, shapes, type, motion habits, recurring phrases) and the "will not" list that follows from it, so Build can refuse additions the thesis never asked for. Close against the Quality Bar, then hand off to Build.
 
-### Pick a track
-
-| Surface | Track | Optimises for |
-|---------|-------|---------------|
-| Dashboards, admin panels, data tables, settings pages, internal and dev tools | [direction/product-ui.md](./direction/product-ui.md) | Information density, calm chrome, scanability, utility copy |
-| Landing pages, brand sites, promotional pages, portfolios, pricing pages | [direction/marketing-ui.md](./direction/marketing-ui.md) | Visual impact, storytelling, one-CTA conversion flow |
-
-Tie-breakers: a marketing site *for* a SaaS product is the marketing track; the app behind the login is product. Design them separately. Convert a stranger = marketing; let an operator work = product.
-
-### Shared foundations (load with either track)
-
-- [direction/aesthetic-direction.md](./direction/aesthetic-direction.md): AI-slop signals, restraint philosophy, reference products, polish details. Direction mode reads it after the track pick; Build and the Deslop scope load it first, with no track pick.
-- [direction/design-in-code.md](./direction/design-in-code.md): low-fi ASCII wireframing and the copy-what-works workflow. Read before building a new surface from scratch.
-
-### Marketing references (conversion pages only)
-
-Load when the marketing track has a conversion goal. Skip for pure brand/portfolio work and all product UI.
-
-| File | Read when |
-|------|-----------|
-| [direction/cro.md](./direction/cro.md) | Persuasion tactics, social proof, page length, or a CRO plan |
-| [direction/testing.md](./direction/testing.md) | Optimising a page or planning experiments: what to test first, significance rules, scroll-map reading |
-| [direction/modern.md](./direction/modern.md) | Personalisation and mobile-first conversion |
-
-For "create a brand kit" or a brand direction board, load [direction/brand-kit-prompt.md](./direction/brand-kit-prompt.md); its Rendering section covers the `imagegen` handoff and the text-only fallback.
+Load [direction-mode.md](./direction-mode.md) to pick the product or marketing track and the files each one needs. Track, in short: convert a stranger = marketing; let an operator work = product.
 
 ## Extract mode
 
