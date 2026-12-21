@@ -26,10 +26,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with: { node-version: 24, registry-url: https://registry.npmjs.org, cache: pnpm }
       - run: npm install -g npm@latest   # OIDC trusted publishing needs npm 11.5.1+
       - run: pnpm install --frozen-lockfile
