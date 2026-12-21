@@ -22,9 +22,9 @@ from urllib.parse import urlparse
 
 
 MIN_RUNS = 5
-# Each model is part of its series label, so changing one starts a new series.
+# Saved with every row and part of each scored series, so changing one starts a new series.
 OPENAI_MODEL = "gpt-5.5"
-CLAUDE_MODEL = "claude-sonnet-5-5"
+CLAUDE_MODEL = "claude-sonnet-5-6"
 GEMINI_MODEL = "gemini-flash-latest"
 
 
@@ -63,10 +63,12 @@ def openai(q, country):
 
 def claude(q, country):
     d = post("https://api.anthropic.com/v1/messages",
-             {"model": CLAUDE_MODEL, "max_tokens": 2500, "messages": [{"role": "user", "content": q}],
+             # Thinking is always on and spends max_tokens before the answer does.
+             {"model": CLAUDE_MODEL, "max_tokens": 16000, "output_config": {"effort": "medium"},
+              "messages": [{"role": "user", "content": q}],
               "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3,
                          "user_location": {"type": "approximate", "country": country}}]},
-             {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"})
+             {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}, timeout=600)
     if d.get("stop_reason") != "end_turn":
         raise RuntimeError(f"incomplete answer: stop_reason {d.get('stop_reason')}")
     text, urls = "", []

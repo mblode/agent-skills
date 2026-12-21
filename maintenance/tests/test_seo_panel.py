@@ -92,7 +92,7 @@ class PromptPanel(unittest.TestCase):
     def test_series_labels_are_stable(self):
         # Rows already collected carry these labels; a changed one splits the series.
         for engine, label in [("openai", "OpenAI API gpt-5.5 + web_search"),
-                              ("claude", "Anthropic API claude-sonnet-5-5 + web_search"),
+                              ("claude", "Anthropic API claude-sonnet-5-6 + web_search"),
                               ("gemini", "Gemini API gemini-flash-latest + Google Search grounding (no locale control)")]:
             self.assertEqual({row["model"] for row in self.collect(engine)}, {label})
 
@@ -135,6 +135,34 @@ class PromptPanel(unittest.TestCase):
         for engine in self.responses:
             with self.subTest(engine=engine):
                 self.assertIn("valid 0/5  failed 5  incomplete", self.score(self.collect(engine)))
+
+    def test_claude_request_leaves_room_for_thinking(self):
+        self.responses["claude"]["content"].insert(0, {"type": "thinking", "thinking": "", "signature": "x"})
+        payload = json.dumps(self.responses["claude"]).encode()
+        sent = []
+
+        def reply(request, **kwargs):
+            sent.append(json.loads(request.data))
+            return io.BytesIO(payload)
+
+        with patch.dict("os.environ", KEYS, clear=True), patch("urllib.request.urlopen", side_effect=reply):
+            self.cli("run", "--engines", "claude")
+        rows = [json.loads(line) for line in self.out.read_text().splitlines()]
+        self.assertEqual(rows[0]["text"], "Try Acorn.")
+        for body in sent:
+            self.assertGreaterEqual(body["max_tokens"], 16000)
+            self.assertNotIn("thinking", body)
+            self.assertIn(body["model"], rows[0]["model"])
+
+        self.responses["claude"]["stop_reason"] = "max_tokens"
+        self.assertIn("valid 0/5  failed 5  incomplete", self.score(self.collect("claude")))
+
+    def test_two_models_on_one_day_are_scored_apart(self):
+        rows = self.collect("claude")
+        older = [dict(r, model="Anthropic API older-model + web_search", text="Nothing", urls=[]) for r in rows]
+        report = self.score(rows + older)
+        self.assertIn("older-model + web_search | valid 5/5  failed 0  complete | named 0/5", report)
+        self.assertIn("named 5/5  cited owned 5/5", report)
 
     def test_legacy_rows_keep_mentions_without_trusting_retrieved_urls(self):
         row = {"kind": "category", "prompt": "Which tool?", "text": "Acorn", "urls": ["https://acorn.test/"]}

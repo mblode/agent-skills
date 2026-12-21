@@ -111,7 +111,7 @@ Follow the user's and repository's branch policy. Default to one merge, preservi
 
 ## Comment Triage Workflow
 
-Inline from Phase 4 or one-shot. Autonomous: no approval gate, the plan file is the audit trail.
+Inline from Phase 4 or one-shot.
 
 ### Fetch
 
@@ -133,6 +133,8 @@ Early exit only when open threads, awaiting-reply threads, actionable reviews, a
 - Every ignore carries one of the legal reasons from the plan template. "Author unrecognized" and "thread already resolved" are not among them.
 
 ### Fix
+
+Replying and resolving below need the user's authorization (Standing rules). Without it, prepare the replies, leave the threads as they are, and include both in the report.
 
 1. Write the plan (`references/fix-plan-template.md`) to `.claude/pr-babysitter/pr-{N}-review-plan.md`, print the counts, proceed.
 2. Ignored threads: one-line reply, then resolve.
