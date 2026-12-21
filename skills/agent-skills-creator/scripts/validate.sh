@@ -308,7 +308,8 @@ validate_skill() {
     record FAIL format frontmatter-first-line "SKILL.md does not open with --- on line 1 (BOM or leading blank line)"
   fi
 
-  n=$(grep -rlE '(^|[^A-Za-z0-9_.-])(/Users/|/home/)[a-z]' "$skill_dir" 2>/dev/null | wc -l | tr -d ' ')
+  # Bytecode from a local test run embeds the checkout path, and is never installed from git.
+  n=$(grep -rlE --exclude-dir=__pycache__ '(^|[^A-Za-z0-9_.-])(/Users/|/home/)[a-z]' "$skill_dir" 2>/dev/null | wc -l | tr -d ' ')
   check house no-absolute-paths "hardcoded home path; resolve against the installed skill or project directory" "$n"
 
   n=$(grep -rnE 'MCP' "$skill_dir" 2>/dev/null | grep -E '`[a-z][a-z0-9]*_[a-z0-9_]+`' | grep -vE 'mcp__|[A-Za-z]:[a-z]' | wc -l | tr -d ' ')
@@ -360,25 +361,6 @@ validate_skill() {
   n=$(find "$skill_dir" -name '*.md' -exec perl -CSD -ne 'print if /\x{2014}/' {} + 2>/dev/null | wc -l | tr -d ' ')
   check house no-em-dashes "em dash present, restructure with commas, colons, or periods" "$n"
 
-  # A retired skill named in backticks is a dead route. The list lives in
-  # maintenance/retired-names.tsv (name<TAB>replacement) so a retirement is
-  # recorded once and every stale pointer fails here instead of being grepped
-  # for by hand.
-  retired_file="$(cd "$skill_dir/../.." 2>/dev/null && pwd)/maintenance/retired-names.tsv"
-  if [ -f "$retired_file" ]; then
-    stale=""
-    while IFS=$'\t' read -r rname rreplacement; do
-      [ -n "$rname" ] || continue
-      case "$rname" in \#*) continue ;; esac
-      if grep -rqF -- "\`$rname\`" "$skill_dir" --include='*.md' --include='*.json' 2>/dev/null; then
-        stale="$stale $rname(use:${rreplacement:-none})"
-      fi
-    done <"$retired_file"
-    check_list no-retired-names "names a retired skill:" "$stale"
-  else
-    record SKIP house no-retired-names "no maintenance/retired-names.tsv"
-  fi
-
   # The inverse of all-md-reachable: every relative Markdown link in the skill
   # must point at a file that exists. all-md-reachable passes when SKILL.md
   # still names a file that was renamed away; this catches the rename.
@@ -397,6 +379,38 @@ validate_skill() {
   done < <(find "$skill_dir" -name '*.md' -not -path "$skill_dir/evals/fixtures/*" -print0 2>/dev/null)
   check_list md-links-resolve "link target missing:" "$dead"
 
+  fi
+
+  # A retired skill name is a dead route. The list is loaded once, at the entry point.
+  if [ "${#retired_files[@]}" -eq 0 ]; then
+    record SKIP house no-retired-names "no maintenance/retired-names.tsv"
+  else
+    ruby -E UTF-8 -ryaml -rfind -e '# encoding: utf-8
+    dir, policy, *lists = ARGV
+    retired = lists.flat_map { |list| File.readlines(list, chomp: true) }
+      .reject { |line| line.strip.empty? || line.start_with?("#") }
+      .to_h { |line| line.split("\t", 2) }
+    # Find does not descend into a root that is itself a symlink.
+    texts = Find.find(File.realpath(dir)).select { |path| File.file?(path) && path =~ /\.(md|json)\z/ }
+      .map { |path| File.read(path).scrub }
+    # Under the private policy, a list right after the word "ships" names skills that
+    # belong to another repository, which may keep a name retired here.
+    owned = /\bships\s+`[^`\n]+`(?:(?:,\s*(?:and\s+)?|\s+and\s+)`[^`\n]+`)*/
+    texts.map! { |text| text.gsub(owned, "") } if policy == "private"
+    front = File.read(File.join(dir, "SKILL.md")).scrub[/\A---\n(.*?)\n---\n/m, 1]
+    data = begin YAML.safe_load(front.to_s) rescue nil end
+    description = data.is_a?(Hash) ? data["description"].to_s : ""
+    stale = retired.select do |name, _|
+      quoted = Regexp.escape(name)
+      # Several names are ordinary words, and descriptions carry no backticks.
+      # Only the routing idiom counts: a clause that ends right after the name
+      # ("for the label use copywriting; ...") or calls it a skill.
+      route = /(?:\bfor\b[^.;]*\b|(?:\A|[.;,(])\s*)(?:use|see|run|load|try)\s+(?:the\s+)?#{quoted}(?:\s+(?:skill|instead)\b|\s*(?:[.;)]|\z))/i
+      texts.any? { |text| text.include?("`#{name}`") } || description =~ route
+    end
+    detail = stale.map { |name, replacement| " #{name}(use:#{replacement || "none"})" }.join
+    puts [stale.empty? ? "PASS" : "FAIL", "house", "no-retired-names", stale.empty? ? "" : "names a retired skill:#{detail}"].join("\t")
+  ' "$skill_dir" "$POLICY" "${retired_files[@]}" >>"$RESULTS" 2>/dev/null || record FAIL house no-retired-names "ruby failed on $skill_dir"
   fi
 
   # --- repo integration ---
@@ -427,6 +441,26 @@ validate_skill() {
     record SKIP house readme-bullet "not inside the skills repo"
     record SKIP house readme-skill-count "not inside the skills repo"
   fi
+}
+
+# load_retired_names <repo-root>: sets retired_files, or exits 2 on a malformed line.
+# The list lives in maintenance/retired-names.tsv (name<TAB>replacement) so a
+# retirement is recorded once and every stale pointer fails, instead of being grepped
+# for by hand. A private repository can route to public skills, so the private policy
+# also reads the list beside this validator.
+load_retired_names() {
+  retired_files=()
+  retired_own="$(cd "$(dirname "$0")/../../.." 2>/dev/null && pwd)"
+  if [ -f "$1/maintenance/retired-names.tsv" ]; then
+    retired_files+=("$1/maintenance/retired-names.tsv")
+  fi
+  if [ "$POLICY" = private ] && [ "$retired_own" != "$1" ] && [ -f "$retired_own/maintenance/retired-names.tsv" ]; then
+    retired_files+=("$retired_own/maintenance/retired-names.tsv")
+  fi
+  [ "${#retired_files[@]}" -gt 0 ] || return 0
+  awk -F'\t' '/^#/ || /^[[:space:]]*$/ { next }
+    NF < 2 || $1 == "" { printf "%s:%d: expected name<TAB>replacement, got: %s\n", FILENAME, FNR, $0; bad = 1 }
+    END { exit bad }' "${retired_files[@]}" >&2 || exit 2
 }
 
 # --- entry point ---
@@ -468,6 +502,7 @@ if [ "$all" -eq 1 ]; then
     root="$(cd "$here/../../.." && pwd)"
   fi
   [ -d "$root/skills" ] || { echo "Missing skills directory: $root/skills" >&2; exit 2; }
+  load_retired_names "$(cd "$root" && pwd)"
   count=0
   for d in "$root"/skills/*/; do
     [ -d "$d" ] || continue
@@ -500,6 +535,7 @@ if [ "$all" -eq 1 ]; then
   emit
   [ "$count" -gt 0 ] || { echo "No skills found in $root" >&2; exit 2; }
 else
+  load_retired_names "$(cd "$target/../.." 2>/dev/null && pwd)"
   validate_skill "$target"
   emit
 fi
