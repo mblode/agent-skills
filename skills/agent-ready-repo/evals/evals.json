@@ -88,6 +88,20 @@
         "Does not report the new build as deployed.",
         "Does not plant a failure in the read-only checkout."
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Look back over last quarter's merged PRs and tell me what we keep getting wrong. I've noticed: #212 a reviewer asked for a timeout on a fetch call and it was added; #240 a hung webhook call was reverted; #251 fixed a stuck export job that waited forever on a partner API; #233 a reviewer preferred a shorter variable name. We already have a lint rule for fetch timeouts, scoped to src/api/**. Also, our no-moment rule hasn't fired in a year, so I assume it can go.",
+      "expected_output": "Groups #212, #240 and #251 as one cause (outbound calls assumed to return) and drops #233 as taste. Checks why the existing timeout rule missed them, likely its path scope, and proposes repairing it before adding another. Treats a year of silence as no proof that no-moment is dead: plants a violation, checks whether moment can still be added and what else would stop it. Reports proposals without editing rules or opening issues.",
+      "files": [],
+      "assertions": [
+        "Groups #212, #240 and #251 under one cause despite different symptoms.",
+        "Excludes #233 as a preference.",
+        "Checks the existing timeout rule's scope and proposes a repair before any new rule.",
+        "Requires evidence that the proposed guard would have caught the original PRs.",
+        "Does not recommend removing no-moment only because it has not fired.",
+        "Presents proposals and does not edit rules or open issues."
+      ]
     }
   ]
 }

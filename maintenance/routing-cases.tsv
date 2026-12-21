@@ -1,6 +1,8 @@
 agent-ready-repo	Check whether a coding agent can safely change this repository.
 agent-ready-repo	What would the ideal agent-friendly monorepo look like?
 agent-ready-repo	Audit our monorepo for coding agents. Can a bot change a shared library without breaking another app?
+agent-ready-repo	Go through last quarter's merged PRs and tell me which review comments we could have caught automatically.
+agent-ready-repo	Some of our lint rules have not fired in a year. Which ones are safe to delete?
 agent-ready-site	Make our public docs easier for agents to discover.
 agent-skills-creator	Write a new skill for reviewing invoices.
 agents-md	Verify the setup commands in AGENTS.md.
