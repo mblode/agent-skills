@@ -1,7 +1,7 @@
 ---
 name: agent-ready-repo
 description: >-
-  Builds or audits a repo's guardrails and verification for coding agents. Use when asked "what makes a monorepo agent-friendly?", "make this repo agent-friendly" or "agents keep making the same mistake". For a public website or docs site use agent-ready-site.
+  Builds or audits a repo's guardrails and verification for coding agents. Use when asked "what makes a monorepo agent-friendly?", "make this repo agent-friendly", "agents keep making the same mistake", "which review comments keep coming back?" or "which lint rules are dead?". For a public website or docs site use agent-ready-site.
 ---
 
 # Agent ready repo
@@ -10,7 +10,7 @@ The one catalogue of what makes a codebase safe for agents to work in unattended
 
 The build order comes from a production monorepo of dozens of apps written mostly by agents; each step there exists because an agent-written pull request hit the failure it prevents.
 
-- **IS:** installing the guardrails, instructions and verification in order (Build), explaining which rule applies and why (Explain), scoring a repo across every section with evidence (Audit), and fixing the highest-leverage gap (Apply).
+- **IS:** installing the guardrails, instructions and verification in order (Build), explaining which rule applies and why (Explain), scoring a repo across every section with evidence (Audit), fixing the highest-leverage gap (Apply), and mining review and bug history for missing guards (Learn).
 - **IS NOT:** the detail behind any rule (read its owner), module and interface design (`codebase-architecture`), the content of AGENTS.md (`agents-md`), a product's verify CLI and feature map (`app-verification`), or CI speed (`ci-speedup`).
 - **IS NOT:** making a public website or docs site agent-ready: llms.txt, markdown negotiation, Agent Score, AFDocs, agent 404s (`agent-ready-site`).
 
@@ -23,6 +23,7 @@ The build order comes from a production monorepo of dozens of apps written mostl
 | `references/audit-checklist.md` | Audit mode: rule, check and owner per row, and the verdict rules |
 | `references/doctrine.md` | Explain mode: worked examples of each rule in a real repo |
 | `references/diagnostics.md` | Writing a lint, type, build, startup or guard message that names the fix |
+| `references/recurring-mistakes.md` | Learn mode: collecting and grouping past mistakes, counting a spreading pattern, testing whether a rule can go |
 | `references/laws.md` | Adding or reviewing a law or a repo-level promise: fast-check, census with a planted mutant, TLA+, Lean, and their limits |
 
 ## Modes
@@ -31,6 +32,7 @@ The build order comes from a production monorepo of dozens of apps written mostl
 - **Explain:** find the section, state the rule, why it applies to this code, the check that would prove it, and the owner to read next. Done when all four are in the answer.
 - **Audit:** score every section with `references/audit-checklist.md`. Give a verdict per section and evidence per row. List each gap with the row's check as its done condition. File tasks only when authorised.
 - **Apply:** pick the highest-leverage gap: first anything blocking verification, then the highest ladder rung that stops a recurring mistake, then the rest. Fix it by its owner's method, prove it (a planted violation fails, the check passes), and delete any prose the fix replaces. Done when the row's check passes in the working tree.
+- **Learn:** follow `references/recurring-mistakes.md` to find out what this repo keeps getting wrong, not one known mistake (that is Apply). Done when every cause kept has linked PRs, the guard that missed it or none, and a proposed guard with its done condition.
 
 ## The catalogue
 
@@ -103,7 +105,7 @@ Owners: `agent-ready-site`; `seo`.
 
 ## Permissions
 
-Explain and Audit are read-only. Run non-mutating local checks freely. Use existing tests or logs for planted failures. Build and Apply can edit the working tree and rerun checks on disposable fixtures until green. Deploys and other external writes need separate permission. Loosening a law or guard needs human review, as does widening an exception list or weakening CI. Adding or tightening a guard does not.
+Explain, Audit and Learn are read-only: Learn proposes tasks, rule changes and removals, and files or edits nothing until asked. Run non-mutating local checks freely. Use existing tests or logs for planted failures. Build and Apply can edit the working tree and rerun checks on disposable fixtures until green. Deploys and other external writes need separate permission. Loosening a law or guard needs human review, as does removing a rule, widening an exception list or weakening CI. Adding or tightening a guard does not.
 
 ## Gotchas
 
