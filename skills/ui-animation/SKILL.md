@@ -134,7 +134,7 @@ Animation progress:
 
 1. Answer the four questions in [references/decision-framework.md](references/decision-framework.md): animate? purpose? easing? speed?
 2. Pick duration from the easing defaults table above. If the value is contested, dial it live in the DevTools bezier editor (Chrome or Firefox; Safari has none) against the real component, then paste the literal into source beside the other timing constants: a DevTools edit dies on navigation.
-3. Choose implementation: CSS transition > WAAPI > spring > keyframe > JS.
+3. Choose implementation by the Core rules priority; springs where motion needs physics.
 4. Load the reference for your component or technique.
 5. When reviewing, apply the strict posture in [references/review-format.md](references/review-format.md): measure against the ten standards, output the Before/After/Why table, then a tiered verdict ending in a Block/Approve decision.
 

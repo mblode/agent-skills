@@ -98,7 +98,7 @@ Run the validation checklist in `references/post-scaffold.md`. Every item is a c
 
 ### Step 8: Bootstrap GitHub and npm
 
-For a local scaffold, stop after Step 7. If the user already requested remote setup or publication, carry out that authorized scope. Otherwise present the prepared repository/package identity before asking to create or publish it. Otherwise follow "Bootstrap GitHub and npm" in `references/post-scaffold.md`: create and push the repo, enable Actions-created PRs, publish 0.0.1 once by hand so the package exists, then register the workflow as a trusted publisher. Terminal evidence is a green CI run on the pushed commit and `npm view {{name}} version` printing `0.0.1`. From here every release belongs to `autoship`.
+For a local scaffold, stop after Step 7. If the user has not already requested remote setup or publication, present the prepared repository/package identity and ask before creating or publishing it. Once authorized, and only for that scope, follow "Bootstrap GitHub and npm" in `references/post-scaffold.md`: create and push the repo, enable Actions-created PRs, publish 0.0.1 once by hand so the package exists, then register the workflow as a trusted publisher. Terminal evidence is a green CI run on the pushed commit and `npm view {{name}} version` printing `0.0.1`. From here every release belongs to `autoship`.
 
 ## Dependencies
 
