@@ -19,3 +19,6 @@ jobs:
           python-version: '3.12'
       - run: skills/agent-skills-creator/scripts/validate.sh --all
       - run: python3 -m unittest discover -s maintenance/tests
+      # The chat-history tests search with ripgrep, which not every runner image has.
+      - run: command -v rg || { sudo apt-get update && sudo apt-get install -y ripgrep; }
+      - run: python3 skills/chat-history/evals/test_history.py
