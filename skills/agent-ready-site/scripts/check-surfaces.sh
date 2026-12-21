@@ -62,7 +62,7 @@ header_value() {
 }
 
 HEADERS="$(mktemp)"
-trap 'rm -f "$HEADERS"' EXIT
+trap 'rm -f "$HEADERS" "$HEADERS.last" "$HEADERS.urls"' EXIT
 
 misses=0
 lines="status	content-type	link	location	url"
@@ -78,6 +78,11 @@ probe() {
   if [ $rc -ne 0 ]; then
     status="000"; ctype=""; link=""; location="curl exit $rc"
   else
+    # -D dumps every response block in order: a proxy's CONNECT reply (which is
+    # 200 whatever the site said) and any 1xx come before the real answer, so
+    # keep only the last block.
+    awk '/^HTTP\// { block = "" } { block = block $0 "\n" } END { printf "%s", block }' \
+      "$HEADERS" > "$HEADERS.last" && mv "$HEADERS.last" "$HEADERS"
     # HTTP/1.1 and HTTP/2 status lines both carry the code in field 2.
     status="$(awk 'NR == 1 { print $2 }' "$HEADERS")"
     ctype="$(header_value "$HEADERS" content-type)"
