@@ -73,6 +73,9 @@ class Tier(MergeLoop):
     def test_one_risky_path_is_high(self):
         self.assertEqual(self.tier({'src/a.ts': '1', 'packages/auth/session.ts': '1'}), 'high')
 
+    def test_non_ascii_name_is_still_risky(self):
+        self.assertEqual(self.tier({'.github/workflows/\u00e9.yml': '1'}), 'high')
+
 
 class Guard(MergeLoop):
     TEST = "it('adds', () => {});\nit('subtracts', () => {});\n"
@@ -89,6 +92,10 @@ class Guard(MergeLoop):
 
     def test_forbidden_path(self):
         self.assertEqual(self.guard({'AGENTS.md': 'x'}), ['forbidden path: AGENTS.md'])
+
+    def test_non_ascii_names_are_still_guarded(self):
+        self.assertEqual(self.guard({'migrations/\u00e9.sql': 'x', 'src/\u00e9 \t.test.ts': "it.only('x', () => {});\n"}),
+                         ['forbidden path: migrations/\u00e9.sql', 'skip or focus marker added: src/\u00e9 \t.test.ts'])
 
     def test_deleted_test_file(self):
         self.assertEqual(self.guard({'src/sum.test.ts': None}), ['deleted test file: src/sum.test.ts'])

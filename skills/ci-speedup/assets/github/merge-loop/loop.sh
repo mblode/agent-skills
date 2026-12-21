@@ -55,7 +55,8 @@ need_repo() { [ -n "$REPO" ] || die "set GH_REPO or GITHUB_REPOSITORY"; }
 short() { printf '%s' "${1:0:12}"; }
 as_app() { GH_TOKEN=${LOOP_TOKEN:?LOOP_TOKEN is required for this write} "$@"; }
 
-# Shell patterns from the config; * also matches /.
+# Shell patterns from the config; * also matches /. Paths come from git with -z: without
+# it git quotes non-ASCII names, and "\".github/..." matches no pattern.
 matches_any() {
   local path=$1 pat
   while IFS= read -r pat; do
@@ -115,7 +116,7 @@ cmd_run_deploy() {
   bash -c "$cmd"
 }
 
-cmd_tier() { git diff --name-only "${1:?base}...${2:?head}" | tier_of_files; }
+cmd_tier() { git diff --name-only -z "${1:?base}...${2:?head}" | tr '\0' '\n' | tier_of_files; }
 
 # Changed lines of one file, without the +/- sign.
 diff_lines() {
@@ -131,8 +132,7 @@ violations() {
   tests=$(jq -r '.tests.paths[]?' "$CONFIG")
   case_re=$(conf '.tests.case_regex')
   skip_re=$(conf '.tests.skip_regex')
-  while IFS=$'\t' read -r status f; do
-    [ -n "$f" ] || continue
+  while IFS= read -r -d '' status && IFS= read -r -d '' f; do
     if matches_any "$f" <<<"$forbidden"; then echo "forbidden path: $f"; fi
     matches_any "$f" <<<"$tests" || continue
     if [ "$status" = D ]; then echo "deleted test file: $f"; continue; fi
@@ -146,7 +146,7 @@ violations() {
         echo "skip or focus marker added: $f"
       fi
     fi
-  done < <(git diff --name-status --no-renames "$base...$head")
+  done < <(git diff --name-status --no-renames -z "$base...$head")
   if git diff "$base...$head" | grep -E '^\+(<<<<<<<|>>>>>>>)( |$)' >/dev/null; then echo "conflict markers left in the diff"; fi
 }
 
