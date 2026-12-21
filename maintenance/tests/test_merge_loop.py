@@ -191,6 +191,123 @@ class Attribute(MergeLoop):
                          ('flake', f'passed and failed on head {self.HEAD}'))
 
 
+# Answers each request from plan.json: the first entry whose "METHOD path-prefix" matches
+# gives its next [status, body], repeating the last. Status 0 is a dropped connection.
+CURL = '''#!/usr/bin/env python3
+import json, os, sys
+root, args = os.environ["STUB"], sys.argv[1:]
+value = lambda flag: args[args.index(flag) + 1] if flag in args else None
+url = next(a for a in args if a.startswith("https://api.anthropic.com"))
+method = value("-X") or "POST"
+call = method + " " + url[len("https://api.anthropic.com"):]
+with open(root + "/calls.log", "a") as log:
+    log.write(call + (" interrupt" if "user.interrupt" in (value("-d") or "") else "") + "\\n")
+with open(root + "/plan.json") as f:
+    plan = json.load(f)
+for key, replies in plan:
+    if call.startswith(key):
+        break
+else:
+    sys.exit("unplanned call: " + call)
+status, body = replies.pop(0) if len(replies) > 1 else replies[0]
+with open(root + "/plan.json", "w") as f:
+    json.dump(plan, f)
+if status:
+    text = body if isinstance(body, str) else json.dumps(body)
+    if value("-o"):
+        with open(value("-o"), "w") as f:
+            f.write(text)
+    else:
+        print(text)
+if value("-w"):
+    print("%03d" % status, end="")
+sys.exit(7 if not status else 22 if status >= 400 and "--fail-with-body" in args else 0)
+'''
+
+
+class AgentRun(MergeLoop):
+    def run_agent(self, polls, message='done', kind='reland', bundle=True, files_reply=None, gh_exit=0):
+        for name in ('setup.sh', 'finish.sh', 'evidence.txt'):
+            (self.tmp / name).write_text('')
+        (self.tmp / 'meta.json').write_text(json.dumps({'kind': kind, 'check': 'test', 'sha': 'a' * 40, 'pr': '5',
+                                                        'evidence': '', 'branch': 'b', 'base_oid': ''}))
+        events = {'data': [{'type': 'agent.message', 'content': [{'type': 'text', 'text': message}]},
+                           {'type': 'session.status_idle', 'stop_reason': {'type': 'end_turn'}}]}
+        files = [{'id': 'out', 'filename': 'work.bundle'}] if bundle else []
+        (self.root / 'plan.json').write_text(json.dumps([
+            ['POST /v1/files', [[200, {'id': 'f1'}], [200, {'id': 'f2'}], [200, {'id': 'f3'}]]],
+            ['POST /v1/sessions/s1/events', [[200, {}]]],
+            ['POST /v1/sessions', [[200, {'id': 's1'}]]],
+            ['GET /v1/sessions/s1/events', [[200, events]]],
+            ['GET /v1/sessions/s1', polls],
+            ['GET /v1/files/out/content', [[503, 'overloaded'], [200, 'BUNDLE']]],
+            ['GET /v1/files?', files_reply or [[200, {'data': files}]]],
+            ['DELETE /v1/files/', [[200, {}]]]]))
+        (self.bin / 'curl').write_text(CURL)
+        self.stub('sleep', '')
+        self.stub('gh', f'printf "%s\\n" "$*" >>"{self.root}/gh.log"; case "$*" in "issue create"*) exit {gh_exit} ;; esac')
+        done = self.loop('agent-run', GITHUB_SERVER_URL='https://github.example', GITHUB_REPOSITORY='o/r',
+                         GITHUB_RUN_ID='77', STUB=str(self.root), ANTHROPIC_API_KEY='k', REPO_TOKEN='t', MERGE_LOOP_RUNG='4',
+                         MERGE_LOOP_AGENT_ID='a', MERGE_LOOP_ENVIRONMENT_ID='e')
+        self.calls = (self.root / 'calls.log').read_text().splitlines()
+        log = self.root / 'gh.log'
+        self.gh = log.read_text() if log.exists() else ''
+        return done
+
+    IDLE = [200, {'status': 'idle', 'usage': {'list_cost': {'amount': '120'}}}]
+    CLEANUP = [f'DELETE /v1/files/f{i}' for i in (1, 2, 3)]
+
+    def deletes(self):
+        return [call for call in self.calls if call.startswith('DELETE')]
+
+    def test_transient_failures_do_not_end_the_poll(self):
+        done = self.run_agent([[200, {'status': 'running'}], [529, {'type': 'error'}], [0, ''], [429, 'slow down'], self.IDLE])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual((self.tmp / 'work.bundle').read_text().strip(), 'BUNDLE')
+        self.assertEqual(self.deletes(), self.CLEANUP)
+        self.assertNotIn('POST /v1/sessions/s1/events interrupt', self.calls)
+        self.assertEqual(self.gh, '')
+        self.assertEqual(list(self.tmp.glob('api.*')), [])
+
+    def test_lasting_failure_stops_the_session_and_tells_someone(self):
+        done = self.run_agent([[500, 'down']])
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.calls.count('GET /v1/sessions/s1'), 5)
+        self.assertIn('POST /v1/sessions/s1/events interrupt', self.calls)
+        self.assertEqual(self.deletes(), self.CLEANUP)
+        self.assertIn('issue create', self.gh)
+
+    def test_error_report_links_the_run_and_the_session(self):
+        # The session id must survive the end of the poll: here a later request fails.
+        done = self.run_agent([self.IDLE], files_reply=[[500, 'secret-api-body']])
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn('POST /v1/sessions/s1/events interrupt', self.calls)
+        self.assertIn('https://github.example/o/r/actions/runs/77', self.gh)
+        self.assertIn('session s1', self.gh)
+        self.assertNotIn('secret-api-body', self.gh)
+
+    def test_failed_report_is_not_posted_again(self):
+        done = self.run_agent([self.IDLE], bundle=False, gh_exit=1)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.gh.count('issue create'), 1)
+        self.assertEqual(self.deletes(), self.CLEANUP)
+
+    def test_client_error_is_not_retried(self):
+        self.assertNotEqual(self.run_agent([[404, 'gone']], kind='conflict').returncode, 0)
+        self.assertEqual(self.calls.count('GET /v1/sessions/s1'), 1)
+        self.assertIn('pr comment 5', self.gh)
+        self.assertNotIn('issue create', self.gh)
+
+    def test_no_bundle_escalates_with_a_shortened_message(self):
+        done = self.run_agent([self.IDLE], message='m' * 150_000, bundle=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('produced no change', self.gh)
+        self.assertEqual(self.gh.count('issue create'), 1)
+        self.assertIn('m' * 2000, self.gh)
+        self.assertNotIn('m' * 2001, self.gh)
+        self.assertEqual(self.deletes(), self.CLEANUP)
+
+
 class Sample(MergeLoop):
     def test_full_page_of_merges(self):
         # The listing limit, with titles long enough to overfill one pipe buffer.

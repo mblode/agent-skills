@@ -546,9 +546,32 @@ cmd_prompt() {
 
 # --- Claude Managed Agents ---------------------------------------------------
 
+# A GET retries on transient failures, because a poll runs for up to an hour and one
+# 5xx must not end it. Its body is buffered so a failed try never reaches stdout.
+# Writes are not retried: a lost reply could mean a second session.
+api_get() {
+  local path=$1 body code try
+  shift
+  body=$(mktemp "$TMP/api.XXXXXX")
+  for try in 1 2 3 4 5; do
+    code=$(curl -sS -o "$body" -w '%{http_code}' -X GET "https://api.anthropic.com$path" \
+      -H "x-api-key: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY is required}" \
+      -H "anthropic-version: $API_VERSION" -H "anthropic-beta: $API_BETA" "$@") || code=000
+    case $code in
+      2??) cat "$body"; rm -f "$body"; return 0 ;;
+      000 | 408 | 429 | 5??) [ "$try" -eq 5 ] || sleep $((try * 5)) ;;
+      *) break ;;
+    esac
+  done
+  printf 'loop.sh: GET %s failed after %s tries: HTTP %s\n' "$path" "$try" "$code" >&2
+  cat "$body" >&2
+  rm -f "$body"
+  return 1
+}
 api() {
   local method=$1 path=$2
   shift 2
+  if [ "$method" = GET ]; then api_get "$path" "$@"; return; fi
   curl -sS --fail-with-body -X "$method" "https://api.anthropic.com$path" \
     -H "x-api-key: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY is required}" \
     -H "anthropic-version: $API_VERSION" -H "anthropic-beta: $API_BETA" "$@"
@@ -567,19 +590,56 @@ cmd_agent_create() {
   printf 'gh variable set MERGE_LOOP_ENVIRONMENT_ID --body %s\ngh variable set MERGE_LOOP_AGENT_ID --body %s\n' "$env" "$agent"
 }
 
+# For agent-run's exit trap: the session, whether it may still be running, the uploaded
+# files, and whether a give-up report was already attempted.
+AGENT_SESSION="" AGENT_LIVE="" AGENT_FILES=() AGENT_REPORTED=""
+
+# Runs when agent-run finishes or stops on an error. On an error it stops a live session,
+# so it does not keep spending, and tells a person, since the workflow has no failure
+# step. It does not cover a cancelled or timed-out job, which GitHub may kill outright.
+agent_exit() {
+  local rc=$? kind=$1 check=$2 pr=$3 id
+  trap - EXIT
+  set +e
+  if [ -n "$AGENT_LIVE" ]; then interrupt_session "$AGENT_SESSION"; fi
+  for id in ${AGENT_FILES[@]+"${AGENT_FILES[@]}"}; do api DELETE "/v1/files/$id" >/dev/null; done
+  if [ "$rc" -ne 0 ] && [ -z "$AGENT_REPORTED" ]; then
+    agent_gave_up "$kind" "$check" "$pr" "the $kind agent run stopped on an error (exit $rc${AGENT_SESSION:+, session $AGENT_SESSION}); see the workflow log${GITHUB_RUN_ID:+: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-$REPO}/actions/runs/$GITHUB_RUN_ID}"
+  fi
+  exit "$rc"
+}
+
+interrupt_session() {
+  api POST "/v1/sessions/$1/events" -H 'content-type: application/json' -d '{"events":[{"type":"user.interrupt"}]}' >/dev/null || true
+}
+
+agent_gave_up() {
+  local kind=$1 check=$2 pr=$3 why=$4
+  AGENT_REPORTED=yes # before posting, so a post that half worked is not repeated
+  if [ "$kind" = conflict ]; then
+    ensure_labels
+    gh pr edit "$pr" -R "$REPO" --add-label "$PREFIX:escalated" >/dev/null
+    gh pr comment "$pr" -R "$REPO" --body "$(printf 'Conflict repair stopped: %s\n\n%s' "$why" "$(conf '.escalate')")" >/dev/null
+  else
+    escalate "$check" "$why"
+  fi
+}
+
 # Run one prepared task in a session and download its bundle to $TMP/work.bundle.
 # REPO_TOKEN is a read-only token; Anthropic's git proxy holds it outside the sandbox.
 cmd_agent_run() {
   need_repo
-  local meta="$TMP/meta.json" kind check pr f id ids=() resources body session status="" stop="" deadline cost said why bundle=""
+  local meta="$TMP/meta.json" kind check pr f id resources body session status="" stop="" deadline cost said why bundle=""
   kind=$(jq -r .kind "$meta")
   check=$(jq -r .check "$meta")
   pr=$(jq -r .pr "$meta")
+  # shellcheck disable=SC2064 # expand now: these are locals, gone when the trap runs
+  trap "agent_exit $(printf '%q %q %q' "$kind" "$check" "$pr")" EXIT
   resources=$(jq -n --arg url "https://github.com/$REPO" --arg token "${REPO_TOKEN:?REPO_TOKEN is required}" --arg path "$WORKDIR" \
     '[{type: "github_repository", url: $url, authorization_token: $token, mount_path: $path, checkout: {type: "branch", name: "main"}}]')
   for f in setup.sh finish.sh evidence.txt; do
     id=$(upload "$TMP/$f")
-    ids+=("$id")
+    AGENT_FILES+=("$id")
     resources=$(jq -c --arg id "$id" --arg f "/$f" '. + [{type: "file", file_id: $id, mount_path: $f}]' <<<"$resources")
   done
   body=$(jq -n --arg agent "${MERGE_LOOP_AGENT_ID:?}" --arg env "${MERGE_LOOP_ENVIRONMENT_ID:?}" \
@@ -590,6 +650,7 @@ cmd_agent_run() {
       budget: {type: "limit", max_list_cost: {amount: $cents, currency: "USD"}},
       initial_events: [{type: "user.message", content: [{type: "text", text: $prompt}]}]}')
   session=$(api POST /v1/sessions -H 'content-type: application/json' -d "$body" | jq -r .id)
+  AGENT_SESSION=$session AGENT_LIVE=yes
   note "agent session $session"
   if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "session=$session" >>"$GITHUB_OUTPUT"; fi
   # Idle with any stop reason but requires_action ends the turn (client patterns: the
@@ -605,11 +666,12 @@ cmd_agent_run() {
       [ "$stop" = requires_action ] || break
     fi
     if [ "$SECONDS" -ge "$deadline" ]; then
-      api POST "/v1/sessions/$session/events" -H 'content-type: application/json' -d '{"events":[{"type":"user.interrupt"}]}' >/dev/null || true
+      interrupt_session "$session"
       stop=timeout
       break
     fi
   done
+  AGENT_LIVE=""
   session_events "$session" >"$TMP/events.jsonl"
   cost=$(api GET "/v1/sessions/$session" | jq -r '.usage.list_cost.amount // "0"')
   note "agent session $session ended $status (${stop:-no stop reason}), list cost \$$(awk -v c="$cost" 'BEGIN { printf "%.2f", c / 100 }')"
@@ -622,9 +684,8 @@ cmd_agent_run() {
     [ -z "$bundle" ] || break
     sleep 5
   done
-  for id in "${ids[@]}"; do api DELETE "/v1/files/$id" >/dev/null || true; done
   if [ -n "$bundle" ]; then # finish.sh wrote it, so it is a committed state; publish judges it
-    api GET "/v1/files/$bundle/content" -o "$TMP/work.bundle"
+    api GET "/v1/files/$bundle/content" >"$TMP/work.bundle"
     return
   fi
   case $stop in
@@ -635,13 +696,7 @@ cmd_agent_run() {
   esac
   why="the $kind agent $why (session $session)"
   if [ -n "$said" ]; then why=$(printf '%s. Its last message:\n\n%s' "$why" "$said"); fi
-  if [ "$kind" = conflict ]; then
-    ensure_labels
-    gh pr edit "$pr" -R "$REPO" --add-label "$PREFIX:escalated" >/dev/null
-    gh pr comment "$pr" -R "$REPO" --body "$(printf 'Conflict repair stopped: %s\n\n%s' "$why" "$(conf '.escalate')")" >/dev/null
-  else
-    escalate "$check" "$why"
-  fi
+  agent_gave_up "$kind" "$check" "$pr" "$why"
 }
 
 # Every event of a session, one JSON object per line, following the page cursor.
