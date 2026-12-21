@@ -249,6 +249,10 @@ cmd_attribute() {
       decision escalate "$check" "no earlier main-verify run in the last 50 where this check passed"
       return
     fi
+    if [ "$BASE" = "$HEAD" ]; then
+      decision flake "$check" "passed and failed on head $HEAD"
+      return
+    fi
     compare=$(gh api "repos/$REPO/compare/$BASE...$HEAD")
     if [ "$(jq -r .status <<<"$compare")" != ahead ]; then
       decision escalate "$check" "last green $BASE is not an ancestor of $HEAD"

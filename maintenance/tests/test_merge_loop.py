@@ -149,6 +149,43 @@ class Decide(MergeLoop):
         self.assertEqual(self.decide('success', action='infra'), ('infra', ''))
 
 
+class Attribute(MergeLoop):
+    HEAD = 'b' * 40
+
+    def attribute(self, green, status='ahead', commits=1):
+        replies = {
+            'run view 9 ': {'headSha': self.HEAD, 'attempt': 1, 'createdAt': '2026-01-02T00:00:00Z',
+                            'url': 'https://example.test/9', 'event': 'push',
+                            'jobs': [{'name': 'check (test)', 'conclusion': 'failure',
+                                      'steps': [{'name': 'check', 'conclusion': 'failure'}]}]},
+            'pr list ': [],
+            'run list ': [{'databaseId': 8, 'headSha': green, 'conclusion': 'success',
+                           'createdAt': '2026-01-01T00:00:00Z'}],
+            'api repos/o/r/compare/': {'status': status, 'total_commits': commits,
+                                       'commits': [{'sha': self.HEAD}] * commits}}
+        cases = '\n'.join(f"  '{key}'*) printf '%s' '{json.dumps(value)}' ;;" for key, value in replies.items())
+        self.stub('gh', f'case "$*" in\n{cases}\n  "issue list "*) ;;\n  *) echo "unexpected gh $*" >&2; exit 97 ;;\nesac')
+        done = self.loop('attribute', 9)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        verdict = json.loads(done.stdout)
+        return verdict['action'], verdict['reason']
+
+    def test_direct_parent_green_reverts(self):
+        self.assertEqual(self.attribute('a' * 40)[0], 'revert')
+
+    def test_several_commits_bisect(self):
+        self.assertEqual(self.attribute('a' * 40, commits=3)[0], 'bisect')
+
+    def test_rewritten_history_escalates(self):
+        action, reason = self.attribute('a' * 40, status='diverged')
+        self.assertEqual(action, 'escalate')
+        self.assertIn('is not an ancestor', reason)
+
+    def test_same_commit_green_before_is_a_flake(self):
+        self.assertEqual(self.attribute(self.HEAD, status='identical', commits=0),
+                         ('flake', f'passed and failed on head {self.HEAD}'))
+
+
 class RunCheck(MergeLoop):
     def setUp(self):
         super().setUp()
