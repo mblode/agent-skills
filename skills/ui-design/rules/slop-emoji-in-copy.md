@@ -31,7 +31,7 @@ A lone emoji in its own element (`<span>👍</span>`) does not match; that is us
 
 ## Fix
 
-Say it in words, or use the project's icon component with an accessible label when an icon earns its place.
+Say it in words. When an icon earns its place, use the project's icon for the action itself; swapping the emoji for a sparkle icon keeps the tell.
 
 ```tsx
 // before
@@ -40,7 +40,7 @@ Say it in words, or use the project's icon component with an accessible label wh
 
 // after
 <h1>Ship the release the day it is ready</h1>
-<Button><SparkleIcon aria-hidden /> Generate summary</Button>
+<Button>Generate summary</Button>
 ```
 
 ## Suppression

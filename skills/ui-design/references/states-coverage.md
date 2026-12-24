@@ -57,7 +57,9 @@ These pairs always go together; one without the other is the bug that ships to p
 | Pair | Why they pair | Bug if violated |
 |---|---|---|
 | `loading` ↔ skeleton with `min-height` | CLS-safe | Skeleton renders at 0×0, then jumps to full content on data arrival (Lighthouse CLS) |
-| `empty` ↔ primary CTA | Empty without next-step is a dead-end | "No items" with no CTA; user stalls |
+| `empty` ↔ primary CTA | Empty without next-step is a dead-end, when this viewer can add the data | "No items" with no CTA; user stalls |
+| `empty` ↔ settled request | Zero items before the response is not empty | "No invoices yet" flashes, then the list appears |
+| route skeleton ↔ inner skeletons | Each load shows one placeholder shape | `loading.tsx` paints one skeleton, a nested fallback swaps in a different one, then the content lands |
 | `error` ↔ retry path | Errors without recovery are dead-ends | "Something went wrong" with no action; user reloads or leaves |
 | `error` ↔ preserved input | Re-entering data is hostile | Form clears on 422; user abandons |
 | `disabled` ↔ explanation | Mystery disabled buttons confuse | No `aria-disabled` or tooltip; user can't unblock self |

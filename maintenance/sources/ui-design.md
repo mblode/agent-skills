@@ -48,3 +48,20 @@ Rejected:
 - Editing quotes to fit the mantra. That is copy (`ghostwriter`), and the site shows each edit openly, which a rule would have to require.
 - "No dialogs", "no layout shift", and "test mobile" already lived in `product-design` `rule/inline-before-modal`, `states-layout-shift`, and Verify.
 - The talk's "collect four references before you prompt" and "the taste loop" are advice to the person prompting, and the loop already lives in `agent-skills-creator` (gotchas from observed failures).
+
+## 2026-12 deslop-ui pass
+
+From [gwevans/skills deslop-ui](https://github.com/gwevans/skills/blob/main/skills/deslop-ui/SKILL.md) and the post that introduced it, kept where this skill had a gap:
+
+- One label per field, badges for exceptions only, stat tiles that earn their place, straight chart segments with visible isolated points, view state in the URL, whole-row links, customer terms, one skeleton per load, and removing the code behind deleted UI.
+- Corrections it exposed here: `slop-emoji-in-copy` offered a sparkle icon as the fix, `typography.md` allowed monospace uppercase eyebrows that `slop-mono-overuse` reports, and `states-no-empty-state` asked for a CTA from viewers who cannot add the data.
+
+Rejected:
+
+- Installing it: "deslop" already triggers this skill's Deslop scope.
+- "Never join words with separator characters": Blode UI and Amtec's screens use the middle dot between short facts.
+- "Don't add extra max widths to text": conflicts with the reading measures in `typography.md` and `heading-groups.md`.
+- Helper text only for errors, and explanations in tooltips: a required format has to be visible before typing, and hover tooltips do not reach touch (`mobile-hover-only-affordance`).
+- Zero eyebrows, square chart marks, and logos instead of names: house taste, not defects.
+- Drawing options in a design tool first: Options mode compares working variants in the browser.
+- Nested modals, one primary action, and action-named buttons already live in `product-design` and `buttons.md`.

@@ -6,6 +6,7 @@ Covers: headings, taglines, subtitles, descriptions, labels, list items, button 
 - Use proper ending punctuation on full sentences and paragraphs.
 - Use a period on standalone descriptive text: taglines, subtitles, tier descriptions like "For professionals and growing teams.", single-line descriptions like "For organizations that need more power and control."
 - Omit periods only on list items (e.g. feature bullets in pricing cards).
+- Use the customer's words, one term per concept on every screen. Table names, enum values, flags, and internal project names never reach the UI (`past_due` is "Payment overdue").
 - Never use emojis anywhere: headings, descriptions, buttons, labels, or any text.
 
 ## UI microcopy
