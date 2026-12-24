@@ -13,7 +13,7 @@ Covers: text sizes, line heights, heading styles, font weights, tracking, text w
 - Add `tracking-tight` to headings larger than `text-xl`, unless the font is a condensed headline font (already tight).
 - Large type should not look airy: tighten tracking before adding weight, and constrain line length before shrinking the type.
 - Small labels need more air than display type: avoid cramped `tracking-tight` or dense line-height on `text-sm` and below unless the text is numeric or code-like.
-- Never use `uppercase` on eyebrow text unless it's a monospace font; with monospace `uppercase`, always add `tracking-wide`.
+- Never use `uppercase` on eyebrows, labels, or metadata, and never set them in monospace: use sentence case in the body face. Audit rule: `slop-mono-overuse`.
 
 - For displayed data, omit labels when format, position, or context makes the value self-explanatory. Keep explicit labels for forms, specifications, and views people scan by field name.
 - In dense product UI, links need not all use the accent colour. Preserve affordance through context, ink, weight, underline, hover, and focus; reserve bright link colour for sparse actions that need emphasis.

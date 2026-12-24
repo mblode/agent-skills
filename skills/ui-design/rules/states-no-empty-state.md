@@ -44,6 +44,8 @@ rg -i 'no .{1,30} yet|nothing here|empty' --type=ts src/
 - Skip files with `// ui-audit-ignore:states-no-empty-state`.
 - Skip transient empty states during initial type-ahead (picker just opened, nothing typed yet): covered separately.
 - Skip nested empty branches inside a parent that already provides a page-level CTA.
+- Skip when this viewer cannot add the data: a read-only role, records that arrive from another system, a phase that has not started. Never invent a CTA for them. Hide the section when it is optional; when it is the page's main content, keep one line saying what will appear and when.
+- Skip a list the user has just cleared; confirming that it is done is enough.
 - Skip Storybook fixtures.
 
 ## Fix

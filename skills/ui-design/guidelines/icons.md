@@ -5,6 +5,7 @@ Covers: SVG icons, Heroicons, inline checkmarks, icon buttons, icon sizing, icon
 ## Design Rules
 
 - Import from the project's icon library and follow its sizing conventions. Don't draw raw SVG or add a second set. If an app has no established library, default to Heroicons Micro (16px, `size-4`).
+- Never use a sparkle or magic-wand icon to mark an AI feature or add tone: pick the icon for what the action does (summarise, rewrite, search), or use the label alone.
 - Never wrap icons in decorative containers (colored squares, circles with backgrounds): use the icon directly.
 - For Heroicons, use the native size: 16px Micro (`size-4`) for inline labels, 20px Mini (`size-5`) for larger navigation items or 24px Outline (`size-6`) for standalone icons.
 - Aligning an icon next to a text group (label + supporting text): align it to the first line/label with `items-start` or `items-baseline`, never `items-center` on the group.

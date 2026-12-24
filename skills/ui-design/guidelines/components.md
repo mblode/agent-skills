@@ -26,6 +26,7 @@ Short rule sets, one section per component. The index in `../design-guidelines.m
 
 ## Badges
 
+- Use a badge only for a state someone must notice or act on ("Failed", "Overdue"). The default state ("Active", "Live") gets no badge, and plain metadata (a type, a date, a count) is plain text
 - Badges with a leading/trailing icon: never use symmetric `px-*`; use `pl-*`/`pr-*` with the icon side's padding equal to the vertical padding: `py-1 pr-2 pl-1` (left icon), `py-1 pr-1 pl-2` (right icon)
 
 ## Border Radius

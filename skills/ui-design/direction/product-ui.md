@@ -97,7 +97,7 @@ Default to Linear-style restraint: calm hierarchy, strong typography and spacing
 On dashboards, app surfaces, admin tools, or operational workspaces, default to utility copy over marketing copy.
 
 - Prioritize orientation, status, and action over promise, mood, or brand voice.
-- Start with the working surface: KPIs, charts, filters, tables, status, or task context. No hero section unless explicitly requested.
+- Start with the working surface: the queue, table, chart, status, or task the user came to act on. No hero section unless explicitly requested.
 - Section headings should say what the area is or what the user can do there (e.g. "Selected KPIs", "Plan status", "Search metrics", "Last sync").
 - Avoid aspirational hero lines, metaphors, or campaign language on product surfaces.
 - Supporting text explains scope, behavior, freshness, or decision value in one sentence.
@@ -120,4 +120,5 @@ On dashboards, app surfaces, admin tools, or operational workspaces, default to 
 - Does every border, icon, and tint clarify meaning? Is everything else removed?
 - Is colour reserved for status and action?
 - Do nested elements follow the concentric radius rule (outer = inner + padding)?
+- At laptop height (about 1440x800), does the main content start without scrolling?
 - Can an operator scanning only headings, labels, and numbers understand the page?

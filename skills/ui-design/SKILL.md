@@ -65,6 +65,7 @@ Rules:
 
 - The guideline files are the source of truth for new UI work; `design-guidelines.md` owns the load contract, so do not maintain a second index here.
 - **Build to the guideline, and know what will audit it.** A guideline that has a corresponding rule in `rules/` names it. Where a guideline sets a stricter build default than a rule's floor (touch targets: 48 build, 44 audit), build to the guideline.
+- When a change alters a pattern that sibling screens repeat, search for them: update them if the request covers them, otherwise list them.
 - Preserve user constraints unless a guideline requires asking about a design conflict.
 
 ## Audit mode

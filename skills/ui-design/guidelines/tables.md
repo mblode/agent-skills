@@ -8,6 +8,7 @@ Covers: data tables, comparison tables, table headings, row dividers, horizontal
 - Never let table headings wrap: add `whitespace-nowrap` to `<th>`.
 - In dense work surfaces, default to tables directly on the page with row dividers. Use a bounded shell when search, filters, the table, page size, and pagination form one module, or when the project already does.
 - Divide rows with horizontal lines only: no vertical lines, no outer borders.
+- When a row opens a record, make the whole row the target: put a real link on the record's name and stretch its hit area over the row, keeping the row's own buttons and checkboxes above it. Show the cue at rest (a chevron or a link-styled name), not only on hover.
 - Always use `w-full` so tables fill their container.
 - Hide headings with `sr-only` when column content is self-explanatory (typically 2-3 column tables where headings add no value).
 - Make tables responsive when all columns won't fit on small screens, using a two-div wrapper:

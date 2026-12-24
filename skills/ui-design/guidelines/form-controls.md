@@ -31,6 +31,7 @@ Covers: inputs, selects, textareas, checkboxes, radio buttons, toggles, search b
   <... class="ring-1 ring-black/10 shadow-* ..." />
   ```
 
+- One label per field and no helper line by default. Add help text only for something the user needs before typing that the label cannot carry: a required format, a limit, or a consequence. Keep it visible, never in the placeholder or a hover tooltip. Never restate the label ("Email" over "Enter your email address").
 - Use `max-w-xs` for compact, single-purpose forms (login, sign-up, single-field inputs); `max-w-sm` and wider is too spacious for focused UI.
 - If a text input's font size is smaller than `16px`, add `max-sm:text-base/{lh}` to bump it to `16px` on mobile.
 - Never use `outline-offset-*` on custom focus rings for `<input>`/`<textarea>`; use `outline-offset-0` or omit the offset entirely.
