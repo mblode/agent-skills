@@ -126,6 +126,18 @@
         "Gives the old belief a credible reward in the final choice.",
         "Shows who acts and what the action costs without a closing speech."
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "Short film treatment: Ines is a kind, hard-working night porter saving for something. Her envelope of cash goes missing. She looks for it, finds it, and tells her manager that honesty matters. Test readers didn't care. Fix the first third.",
+      "expected_output": "Give the reader a reason to side with her and to know what the money is for, without only adding more bad luck.",
+      "files": [],
+      "assertions": [
+        "Says what the money is for and what happens to someone without it.",
+        "Replaces a described virtue with an action that earns sympathy.",
+        "Shows what was given up for the money or the deal that was broken.",
+        "Leaves one visible way forward that Ines chooses."
+      ]
     }
   ]
 }
