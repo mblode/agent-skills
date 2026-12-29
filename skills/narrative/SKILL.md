@@ -30,8 +30,8 @@ Give the decision card, rejected alternative, readable or playable rough, and sc
 | When you need to… | Read |
 | --- | --- |
 | Find the first broken inference or run the room | [Diagnostic bible](references/narrative-bible.md) or [workshop sheets](references/workshop-sheets.md) |
-| Repair a weak commitment, a sagging middle or an unearned reversal | [Beginnings and middles](references/beginnings-and-middles.md) |
-| Pay off a promise or test the argument behind a choice | [Endings](references/endings.md) or [theme as argument](references/theme-as-argument.md) |
+| Repair a hero nobody roots for, a weak commitment, a sagging middle or an unearned reversal | [Beginnings and middles](references/beginnings-and-middles.md) |
+| Pay off a promise, stage the last choice or test the argument behind it | [Endings](references/endings.md) or [theme as argument](references/theme-as-argument.md) |
 | Locate a missing turn without imposing a page count | [Danvers and Arndt crosswalk](references/story-map.md) |
 | Compare the same idea in five formats | [One change, five forms](references/five-forms.md) |
 | Rehearse a spoken reveal or a decision deck | [Slides and talks](references/slides-and-talks.md) |

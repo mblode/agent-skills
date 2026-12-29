@@ -14,6 +14,14 @@ Arndt examines a particular pleasure: an outcome that feels surprising while set
 
 **Little Miss Sunshine: let the prize stay lost.** The pageant is small by almost anyone's measure but Olive's. Her delight gives the audience a reason to care that no bigger trophy could supply. Richard's habit of sorting people into winners and losers has a consequence for her beyond this afternoon. Even Dwayne, hoping to protect his sister from humiliation, briefly accepts the judges' terms. [Arndt on Olive's delight, 1:11:58 to 1:12:19](https://www.youtube.com/watch?v=gWHfsEJ5JJo&t=4318s); [on Dwayne, 1:19:59 to 1:21:03](https://www.youtube.com/watch?v=gWHfsEJ5JJo&t=4799s). Olive dedicates the dance to her grandfather and does it her way. The pressure passes to Richard: what kind of father will he be while other people are watching? His support cannot rescue her placing, which is why it says so much. If supporting her helped secure a win, he could do it without giving up his old measure of success.
 
+## Let the ally leave, then commit blind
+
+Two moves in [Endings, 21:01 to 23:03](https://www.youtube.com/watch?v=gWHfsEJ5JJo&t=1261s) set up those verdicts. First, the closest ally takes the other side: Han leaves, Dwayne says Olive should not go on. A villain saying the same thing changes little; we expected it. Second, the hero commits to the underdog value before there is any proof it will work, often against their own interest, so that the sensible response is "don't". The act itself then carries the value. Arndt calls a speech at this point bad writing.
+
+These come from feature films and Arndt offers them as tools, not rules.
+
+**Our check:** cut the climax to what a camera or log could record. Can a viewer still tell which value was chosen, and what it might cost? If the ally's departure needs a betrayal the person would never commit, or the piece records real conduct, leave it out.
+
 ## The room can make the choice harder
 
 [Arndt's account of rewriting the dance](https://web.archive.org/web/20071221183235/http://www.sf360.org/features/2007/02/michael_arndt_l.html) distinguishes the emotional route from the external action. The family once rushed onstage almost immediately. Staying with Richard's hope, embarrassment and decision made the same group action intelligible without turning the ensemble into his story. Try a cut where the last holdout joins at once and another where the viewer sees what joining costs. If the extra time reveals no change, cut it.
