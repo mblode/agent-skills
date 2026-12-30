@@ -50,12 +50,12 @@ Each file is one probe: what it measures, the driver calls, the false positives 
 |---|---|---|
 | [probes/axe-scan.md](./probes/axe-scan.md) | axe-core violations per route and theme, including computed contrast | contrast, accessible names, landmarks |
 | [probes/target-size.md](./probes/target-size.md) | Bounding box and effective hit area of every visible interactive element | `interaction-target-size` |
-| [probes/focus-walk.md](./probes/focus-walk.md) | Scripted Tab traversal, focus-ring pixel delta, dialog trap and restoration | `focus-*`, `interaction-focus-visible`, `interaction-keyboard-operable` |
+| [probes/focus-walk.md](./probes/focus-walk.md) | Tab traversal, focus-ring pixel delta, dialog restoration and keyboard action targets | `focus-*`, `interaction-focus-visible`, `interaction-keyboard-operable` |
 | [probes/layout-shift.md](./probes/layout-shift.md) | Attributed `layout-shift` entries with the data response held open | `states-layout-shift`, `perf-image-dimensions-and-priority` |
 | [probes/viewport-stress.md](./probes/viewport-stress.md) | Horizontal overflow and clipped text at 320px and up, and under tripled strings | `layout-long-content-safety`, `mobile-viewport-scaling` |
-| [probes/failure-injection.md](./probes/failure-injection.md) | What renders when the data request returns 500, `[]`, malformed, or nothing | `states-no-error-state`, `states-no-empty-state`, `async-*`, `microcopy-*` |
+| [probes/failure-injection.md](./probes/failure-injection.md) | Slow successful transitions, 500, `[]`, malformed and offline responses | `states-no-error-state`, `states-no-empty-state`, `async-*`, `microcopy-*` |
 | [probes/theme-locale-matrix.md](./probes/theme-locale-matrix.md) | The same route captured across viewport, theme, pseudo-locale, and direction | `dark-i18n-untested`, `dark-i18n-rtl-untested` |
-| [probes/console-network.md](./probes/console-network.md) | Console errors, page errors, failed requests, hydration mismatch warnings | hydration mismatch, silent runtime failures |
+| [probes/console-network.md](./probes/console-network.md) | Console and page errors, failed or missing requests, hydration mismatch warnings | hydration mismatch, silent runtime failures |
 | [probes/web-vitals.md](./probes/web-vitals.md) | LCP with its attributed element, CLS, INP on a scripted interaction | perf attribution, never a budget verdict |
 
 ## Progress checklist

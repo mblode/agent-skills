@@ -26,6 +26,10 @@ page.on('response', (r) => {
 
 Exercise the route before reading the log: navigate, wait for the primary content, scroll to the bottom to trigger lazy work, and click the primary action if it is non-destructive. Errors thrown on interaction outnumber errors thrown on load.
 
+## Missing operations
+
+For a stalled submission, identify the expected operation from the app contract. In an authorised fixture, start observing before the action. Match the method and destination, then read back the expected effect by ID. A successful navigation GET can hide a missing POST. If the POST never left the page, check submission readiness before blaming the server. Record the operation and outcome without request bodies or credentials. A driver that cannot observe the request leaves that part unknown.
+
 ## Signatures worth naming
 
 | Signature | What it means |

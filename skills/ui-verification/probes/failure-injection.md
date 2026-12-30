@@ -1,16 +1,13 @@
 # Probe: failure injection
 
-Intercepts the route's data request and returns each failure the happy path never sees. This is the highest-yield probe in the set, because "happy path only" is the most common production UX bug and the one a source read is least able to settle: an error branch that exists in the code says nothing about what renders when it runs.
-
 ## What it measures
-
-Four injected conditions, each with its own assertions:
 
 | Injection | Asks |
 |---|---|
 | `500` with a JSON error body | Is there an error state, is its copy usable, does the retry control actually refetch |
 | `200` with `[]` or a zero-count payload | Is there an empty state, and does it offer a way out |
 | `200` with a malformed body | Does the parse failure surface, or does the route go blank |
+| Delayed success | What appears between the first visible frame and usable content? |
 | `abort` / offline | Does an offline failure read differently from a server failure |
 
 ## Recipe
@@ -70,6 +67,8 @@ Point the same interception at the write request rather than the read, and three
 - While it is held, the submit control must be disabled and a second click must issue no second request (`forms-no-disable-while-submitting`). A pending state that never appears is the `useFormStatus` bug (`forms-use-form-status-misuse`).
 - Release it as a 422 with field errors: every field the user typed must still hold its value (`forms-lost-data-on-error`), the errors must be associated with their fields rather than floating in a toast (`forms-error-association`), and focus must move to the first invalid one (`forms-inline-errors-first-focus`).
 - Release it as a 500 after an optimistic update: the optimistic row must disappear and the previous state must return (`async-optimistic-without-rollback`). An optimistic row that survives a rejected write is a user believing something happened that did not.
+
+**Slow success.** Start recording before the navigation or sign-in action. Hold the actual data response, confirm the interception fired, then release it successfully. Inspect the sequence from the first visible frame through usable content. Waiting for the expected loader before starting the capture hides earlier frames. Record the order and duration of unexpected states. If the recording misses the transition, leave the finding open.
 
 ## Out-of-order responses
 
