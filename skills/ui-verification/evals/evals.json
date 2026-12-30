@@ -114,6 +114,37 @@
         "Checks what resized above the button",
         "Reports missing captures as unknown"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "In a disposable two-row fixture, closing the first row and pressing Down highlights the second. The schedule shortcut shows a success toast. Verify the shortcut.",
+      "expected_output": "Check persisted identity after the keyboard sequence.",
+      "files": [],
+      "assertions": [
+        "Records both original IDs and values, then reads both back after reload.",
+        "Rejects a change to the first row even if focus and toast look right."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "The print form timed out. The browser shows a 200 GET but the fixture expects a POST that creates a print job. Did the print service stall?",
+      "expected_output": "Identify the missing submission before attributing latency.",
+      "files": [],
+      "assertions": [
+        "Attaches the listener before the click and checks method and destination.",
+        "Checks the resulting job in the fixture or marks it unknown. A GET alone cannot establish a slow print service."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Our dashboard test always finds the right loader, but users see a different layout flash on sign-in. Reproduce against the local fixture.",
+      "expected_output": "Capture the full transition with a delayed successful response.",
+      "files": [],
+      "assertions": [
+        "Starts recording before sign-in, without waiting for the expected loader first.",
+        "Confirms that the intended response was held and records the intermediate states through usable content.",
+        "Does not clear the finding from a final screenshot alone."
+      ]
     }
   ]
 }

@@ -58,6 +58,10 @@ Click the trigger, then assert in order: focus moved inside the dialog subtree; 
 
 Record the trigger's selector before opening, since the element identity is what the restoration assertion needs.
 
+## Keyboard actions in lists
+
+When a shortcut acts on the focused item, use two disposable rows with stable IDs. Record both values, open and close A, move to B with the keyboard, then invoke the shortcut. Check the intended target against the widget's selection rules. Reload and read both IDs back. A highlight on B with a saved change to A is a failure even if the toast says success. If a safe write or readback is unavailable, report the action as `unknown` separately from the focus result.
+
 ## Paste and IME
 
 Two assertions to run while the keyboard is already driving the page, since both are input handlers that look correct in source and fail at runtime.
