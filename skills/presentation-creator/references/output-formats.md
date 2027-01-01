@@ -66,20 +66,20 @@ Directive mechanics that matter:
 For a handout, send only `deck.pdf`. Keep the notes in the source but exclude them from the PDF, even when exporting an existing talk. Marp needs a browser for PDF, PPTX and image exports. Install Chrome, Edge or Firefox.
 
 ```bash
-pnpm dlx @marp-team/marp-cli deck.md --pdf --no-config -o deck.pdf
+bunx @marp-team/marp-cli deck.md --pdf --no-config -o deck.pdf
 ```
 
 `--no-config` prevents a project setting from turning notes back on. Pass any required theme explicitly. Check the handout's text **and annotations** for speaker cues. Marp stores PDF notes as annotations, so reading the slides alone misses them. Only on request, export a separate presenter copy:
 
 ```bash
-pnpm dlx @marp-team/marp-cli deck.md --pdf --no-config --pdf-notes -o deck-presenter.pdf
+bunx @marp-team/marp-cli deck.md --pdf --no-config --pdf-notes -o deck-presenter.pdf
 ```
 
 Other presenter files can also contain notes:
 
 ```bash
-pnpm dlx @marp-team/marp-cli deck.md -o deck.html
-pnpm dlx @marp-team/marp-cli deck.md --notes -o notes.txt
+bunx @marp-team/marp-cli deck.md -o deck.html
+bunx @marp-team/marp-cli deck.md --notes -o notes.txt
 ```
 
 ## Slidev

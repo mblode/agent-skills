@@ -25,7 +25,7 @@ Measured <date>, runs <ids>. Wall-clock is push to last job complete.
 | Pull request: test | 12:00 |
 | Main: test -> deploy | 18:00 |
 
-Test job: pnpm install 90s, lint 40s, check-types 60s, tests 420s (web 400s: import 200s, environment 140s, tests 40s).
+Test job: bun install 90s, lint 40s, check-types 60s, tests 420s (web 400s: import 200s, environment 140s, tests 40s).
 
 ## Changes
 

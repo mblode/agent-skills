@@ -13,8 +13,10 @@ UI audits, typography, docs, PR review, and releases. On-demand skills for codin
 ## Install
 
 ```bash
-npx skills add mblode/agent-skills -g --agent codex claude-code -y
+bunx skills add mblode/agent-skills -g --agent codex claude-code -y
 ```
+
+Without bun, use `npx` in place of `bunx`.
 
 Codex CLI 0.176.0 and later shows the model skill names without descriptions by default ([OpenAI docs](https://learn.chatgpt.com/docs/build-skills)). These skills route best with descriptions on, so set this in `~/.codex/config.toml`, inside `[features]` if you already have one, and restart Codex:
 

@@ -119,7 +119,7 @@ When each feature already has a home folder (an API module, a route group), a `f
   ],
   "checks": [
     { "path": "create via button", "method": "browser", "spec": "e2e/notes.spec.ts", "grep": "creates a note from the button" },
-    { "path": "create via cli", "method": "cli", "command": "pnpm run test src/notes/cli.test.ts" }
+    { "path": "create via cli", "method": "cli", "command": "bun run test src/notes/cli.test.ts" }
   ],
   "gotchas": []
 }

@@ -101,7 +101,7 @@ One table per measured run, in the ledger and the pull request description (numb
 
 | Job | Step | Seconds | Class |
 |-----|------|---------|-------|
-| test | pnpm install | 70 | setup |
+| test | bun install | 70 | setup |
 | test | check-types | 50 | toolchain |
 | test | turbo run test | 400 | execution |
 | e2e | start local services | 160 | setup |

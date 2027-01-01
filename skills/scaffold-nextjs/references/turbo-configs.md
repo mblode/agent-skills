@@ -3,7 +3,6 @@
 ## Contents
 
 - [Root package.json](#root-packagejson)
-- [pnpm-workspace.yaml](#pnpm-workspaceyaml)
 - [turbo.json](#turbojson)
 - [Root lefthook.yml](#root-lefthookyml)
 - [Root .gitignore](#root-gitignore)
@@ -16,13 +15,14 @@
 
 ## Root package.json
 
-Create at `{{name}}/package.json`. Copy the `ultracite` version from `apps/web/package.json` so the two cannot drift, and set `packageManager` to `pnpm@` plus the output of `pnpm --version` (corepack refuses a mismatch, and turbo needs the field to identify the package manager):
+Create at `{{name}}/package.json`. Copy the `ultracite` version from `apps/web/package.json` so the two cannot drift, and set `packageManager` to `bun@` plus the output of `bun --version` (turbo needs the field to identify the package manager, and `oven-sh/setup-bun` reads the version from it):
 
 ```json
 {
   "name": "{{name}}",
   "private": true,
-  "packageManager": "pnpm@{{pnpm_version}}",
+  "packageManager": "bun@{{bun_version}}",
+  "workspaces": ["apps/*"],
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
@@ -43,22 +43,9 @@ Create at `{{name}}/package.json`. Copy the `ultracite` version from `apps/web/p
 }
 ```
 
-`check` and `fix` go through turbo so they run inside `apps/web`, where the Oxlint and Oxfmt configs live. `prepare` installs the git hooks from the root `lefthook.yml` on every `pnpm install`; the `|| true` keeps a CI or Vercel install from failing when there is no `.git` (Vercel builds have none).
+`check` and `fix` go through turbo so they run inside `apps/web`, where the Oxlint and Oxfmt configs live. `prepare` installs the git hooks from the root `lefthook.yml` on every `bun install`; the `|| true` keeps a CI or Vercel install from failing when there is no `.git` (Vercel builds have none).
 
-## pnpm-workspace.yaml
-
-Create at `{{name}}/pnpm-workspace.yaml`. pnpm reads workspaces from this file and ignores a `workspaces` field in `package.json`:
-
-```yaml
-packages:
-  - "apps/*"
-allowBuilds:
-  lefthook: false
-```
-
-`allowBuilds` answers pnpm's build-script check for the root `lefthook` dependency; without an entry the install stops with `ERR_PNPM_IGNORED_BUILDS`.
-
-If create-next-app wrote `apps/web/pnpm-workspace.yaml` (recent versions do, to record which dependency build scripts such as `sharp` and `unrs-resolver` may run), copy its `allowBuilds` entries into this file and delete the app copy. pnpm 11 removed `onlyBuiltDependencies` and `ignoredBuiltDependencies`; if the app copy uses them, rewrite them as `allowBuilds` entries (`true` and `false`). pnpm only honours those settings at the workspace root, and a nested `pnpm-workspace.yaml` turns `apps/web` into a second root.
+create-next-app writes `packageManager`, `ignoreScripts` and `trustedDependencies` into `apps/web/package.json`. Delete all three there; the root owns the package manager. Do not copy `trustedDependencies` up: defining it replaces bun's built-in list of packages allowed to run install scripts, and that list already covers `lefthook`. To share one version across workspaces later, add a `catalog` object to this file and reference it as `"react": "catalog:"`.
 
 ## turbo.json
 
@@ -127,19 +114,19 @@ pre-commit:
         - "*.css"
         - "*.md"
         - "*.mdx"
-      run: pnpm exec oxfmt --write {staged_files}
+      run: bunx oxfmt --write {staged_files}
       stage_fixed: true
     - name: oxlint
       root: "apps/web/"
       glob: "*.{js,jsx,ts,tsx}"
-      run: pnpm exec oxlint --fix {staged_files}
+      run: bunx oxlint --fix {staged_files}
       stage_fixed: true
 ```
 
-Verify from the root after `pnpm install`:
+Verify from the root after `bun install`:
 
 ```bash
-pnpm exec lefthook run pre-commit --all-files
+bunx lefthook run pre-commit --all-files
 ```
 
 ## Root .gitignore
@@ -200,7 +187,7 @@ Create at `{{name}}/knip.json`:
 }
 ```
 
-Run dead-code analysis on demand with `pnpm dlx knip` from the root (not a devDependency; `pnpm dlx` fetches it). Add workspace-specific entry points as needed (e.g. CLI apps or docs sites with custom entry files).
+Run dead-code analysis on demand with `bunx knip` from the root (not a devDependency; `bunx` fetches it). Add workspace-specific entry points as needed (e.g. CLI apps or docs sites with custom entry files).
 
 ## apps/web/package.json scripts
 
@@ -216,14 +203,16 @@ Replace the `scripts` block in `apps/web/package.json`. `ultracite init` left `c
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "check-types": "tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit"
   }
 }
 ```
 
+`next typegen` writes the route types (`LayoutProps`, `PageProps`) that `next build` would otherwise create. CI runs `check` before `build`, so without it the first run on a clean checkout fails with `Cannot find name 'LayoutProps'`.
+
 Script names match the tasks in `turbo.json` so turbo can orchestrate them across workspaces. If you add a test runner later, add a matching `test` task to `turbo.json` at the same time; with `node --test`, glob the files (`node --test "lib/**/*.test.ts"`) rather than naming one. Optional: `portless <name> next dev` as the `dev` script gives the app a stable `https://<name>.localhost` origin, so several apps run side by side without port juggling.
 
-Tailwind's oxide and lightningcss ship platform-specific binaries. `pnpm-lock.yaml` records every platform's optional package, so a lockfile generated on macOS still installs the Linux binaries on Vercel; do not pin `@tailwindcss/oxide-linux-x64-gnu` or `lightningcss-linux-x64-gnu` in `optionalDependencies` (that workaround is for npm lockfiles). Do set an explicit `browserslist` so CSS output does not change when the default query moves.
+Tailwind's oxide and lightningcss ship platform-specific binaries. `bun.lock` records every platform's optional package, so a lockfile generated on macOS still installs the Linux binaries on Vercel; do not pin `@tailwindcss/oxide-linux-x64-gnu` or `lightningcss-linux-x64-gnu` in `optionalDependencies` (that workaround is for npm lockfiles). Do set an explicit `browserslist` so CSS output does not change when the default query moves.
 
 ## apps/web/next.config.ts
 
@@ -250,7 +239,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-`create-next-app` generates this file when React Compiler is selected; verify `reactCompiler: true` is present. The others come from Phase 2.2 and must survive the move into `apps/web/`, since dropping `cacheComponents` silently takes `partialPrefetching` with it. No `turbopack.root` is needed: Turbopack infers the workspace root from the lockfile at `{{name}}/pnpm-lock.yaml`. If the config ever imports a project module (a `basePath` constant, a site URL), import it by relative path: Next compiles `next.config.ts` without `tsconfig` path resolution, so an `@/` alias resolves against the wrong directory. `experimental.useOffline: true` is worth turning on once the app has forms; it holds a navigation or Server Action through a connectivity drop and retries on reconnect instead of throwing.
+`create-next-app` generates this file when React Compiler is selected; verify `reactCompiler: true` is present. The others come from Phase 2.2 and must survive the move into `apps/web/`, since dropping `cacheComponents` silently takes `partialPrefetching` with it. No `turbopack.root` is needed: Turbopack infers the workspace root from the lockfile at `{{name}}/bun.lock`. If the config ever imports a project module (a `basePath` constant, a site URL), import it by relative path: Next compiles `next.config.ts` without `tsconfig` path resolution, so an `@/` alias resolves against the wrong directory. `experimental.useOffline: true` is worth turning on once the app has forms; it holds a navigation or Server Action through a connectivity drop and retries on reconnect instead of throwing.
 
 ## Root AGENTS.md
 
@@ -268,23 +257,23 @@ including ones that only touch root config.
 Run these from this directory, not from `apps/web`; they go through Turborepo:
 
 ```bash
-pnpm run dev           # start the site
-pnpm run build         # build every workspace
-pnpm run lint          # oxlint, including ultracite/oxlint/shadcn
-pnpm run lint:fix      # oxlint --fix
-pnpm run format        # oxfmt --write .   (scope to your changes)
-pnpm run format:check  # oxfmt --check
-pnpm run check-types   # tsc --noEmit
-pnpm run check         # lint + format:check + check-types
-pnpm run fix           # lint:fix + format
+bun run dev           # start the site
+bun run build         # build every workspace
+bun run lint          # oxlint, including ultracite/oxlint/shadcn
+bun run lint:fix      # oxlint --fix
+bun run format        # oxfmt --write .   (scope to your changes)
+bun run format:check  # oxfmt --check
+bun run check-types   # next typegen, then tsc --noEmit
+bun run check         # lint + format:check + check-types
+bun run fix           # lint:fix + format
 ```
 
-pnpm is the package manager (`pnpm-lock.yaml`, `pnpm-workspace.yaml`); do not
-run npm or yarn installs. Add an app dependency with
-`pnpm --filter web add <pkg>`, never at the root.
+bun is the package manager (`bun.lock`, `workspaces` in `package.json`); do not
+run npm, pnpm or yarn installs. Add an app dependency with
+`bun add --filter web <pkg>`, never at the root.
 
-`pnpm run check` is the combined quality gate; the pre-commit hook runs the same
-tools on staged files. `pnpm run lint` must run inside `apps/web` (turbo does
+`bun run check` is the combined quality gate; the pre-commit hook runs the same
+tools on staged files. `bun run lint` must run inside `apps/web` (turbo does
 that) so Oxlint loads `oxlint.config.ts` and `ultracite/oxlint/shadcn`.
 
 ## Rules
@@ -297,8 +286,8 @@ that) so Oxlint loads `oxlint.config.ts` and `ultracite/oxlint/shadcn`.
 - Ultracite's `ultracite/oxlint/shadcn` preset (`@shadcn/lint`) enforces
   design-system `className` contracts: call sites may add layout classes
   (`mt-4`, `w-full`); restyle in `components/ui/` instead. After UI work,
-  `pnpm exec ultracite fix` then `pnpm exec ultracite fix --codex` from
+  `bunx ultracite fix` then `bunx ultracite fix --codex` from
   `apps/web`.
 ````
 
-Use AGENTS.md directly without a CLAUDE.md wrapper. After the first `pnpm run dev` from the coding agent's shell, confirm `apps/web/AGENTS.md` ends with the `<!-- BEGIN:nextjs-agent-rules -->` block and commit it; remove any generated duplicate `apps/web/CLAUDE.md`. The Phase 5.1 Instant Navigations and design-system lint sections stay above those markers.
+Use AGENTS.md directly without a CLAUDE.md wrapper. After the first `bun run dev` from the coding agent's shell, confirm `apps/web/AGENTS.md` ends with the `<!-- BEGIN:nextjs-agent-rules -->` block and commit it; remove any generated duplicate `apps/web/CLAUDE.md`. The Phase 5.1 Instant Navigations and design-system lint sections stay above those markers.

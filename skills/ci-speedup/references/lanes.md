@@ -149,11 +149,10 @@ The cheapest lane: the author's machine runs the check and the affected tests ag
 
 ```bash
 git fetch --quiet origin main
-pnpm --filter "...[origin/main]" run check
-pnpm --filter "...[origin/main]" run test
+bunx turbo run check test --filter="...[origin/main]"
 ```
 
-`...[origin/main]` selects the packages changed since origin/main plus their dependents. Fetch first: a stale origin/main selects the wrong set and the proof is for a tree nobody will merge. The hook is advisory. Nothing on the merge path trusts it, because hooks are skipped with `--no-verify` and missing in fresh worktrees.
+`...[origin/main]` selects the packages changed since origin/main plus their dependents. That is a turbo and pnpm filter; `bun run --filter` matches names and paths only and cannot select by git ref. Fetch first: a stale origin/main selects the wrong set and the proof is for a tree nobody will merge. The hook is advisory. Nothing on the merge path trusts it, because hooks are skipped with `--no-verify` and missing in fresh worktrees.
 
 ## Test Selection
 

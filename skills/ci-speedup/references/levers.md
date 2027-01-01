@@ -30,7 +30,7 @@ Grouped by the class of time each one removes. For each lever: what must be true
 
 **Checkout size.** Large media committed to git makes every job pay to download it. `actions/checkout` leaves LFS objects out unless `lfs: true`; media in plain git wants a sparse checkout that excludes its directories in jobs that never read it, or a move to LFS or object storage. Time the checkout step before and after; on an old repository with binary history it can be the largest setup step.
 
-**Dependency install.** Time three shapes on the runner: a plain install with the package manager's download cache (`actions/setup-node` with `cache: pnpm`), a whole-`node_modules` cache keyed on the lockfile hash, and a workspace-filtered install (`pnpm install --filter <app>...`). A cache hit took about 28 seconds to restore against about 7.5 for a filtered pnpm install (Linear, 2026); npm's extract is heavier, so the cache wins more often there. A filtered install breaks when a task runner later reaches a workspace that was not installed.
+**Dependency install.** Time three shapes on the runner: a plain install with the package manager's download cache (`actions/cache` on `~/.bun/install/cache`, or the `cache:` input of `actions/setup-node` for npm, pnpm and yarn), a whole-`node_modules` cache keyed on the lockfile hash, and a workspace-filtered install (`bun install --filter <app>`). A cache hit took about 28 seconds to restore against about 7.5 for a filtered pnpm install (Linear, 2026); npm's extract is heavier, so the cache wins more often there. A filtered install breaks when a task runner later reaches a workspace that was not installed.
 
 **Cache-hit evidence.** Credit a task cache from the task runner's own summary, not from the cache step. `turbo run test --summarize` writes per-task cache status; Nx marks each task it replayed from cache. A cache step that logs "restored" while every task's hash changed is a full rebuild with an extra download in front of it.
 
@@ -86,7 +86,7 @@ Grouped by the class of time each one removes. For each lever: what must be true
 
 ## Image Build
 
-**Split dependency layers by manifest.** Order the Dockerfile so a `COPY` of the lockfile and every workspace manifest precedes the install, keep sources out of that layer, and give the package manager a named cache mount. A source edit then reuses the dependency layer; `pnpm fetch` needs only the lockfile, so it can sit even earlier.
+**Split dependency layers by manifest.** Order the Dockerfile so a `COPY` of the lockfile and every workspace manifest precedes the install, keep sources out of that layer, and give the package manager a named cache mount. A source edit then reuses the dependency layer; on pnpm, `pnpm fetch` needs only the lockfile, so it can sit even earlier.
 
 **Reuse images by input hash.** Tag each image with a hash of its inputs (the Dockerfile, the lockfile, and the files the build context copies) and skip the build when that tag already exists in the registry (`docker buildx imagetools inspect <ref>` succeeds). A commit that touched none of the inputs then costs one registry lookup. Promote the same digest between environments rather than rebuilding it.
 

@@ -22,7 +22,7 @@ Record the checked revision or diff, command, result, and relevant environment i
 Read the project's task runner; run only checks that exist. Do not assume fixed script names.
 
 ```bash
-# npm/yarn/pnpm projects: read the scripts block
+# npm/yarn/pnpm/bun projects: read the scripts block
 jq -r '.scripts | keys[]' package.json 2>/dev/null
 ```
 

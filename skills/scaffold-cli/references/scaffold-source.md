@@ -20,6 +20,7 @@ The entry ships agent-friendly defaults: a global `--output text|json`, `--no-in
 ```typescript
 import { createRequire } from "node:module";
 import { styleText } from "node:util";
+
 import { Command } from "commander";
 
 // stdout carries data only; stderr carries logs, progress, and human hints.
@@ -27,7 +28,9 @@ const isInteractive =
   Boolean(process.stdout.isTTY) && !process.env.NO_COLOR && !process.env.CI;
 
 // Read at runtime, so `changeset version` bumps are reported without a source edit.
-const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+const { version } = createRequire(import.meta.url)("../package.json") as {
+  version: string;
+};
 
 const program = new Command();
 
@@ -42,32 +45,37 @@ program
 // import { registerExampleCommand } from "./commands/example.js";
 // registerExampleCommand(program);
 
-program.parseAsync().catch((error: unknown) => {
+try {
+  await program.parseAsync();
+} catch (error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
   if (program.opts().output === "json") {
     process.stdout.write(
-      JSON.stringify({ error: true, code: "UNEXPECTED", message, details: {} }),
+      JSON.stringify({ error: true, code: "UNEXPECTED", message, details: {} })
     );
   } else {
     const label = isInteractive ? styleText("red", "Error:") : "Error:";
     process.stderr.write(`${label} ${message}\n`);
   }
   process.exitCode = 1;
-});
+}
 ```
 
 ## src/index.ts
 
 ```typescript
 // Public API exports
-// export { example } from "./example.js";
+export type { OutputFormat } from "./types.js";
 ```
 
 ## src/types.ts
 
 ```typescript
 // Shared type definitions
+export type OutputFormat = "text" | "json";
 ```
+
+Both files export something from the start because the lint preset rejects a file that holds only comments.
 
 ## AGENTS.md
 
@@ -81,13 +89,13 @@ AGENTS.md is the shared instruction file; no CLAUDE.md symlink is needed.
 ## Commands
 
 \`\`\`bash
-pnpm install        # setup (requires Node >= 24.11)
-pnpm run build      # tsdown, outputs to dist/
-pnpm run dev        # tsdown --watch
-pnpm run test       # vitest run --passWithNoTests
-pnpm run typecheck  # tsc --noEmit
-pnpm run fix        # ultracite fix: format + lint autofix
-pnpm run check      # ultracite check: lint (CI)
+bun install        # setup (requires Node >= 24.11)
+bun run build      # tsdown, outputs to dist/
+bun run dev        # tsdown --watch
+bun run test       # vitest run --passWithNoTests
+bun run typecheck  # tsc --noEmit
+bun run fix        # ultracite fix: format + lint autofix
+bun run check      # ultracite check: lint (CI)
 \`\`\`
 
 ## Architecture
@@ -101,11 +109,12 @@ src/
 
 ## Gotchas
 
-- **pnpm only**: `pnpm-lock.yaml` is the lockfile and `packageManager` pins the pnpm version. Do not run `npm install` or `yarn`; a second lockfile splits CI caching and release tooling.
+- **bun only**: `bun.lock` is the lockfile and `packageManager` pins the bun version. Do not run `npm install`, `pnpm` or `yarn`; a second lockfile splits CI and release tooling.
+- **`bun run test`, not `bun test`**: the second starts Bun's own test runner and skips Vitest.
 - **ESM only**: This project uses `"type": "module"`. Use `.js` extensions in imports (e.g., `import { foo } from "./foo.js"`); extensionless imports fail the NodeNext typecheck.
 - **Dual build**: `tsdown.config.ts` produces two entry points, `cli.js` (with shebang) and `index.js` (with .d.ts). Do not merge them, and do not add a shebang to `src/cli.ts`.
-- **Linting via ultracite**: Run `pnpm run fix` (autofix) or `pnpm run check` (CI lint) instead of calling oxlint or oxfmt directly.
-- **Git hooks via lefthook**: The `prepare` script runs `lefthook install` on every `pnpm install`; no manual hook setup.
+- **Linting via ultracite**: Run `bun run fix` (autofix) or `bun run check` (CI lint) instead of calling oxlint or oxfmt directly.
+- **Git hooks via lefthook**: The `prepare` script runs `lefthook install` on every `bun install`; no manual hook setup.
 - **No chalk/ora**: Use `import { styleText } from "node:util"` for colors (stable in Node 22.13+) and the `@clack/prompts` spinner for progress indicators.
 
 ## Agent invariants

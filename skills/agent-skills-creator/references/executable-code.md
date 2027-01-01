@@ -63,7 +63,7 @@ A script that returns `open(path).read()` hands Claude a `FileNotFoundError` to 
 - **Bounded output.** Hosts cut tool output somewhere around 10,000 to 30,000 characters. Print a summary and write the full result to a file, or page with `--limit` and `--offset`.
 - **Safe to run twice.** Agents retry. Create if missing instead of failing on a duplicate, and give destructive commands a `--dry-run`.
 - **Distinct exit codes** for bad input, not found, and failed check, listed in a short `--help`.
-- **Pinned versions** in one-off commands (`npx tool@1.2.3`), so a run next year behaves like today's.
+- **Pinned versions** in one-off commands (`bunx tool@1.2.3`), so a run next year behaves like today's.
 
 ## No Voodoo Constants
 
