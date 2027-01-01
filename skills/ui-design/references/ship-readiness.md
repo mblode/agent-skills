@@ -83,7 +83,7 @@ This file is the one owner of how another vocabulary's severity becomes a tier. 
 |---|---|---|---|---|
 | `product-design` review | P0 to P3 | P0 | P1 | P2, P3 |
 | axe-core (via `ui-verification`) | `impact` | `critical` | `serious` | `moderate`, `minor` |
-| Typography mode | rule `impact` | never on its own | CRITICAL, HIGH, and any finding that fails a WCAG floor (`brand-color` contrast, body under the readable floor) | MEDIUM-HIGH and below |
+| `typography-audit` | rule `impact` | never on its own | CRITICAL, HIGH, and any finding that fails a WCAG floor (`brand-color` contrast, body under the readable floor) | MEDIUM-HIGH and below |
 | `ui-animation` review | Block / Approve | never on its own | a Block item (feel-breaking regression, motion delaying keyboard or repeated actions) | everything else |
 
 ## Verdict logic

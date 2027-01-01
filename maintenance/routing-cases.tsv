@@ -33,7 +33,7 @@ scaffold-nextjs	Start a new Next.js project.
 seo	Diagnose the missing search snippets on our site.
 test-audit	Audit the test suite for redundant coverage.
 tidy	Review this diff and remove unnecessary complexity.
-ui-design	Audit the font sizes and line spacing.
+typography-audit	Audit the font sizes and line spacing.
 ui-animation	Animate the menu opening and closing.
 ui-animation	Our dashboard is over-animated. Strip out what it does not need.
 ui-animation	The drawer jumps when I close it halfway through opening.

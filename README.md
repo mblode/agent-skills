@@ -34,10 +34,11 @@ Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training),
 
 
 - **[product-design](./skills/product-design/SKILL.md)**: What the interface should do, before anyone builds it.
-- **[ui-design](./skills/ui-design/SKILL.md)**: Visual direction, design-system extraction, Tailwind builds, screenshot to markup, dark mode, responsive, a React and Next.js UX audit with a ship verdict, and a 78-rule typography audit.
+- **[ui-design](./skills/ui-design/SKILL.md)**: Visual direction, design-system extraction, Tailwind builds, screenshot to markup, dark mode, responsive, and a React and Next.js UX audit with a ship verdict.
 - **[ui-verification](./skills/ui-verification/SKILL.md)**: Runs nine browser probes, reviews before/after captures and suspicious duplicate states, proves the fix cleared, and runs an exploratory pass that tries a finished feature like a real user.
 - **[app-verification](./skills/app-verification/SKILL.md)**: Builds and maintains a product's own verify CLI, doctor command, feature map, and worktree isolation, with reusable API checks, checked flow cleanup, and a reproduce-first bug handoff. Call by name.
 - **[ui-animation](./skills/ui-animation/SKILL.md)**: Build, review, audit, find, remove, interrupt, speed up or measure motion: springs, gestures, easing, and curves pulled from a screen recording.
+- **[typography-audit](./skills/typography-audit/SKILL.md)**: 78 rules: punctuation, fonts, sizing, spacing, hierarchy, pairing.
 - **[presentation-creator](./skills/presentation-creator/SKILL.md)**: Decks with a story spine, speaker notes, and a contrast-checked QA pass, as Marp markdown, a web app, or a handoff to pptx.
 
 ### Writing

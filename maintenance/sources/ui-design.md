@@ -65,7 +65,3 @@ Rejected:
 - Zero eyebrows, square chart marks, and logos instead of names: house taste, not defects.
 - Drawing options in a design tool first: Options mode compares working variants in the browser.
 - Nested modals, one primary action, and action-named buttons already live in `product-design` and `buttons.md`.
-
-## 2027-01 typography-audit folded in
-
-`typography-audit` became Typography mode: same 78 rules, in `rules-typography/`, with its evals appended to `evals/evals.json`. Two skills could audit the type on a page and five siblings spent a line explaining which one to load. The rules keep their own `impact` scale, mapped to tiers in `references/ship-readiness.md`, and Audit mode still does not load them.
