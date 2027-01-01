@@ -22,7 +22,7 @@ Find domain-informed deepening opportunities in existing code. "Deepening" means
 3. **Find deepening opportunities.** Look for anemic concepts, shallow modules, leaking seams, naming divergence, duplicated concepts, primitive obsession, misplaced logic, and tests forced past the public interface. Record each with file paths, never a vague smell. Check deletion first on every candidate: a concept with no live caller, a flag whose branch never runs, a layer with one implementation. Deleting it is the deepening, and it is the only move that cannot make the codebase harder to read.
 4. **Rank by leverage.** Prefer opportunities that pass the deletion test, localize named future changes, have low churn, meet a current requirement, and have a viable testing seam. Rank candidates before designing target interfaces; drop speculative cleanups. For the top candidate, design the interface twice before picking one.
 5. **Migrate one vertical slice first.** Prove the highest-leverage move end to end through one slice before generalizing.
-6. **Enforce the new seam** with lint, type, or test checks so it cannot decay, then roll out module by module. Continue into Harden mode for the enforcement rung and the check-bites test.
+6. **Enforce the new seam** with lint, type, or test checks so it cannot decay, then roll out module by module. `agent-ready-repo` Harden mode owns the enforcement rung and the check-bites test.
 
 ## Vocabulary
 

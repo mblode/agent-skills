@@ -4,7 +4,7 @@ The 10 rule categories: heading order = audit priority. Rule files are named `<p
 
 Category impact is the impact of the category's worst-case rules, not an average. A rule's own frontmatter `impact` is the authoritative value and often differs from its category, so report findings with the rule-level value. The rules that most diverge from their category are `brand-color` and `brand-licensing` (HIGH inside MEDIUM), `pairing-ui-fonts` (HIGH inside MEDIUM), `opentype-tabular-figures` (HIGH inside MEDIUM), `punct-daggers` and `punct-midpoints` (LOW-MEDIUM inside CRITICAL), and `font-rendering` (MEDIUM inside CRITICAL).
 
-Counts must reconcile with `ls rules/ | grep -v '^_' | wc -l` (total: 78).
+Counts must reconcile with `ls rules-typography/ | grep -v '^_' | wc -l` (total: 78).
 
 ## 1. Font Selection & Weights (font), 11 rules
 

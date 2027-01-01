@@ -12,7 +12,7 @@ Find the stage where changes wait between push and deploy, fix that stage with n
 - **IS NOT:**
   - one PR's red build, conflict or single rerun (`pr-babysitter`)
   - package releases (`autoship`)
-  - which checks exist, enforcing a rule, hook wiring, protected paths, or the sandbox rules for an unattended agent job (`codebase-architecture`); this skill owns the merge controller that dispatches those jobs and decides revert, merge and deploy
+  - which checks exist, enforcing a rule, hook wiring, protected paths, or the sandbox rules for an unattended agent job (`agent-ready-repo`); this skill owns the merge controller that dispatches those jobs and decides revert, merge and deploy
   - pruning tests (`test-audit`)
   - reviewing a workflow diff (`tidy`)
   - repositories with no pipeline yet (`scaffold-cli`, `scaffold-nextjs`)
@@ -131,7 +131,7 @@ Done means a mergeable change, after-numbers from real runs or a bot replay, a d
 
 - `pr-babysitter` for one PR that is red, conflicted or needs a rerun, and for watching the PR this work opens.
 - `autoship` for package releases and their CI.
-- `codebase-architecture` for which checks should exist, enforcing a rule, hook wiring, protected paths, and the sandbox an unattended agent job runs in.
+- `agent-ready-repo` for which checks should exist, enforcing a rule, hook wiring, protected paths, and the sandbox an unattended agent job runs in.
 - `test-audit` when the suite is slow because it holds tests that prove nothing; pruning is its job, timing is this one's.
 - `tidy` for reviewing the workflow diff this skill produces.
 - `scaffold-cli` and `scaffold-nextjs` when the repository has no pipeline yet; this skill starts from timestamps a new repository lacks.

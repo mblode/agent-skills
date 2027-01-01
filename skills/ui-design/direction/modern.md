@@ -1,6 +1,6 @@
 # Modern Conversion Techniques
 
-Personalisation and mobile-first conversion. Load alongside `cro.md` when building or auditing marketing pages. Page speed, accessible copy, and microcopy are covered here only as pointers to their owning skills (`seo`, `ghostwriter`, `ui-design`/`typography-audit`).
+Personalisation and mobile-first conversion. Load alongside `cro.md` when building or auditing marketing pages. Page speed, accessible copy, and microcopy are covered here only as pointers to their owning skills (`seo`, `ghostwriter`, `ui-design`).
 
 ## Table of contents
 
@@ -78,5 +78,5 @@ Most mobile visitors never reach mid-page, so section order changes:
 Three conversion levers belong to sibling skills; name the lever, then route the work.
 
 - **Page speed.** Mobile speed is a conversion decision. Core Web Vitals (LCP/INP/CLS), `font-display`, WebP/AVIF, and third-party script budgets: route to `seo`.
-- **Accessible copy.** Descriptive link and CTA text and plain-language reading level: route to `ghostwriter`. The a11y checks (WCAG link purpose, heading hierarchy, contrast): route to `ui-design` or `typography-audit`.
+- **Accessible copy.** Descriptive link and CTA text and plain-language reading level: route to `ghostwriter`. The a11y checks (WCAG link purpose, heading hierarchy, contrast): route to Audit mode.
 - **Microcopy.** Button labels, form help text, privacy reassurance, error messages: route to `ghostwriter`.

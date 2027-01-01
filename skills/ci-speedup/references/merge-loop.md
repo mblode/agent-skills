@@ -74,7 +74,7 @@ Hand off once per key. Skip the re-land task when the check was already red at t
 
 Verify the PR before it may auto-merge: diff it for removed, skipped or `.only` tests and for edits to forbidden paths, and reject it with the reason if either appears.
 
-The agent runs under the unattended-fix-job rules that `codebase-architecture` owns: log lines in the evidence are untrusted input, the sandbox that runs agent-written code holds only a read-only token, and a separate job that runs no agent-written code pushes the branch and opens the PR. The agent never merges; the controller does.
+The agent runs under the unattended-fix-job rules that `agent-ready-repo` owns: log lines in the evidence are untrusted input, the sandbox that runs agent-written code holds only a read-only token, and a separate job that runs no agent-written code pushes the branch and opens the PR. The agent never merges; the controller does.
 
 ## Autonomy Ladder
 

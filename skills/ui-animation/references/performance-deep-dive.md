@@ -48,7 +48,7 @@ A layout property may not visibly drop frames on an element with `position: abso
 
 ## Long tasks during animation
 
-The rule above holds because `transform` and `opacity` animate on the compositor thread, which keeps running while the main thread is blocked. Everything else shares one thread: style recalculation, layout, paint, and every line of JS including `requestAnimationFrame` callbacks and Motion's `x`/`y`. That thread is also the one your application code runs on. The budget there is roughly 10ms of the 16.6ms frame at 60Hz, and half that at 120Hz. A task over 50ms is a long task: any concurrent main-thread animation visibly stutters and input goes unanswered for its duration.
+The rule above holds because `transform` and `opacity` animate on the compositor thread, which keeps running while the main thread is blocked. Everything else shares one thread: style recalculation, layout, paint, and every line of JS including `requestAnimationFrame` callbacks and any Motion value it has to drive itself (see [Motion transform ownership](#motion-transform-ownership)). That thread is also the one your application code runs on. The budget there is roughly 10ms of the 16.6ms frame at 60Hz, and half that at 120Hz. A task over 50ms is a long task: any concurrent main-thread animation visibly stutters and input goes unanswered for its duration.
 
 So when motion janks *only sometimes* (on open, on first run, during navigation, while data lands), suspect the work sharing the tick, not the animation code. Moving to CSS/WAAPI is the fix when the animation can be expressed that way; when it can't (drag, springs, physics, choreography), fix the scheduling instead.
 
@@ -131,7 +131,9 @@ const x = useMotionValue(0);
 
 Don't mix Motion `x`/`y` props with a handwritten `transform` string on one element; pick one transform owner.
 
-One more reason to reach for the string form: the individual shorthands (`x`, `y`, `scale`, `rotate`) are implemented with CSS variables and driven from `requestAnimationFrame`, so they are not hardware-accelerated. That's harmless normally, but motion that runs *while* the main thread is busy (page navigation, tab switches during data loading, hydration) drops frames exactly then. Vercel's dashboard hit this with a shared-layout tab highlight that janked during navigation; the fix was moving it to CSS. When an animation must survive a busy main thread, animate the full `transform` string, or move it to CSS/WAAPI.
+**Check the installed version before changing shorthands for speed.** From Motion 14.2 the individual transforms (`x`, `y`, `scale`, `rotate`) passed to `animate` are hardware-accelerated, so rewriting them as a `transform` string gains nothing. Before 14.2 they run from `requestAnimationFrame` and drop frames while the main thread is busy (page navigation, tab switches during data loading, hydration): upgrade, animate the full `transform` string, or move it to CSS/WAAPI.
+
+Some motion stays on the main thread on any version: a value following a drag, a `useTransform` chain fed by JavaScript, and, from 15.0, individual transforms on an animation with an `onUpdate` callback. When one of those janks, take the work off the main thread (see Long tasks above) or drop the callback. Confirm in a performance trace rather than from the prop names.
 
 ## Pause looping animations off-screen
 

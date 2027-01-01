@@ -59,7 +59,7 @@ Implementation: `IntersectionObserver` (or Motion's `useInView`) toggling a clas
 Preference order, and why:
 
 1. **CSS scroll-driven animations:** `animation-timeline: view()` (the element's own viewport progress) or `scroll()` (container progress). They run off the main thread, stay hooked to the scrollbar even while the page is busy loading images, and cost no JS. Progressive-enhance: wrap in `@supports (animation-timeline: view())` with the no-animation state as fallback.
-2. **Motion's `useScroll` plus `useTransform`:** when progress must feed React logic or compose with springs and gestures. This runs on the main thread via `requestAnimationFrame`: fine normally, drops frames under load.
+2. **Motion's `useScroll` plus `useTransform`:** when progress must feed React logic or compose with springs and gestures. From Motion 12.35 it can use `ViewTimeline`, so a progress value mapped straight onto an accelerated property such as `opacity` may run off the main thread, depending on the `offset` (13.4.7 covers more of them). A spring, an event callback, or React state in the chain puts it back on `requestAnimationFrame`: fine normally, drops frames under load. Check with a trace.
 3. **A raw scroll listener writing React state: never.** A re-render per scrolled pixel.
 
 ```css

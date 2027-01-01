@@ -1,6 +1,6 @@
 ---
 name: narrative
-description: Builds and tests a story spine before production. Use when asked to "find the story", diagnose a failed audience read, or carry one idea across slides, film, animation, web or an article.
+description: Builds and tests a story spine before production. Use when asked to "find the story", diagnose a failed audience read, or carry one idea across slides, film, animation, web or an article. To produce the deck use presentation-creator.
 ---
 
 # Narrative

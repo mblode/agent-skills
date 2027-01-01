@@ -14,7 +14,7 @@ These rules came from earlier sets: source-reasoned behavior rules and rendered-
 - `detect: rendered` needs the built output. Screenshot, computed style, a real viewport.
 - `detect: rubric` is scored 1-5 against the anchor table in the rule's own file, because the defect does not reduce to a boolean.
 
-Do not reintroduce a second rules folder. A rule that needs the browser says so in `detect`; splitting the corpus by lineage again is what produced three drifting indexes and three templates.
+Do not split this audit corpus into a second rules folder. A rule that needs the browser says so in `detect`; splitting the corpus by lineage again is what produced three drifting indexes and three templates. `rules-typography/` is not part of this corpus: Typography mode owns it, with its own index and impact scale, and Audit never loads it.
 
 ---
 
@@ -93,7 +93,7 @@ Do not reintroduce a second rules folder. A rule that needs the browser says so 
 **Impact:** HIGH
 **Default tier:** mostly fix-this-sprint
 **Rules:** 2
-**Description:** Surface-level readable floor for body type, plus hover/selected weight shifts that reflow chrome. Pairing, brand, measure, leading, and display type belong to the typography-audit skill.
+**Description:** Surface-level readable floor for body type, plus hover/selected weight shifts that reflow chrome. Pairing, brand, measure, leading, and display type belong to Typography mode (`rules-typography/`).
 
 ## 12. Layout and Resilience (layout)
 

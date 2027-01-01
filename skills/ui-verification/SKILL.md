@@ -1,6 +1,6 @@
 ---
 name: ui-verification
-description: Runs scoped browser probes for focus, hit targets, overflow, themes, request failures, and performance attribution, with evidence linked to UI rule IDs, plus an exploratory pass that uses a finished feature like a real user. Use when asked to "verify this in the browser", "reproduce this UI finding", "re-measure after the UI fix", "review before and after screenshots", or "try to break this feature".
+description: Runs scoped browser probes for focus, hit targets, overflow, themes, request failures, and performance attribution, with evidence linked to UI rule IDs, plus an exploratory pass that uses a finished feature like a real user. Use when asked to "verify this in the browser", "reproduce this UI finding", "re-measure after the UI fix", "review before and after screenshots", or "try this feature like a real user". For worst-case data in one component use ui-design.
 compatibility: Requires access to the target app and browser automation. Bundled JavaScript recipes use the Playwright page API.
 ---
 
@@ -149,7 +149,6 @@ The ones that cut across probes. Each probe file carries its own false positives
 ## Related skills
 
 - `ui-design`: reads source, produces the findings this skill reproduces, and owns tiering, the ship verdict, and the finding schema.
-- `typography-audit`: type findings that need a rendered measure or leading value can be handed here for the measurement.
 - `ax-audit`: agentic surfaces. Its runtime questions use the same session and probes.
 - `ui-animation`: motion craft. This skill can capture the timing, but judging the curve is that skill's.
 - `app-verification`: a durable, per-app harness (a verify CLI, a doctor command, a feature map, worktree isolation) that a repo keeps and every agent reuses; this skill's probes are the kind of check that harness's `verify` can call for the UI paths it covers. Reach for this skill for a one-off browser probe against a fixed UI rule; reach for `app-verification` (call it by name) to give the repo a lasting way to run and prove itself session after session.

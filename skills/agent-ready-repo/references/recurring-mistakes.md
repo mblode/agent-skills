@@ -49,7 +49,7 @@ Search the lint config, tests, CI, hooks, AGENTS.md and skills for each cause be
 | Prose that was ignored | Move it up to a check, then delete the prose |
 | Nothing | A new guard on the highest rung that holds |
 
-`codebase-architecture` `enforcement-ladder.md` owns the choice of rung, the rollout and the proof. Replay the guard against the original faults: it must fail on the commits that caused the group. If it would miss most of them, it guards a symptom.
+`references/enforcement-ladder.md` owns the choice of rung, the rollout and the proof. Replay the guard against the original faults: it must fail on the commits that caused the group. If it would miss most of them, it guards a symptom.
 
 ## 5. Count spreading patterns
 

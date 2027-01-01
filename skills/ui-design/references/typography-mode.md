@@ -1,16 +1,16 @@
----
-name: typography-audit
-description: Audits font loading, type scales, measure, spacing, OpenType, and rendered punctuation with 78 scoped rules. Use when asked to "audit typography", "fix the fonts", or "review my type system". For a new visual direction use ui-design Direction; for general UI defects use ui-design Audit.
----
+# Typography Mode
 
-# Typography Audit
+78 rules in 10 categories for web typography: font loading, sizing, punctuation, spacing, hierarchy, text layout, OpenType features, typeface pairing, brand type, and display type. Every finding names file, rule, and fix. Broad UI defects are Audit mode; choosing new typefaces or scales is Direction mode; the wording of a heading is `ghostwriter` (this mode governs only its casing, `punct-case-rules`).
 
-78 rules in 10 categories for web typography. Every finding names file, rule, and fix.
+## Contents
 
-- **IS:** typography only: font loading, sizing, punctuation, spacing, hierarchy, text layout, OpenType features, typeface pairing, brand type, display type.
-- **IS NOT:** broad UI review (accessibility, forms, navigation: use `ui-design` Audit mode), or a redesign (new typefaces, scales: use `ui-design` Direction mode).
+- Workflow
+- Scoping signals to categories
+- Rule categories by priority
+- Review output contract
+- Gotchas
 
-## Audit Workflow
+## Workflow
 
 Track this checklist:
 
@@ -25,7 +25,7 @@ Audit progress:
 
 1. Scope to changed files unless a full sweep is requested. For a PR, use the diff against its actual base merge-base, including committed changes, filtered to `.css`, `.scss`, `.html`, `.tsx`/`.jsx`, and template files.
 2. Map code to categories via the signal table; skip categories with no signal.
-3. Load rule files by prefix (`rules/font-*.md`, etc.), only for the categories the signals selected.
+3. Load rule files by prefix (`rules-typography/font-*.md`, etc.), only for the categories the signals selected.
 4. Run categories in priority order so CRITICAL findings surface even if the audit is cut short.
 5. After fixes, re-run only the rules that produced findings, then finalize the report.
 
@@ -59,7 +59,7 @@ Audit progress:
 | 9 | Typeface Pairing | MEDIUM | `pairing-` | 5 |
 | 10 | Display & Headlines | LOW-MEDIUM | `display-` | 7 |
 
-Category map and impact rationale: `rules/_sections.md`. Each rule file gives why it matters plus an incorrect and a correct example. Category impact reflects the category's worst-case rules; a rule's own `impact` frequently differs (see Gotchas).
+Category map and impact rationale: `rules-typography/_sections.md`. Each rule file gives why it matters plus an incorrect and a correct example. Category impact reflects the category's worst-case rules; a rule's own `impact` frequently differs (see Gotchas).
 
 ## Review Output Contract
 
@@ -89,13 +89,5 @@ Report findings as:
 - Punctuation rules apply to rendered copy only. Flagging straight quotes or `--` inside `<code>`, `<pre>`, or JS/TS string literals is a false positive; "fixing" them breaks the code.
 - Confirm the rendered font and computed styles through `ui-verification` when a finding depends on them. A CSS declaration alone does not prove which face loaded.
 - Don't flag missing OpenType features without confirming the loaded font ships them. Browsers silently ignore unsupported `font-feature-settings` tags, so the fix does nothing.
-- An audit is not a redesign. Proposing new pairings or scales turns a 10-minute review into a design project; flag the issue and route redesign asks to `ui-design`.
+- An audit is not a redesign. Proposing new pairings or scales turns a 10-minute review into a design project; flag the issue and name Direction mode as the next run.
 - Don't equalize priorities. A LOW-MEDIUM `display-` nit above a CRITICAL faux-bold finding buries what actually looks broken.
-
-## Related Skills
-
-- `ui-design` Audit mode: broad frontend quality (accessibility, forms, navigation, motion); its typography coverage is shallower.
-- `ui-design` Direction mode: choosing typefaces, scales, and visual direction from scratch; run when a finding becomes a redesign request.
-- `ghostwriter`: heading and label wording. This skill governs only the casing of that copy (`punct-case-rules`).
-
-Maintenance only: `evals/evals.json` contains regression scenarios for changes to this skill; it does not load during a user task.

@@ -24,8 +24,8 @@ Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training),
 
 ### Architecture
 
-- **[codebase-architecture](./skills/codebase-architecture/SKILL.md)**: Design a structure, deepen an existing one, or harden it with guardrails.
-- **[agent-ready-repo](./skills/agent-ready-repo/SKILL.md)**: Builds or audits guardrails and verification for coding agents. In a monorepo, traces a shared change through the apps that depend on it. Finds recurring mistakes in PR history and proposes the missing checks.
+- **[codebase-architecture](./skills/codebase-architecture/SKILL.md)**: Design a structure, or deepen an existing one where change has become expensive.
+- **[agent-ready-repo](./skills/agent-ready-repo/SKILL.md)**: Builds, audits and hardens guardrails and verification for coding agents: lint and CI gates, legacy markers, docs, and unattended agent jobs. In a monorepo, traces a shared change through the apps that depend on it. Finds recurring mistakes in PR history and proposes the missing checks.
 - **[scaffold-nextjs](./skills/scaffold-nextjs/SKILL.md)**: Next.js turborepo with Blode UI, Ultracite (oxlint/shadcn), GitHub, and Vercel.
 - **[scaffold-cli](./skills/scaffold-cli/SKILL.md)**: TypeScript CLI package: ESM, tsdown, vitest, changesets, CI.
 - **[multi-tenant-architecture](./skills/multi-tenant-architecture/SKILL.md)**: Tenant isolation, routing, and custom domains on Cloudflare or Vercel.
@@ -34,10 +34,10 @@ Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training),
 
 
 - **[product-design](./skills/product-design/SKILL.md)**: What the interface should do, before anyone builds it.
-- **[ui-design](./skills/ui-design/SKILL.md)**: Visual direction, design-system extraction, Tailwind builds, screenshot to markup, dark mode, responsive, and a React and Next.js UX audit with a ship verdict.
+- **[ui-design](./skills/ui-design/SKILL.md)**: Visual direction, design-system extraction, Tailwind builds, screenshot to markup, dark mode, responsive, a React and Next.js UX audit with a ship verdict, and a 78-rule typography audit.
 - **[ui-verification](./skills/ui-verification/SKILL.md)**: Runs nine browser probes, reviews before/after captures and suspicious duplicate states, proves the fix cleared, and runs an exploratory pass that tries a finished feature like a real user.
 - **[app-verification](./skills/app-verification/SKILL.md)**: Builds and maintains a product's own verify CLI, doctor command, feature map, and worktree isolation, with reusable API checks, checked flow cleanup, and a reproduce-first bug handoff. Call by name.
-- **[ui-animation](./skills/ui-animation/SKILL.md)**: Springs, gestures, easing, and curves pulled from a screen recording.
+- **[ui-animation](./skills/ui-animation/SKILL.md)**: Build, review, audit, find, remove, interrupt, speed up or measure motion: springs, gestures, easing, and curves pulled from a screen recording.
 - **[presentation-creator](./skills/presentation-creator/SKILL.md)**: Decks with a story spine, speaker notes, and a contrast-checked QA pass, as Marp markdown, a web app, or a handoff to pptx.
 
 ### Writing
@@ -51,7 +51,6 @@ Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training),
 - **[ax-audit](./skills/ax-audit/SKILL.md)**: Agentic experience audit: 24 rules for tool parity, approval gates, and escape hatches, ship verdict.
 - **[dx-audit](./skills/dx-audit/SKILL.md)**: Libraries, CLIs, SDKs, npm packages: 38 rules, agent-friendly checks, root-cause findings.
 - **[agent-ready-site](./skills/agent-ready-site/SKILL.md)**: Implements AFDocs, Is Agentic, Is It Agent Ready, and agent 404 findings: llms.txt maps, markdown twins, API errors.
-- **[typography-audit](./skills/typography-audit/SKILL.md)**: 78 rules: punctuation, fonts, sizing, spacing, hierarchy, pairing.
 - **[seo](./skills/seo/SKILL.md)**: SEO, AEO and GEO audits and fixes, search-demand research, writer briefs, and search, AI visibility, and conversion measurement.
 - **[test-audit](./skills/test-audit/SKILL.md)**: Prunes low-value tests across a whole suite to a measured target with coverage held; invoked explicitly for a repo-wide or subsystem-wide campaign.
 

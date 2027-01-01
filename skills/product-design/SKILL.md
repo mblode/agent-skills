@@ -13,7 +13,7 @@ Decide what the interface should do, then route who builds and verifies it: pick
   - building or styling UI, visual direction, palettes, type: `ui-design`.
   - auditing the built result (rendered quality, a11y markup, keyboard, layout, performance, React or Next code-level UX with a ship verdict): `ui-design` Audit mode.
   - copy wording, persuasion, or AI-ism removal: `ghostwriter`.
-  - motion, gesture physics, or deep typography: `ui-animation`, `typography-audit`.
+  - motion and gesture physics: `ui-animation`.
   - whether an agentic feature earns trust: `ax-audit`.
 
 ## Routing boundary
@@ -37,7 +37,7 @@ Resolve one mode from the user's verb and artifact before acting, then load that
 
 Modes chain: shape leads into spec; review leads into harden. When intent is ambiguous, use the narrowest mode the verb supports. A URL, screenshot, route, or component identifies scope; it does not authorize edits.
 
-Whether a standard belongs in the consuming project's linter rather than in this skill is `codebase-architecture`'s enforcement ladder. `evals/evals.json` never loads during a user task; it is the regression set for anyone changing this skill.
+Whether a standard belongs in the consuming project's linter rather than in this skill is `agent-ready-repo`'s enforcement ladder. `evals/evals.json` never loads during a user task; it is the regression set for anyone changing this skill.
 
 ## Workflow
 
@@ -101,4 +101,3 @@ In review and harden modes, lead with findings ordered by user impact (P0 to P3)
 - `ghostwriter`: exact wording for names, errors, and empty and loading copy, written against the copy rule IDs this skill owns in `references/rules.md`.
 - `ui-animation`: the passage between two states (timing, easing, springs, gesture physics). This skill settles whether a gesture replaces a control and what its alternative is; that skill builds the motion.
 - `ax-audit`: whether a built agentic feature earns trust; this skill decides what it should do first.
-- `typography-audit`: deep type.

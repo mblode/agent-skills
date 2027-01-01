@@ -11,6 +11,6 @@ This is the most perishable file in the bundle: it is a preference, not a findin
 - ConnectRPC + protobuf types.
 - Prisma + Postgres.
 - Supabase (auth/storage), Stripe (payments), Resend (email), Twilio (SMS).
-- Ultracite preset over Oxlint + Oxfmt, hooks via Lefthook. Guardrail rules in `guardrail-tooling.md` name the Oxlint form first and the ESLint or Biome equivalent where a repo runs those instead.
+- Ultracite preset over Oxlint + Oxfmt, hooks via Lefthook. Guardrail rules in `agent-ready-repo`'s `guardrail-tooling.md` name the Oxlint form first and the ESLint or Biome equivalent where a repo runs those instead.
 - Vitest.
 - Deploy: Vercel (web) + Fly.io (API).
