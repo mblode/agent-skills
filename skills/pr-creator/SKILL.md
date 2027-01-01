@@ -24,12 +24,12 @@ Copy this checklist to track progress:
 ```text
 PR creation progress:
 - [ ] Inspect the current branch and diff against the existing PR base, or the discovered default branch merge-base
-- [ ] Existing PR? gh pr view --json url,state,isDraft (state OPEN means edit, not create)
+- [ ] Existing PR? gh pr view --json url,state,isDraft,title,body (state OPEN means edit, not create; carry over issue links, uploaded attachments and appended footers)
 - [ ] Linear ID from branch, commits, prompt, or issue link; no ID means no prefix
 - [ ] Noisy commits or a >500-line diff? references/pr-polish.md, before pushing
 - [ ] PR template present? Read it (paths under Templates)
 - [ ] Draft title and body against Rules and Anti-patterns
-- [ ] git push -u origin HEAD
+- [ ] On the default branch? Create a feature branch first; then git push -u origin HEAD
 - [ ] gh pr create (or gh pr edit); then gh pr view --json url,title and return the URL
 - [ ] UI change with a video or screenshots? gh pr edit <n> --attach <file> after the final body, then gh pr view <n> --json body
 ```

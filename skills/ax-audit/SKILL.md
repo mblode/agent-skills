@@ -112,7 +112,7 @@ Flag the audit `INCOMPLETE` if any of these hold, and include the counts as evid
 - Fewer rules ran than the playbooks planned
 - More than 30% of rules returned `unknown`. Count only `unknown` here, never `out-of-scope`: a rule whose layer is absent from the scope you were given was answered correctly, and a narrow diff is the scope Step 1 asks for. Marking a correctly scoped audit INCOMPLETE buries its real blockers under a verdict that reads as "we learned nothing".
 - Any `fail`/`warn` finding lacks `file:line` evidence or a fix snippet
-- Every finding landed in the same tier (suspect blanket assignment)
+- Five or more findings and every one landed in the same tier (suspect blanket assignment)
 - AX Relationship Summary is missing despite detected agentic features
 
 ## Related skills

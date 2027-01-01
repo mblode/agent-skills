@@ -66,11 +66,15 @@ Read ambient request state through an `AsyncLocalStorage` store, never as a thre
 import { AsyncLocalStorage } from "node:async_hooks";
 type RequestContext = { tenantId: string; userId: string; traceId: string };
 const store = new AsyncLocalStorage<RequestContext>();
-export const getContext = () => store.getStore()!;
+export const getContext = () => {
+  const ctx = store.getStore();
+  if (!ctx) throw new Error("No request context: wrap this entrypoint in runWithContext");
+  return ctx;
+};
 export const runWithContext = (ctx: RequestContext, fn: () => void) => store.run(ctx, fn);
 ```
 
-Initialize it in every entrypoint: RPC, HTTP, jobs, and CLI. Forgetting jobs and CLI makes `getContext()` throw far from the cause.
+Initialize it in every entrypoint: RPC, HTTP, jobs, and CLI. Jobs and CLI are the ones forgotten; the throw names the cause, where a `!` would pass `undefined` along to fail somewhere else.
 
 ## Errors as a Contract
 

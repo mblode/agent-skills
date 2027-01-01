@@ -40,7 +40,7 @@ Include when relevant:
 
 ## Where the notes go
 
-The output format reads notes from one place each: Marp and Slidev take an HTML comment at the end of the slide, reveal.js a `Note:` line, a `.pptx` the notes pane (never a text box on the slide). `output-formats.md` has the syntax. Keep the structure above inside that slot; the headings become plain lines in a Marp comment, and a first line shaped like `Key point: X` parses as a Marp directive, so write it as a sentence.
+The output format reads notes from one place each: Marp and Slidev take an HTML comment at the end of the slide, reveal.js a `Note:` line, a `.pptx` the notes pane (never a text box on the slide). `output-formats.md` has the syntax. Keep the structure above inside that slot; the headings become plain lines in a Marp comment, and a note made of `key: value` lines is lost if one key is a Marp directive such as `header` or `class`, so write those as sentences.
 
 ## Context adjustments
 

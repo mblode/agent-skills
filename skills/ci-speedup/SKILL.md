@@ -79,7 +79,7 @@ CI speedup progress:
 
 ### Step 1: Find the constraint
 
-Run `scripts/ci-flow.sh` against the default branch and name the constraint in a sentence: which stage, WAIT or WORK, minutes per week, and how it compares with the next stage. A scoped ask (one suite, one job) skips to Step 2's pipeline branch. With fewer than about 20 merged PRs in the window, reason from the workflow config and the volumes the user states, and label every number a projection.
+Run `scripts/ci-flow.sh` against the default branch (it needs `gh`; with only a GitHub MCP server, build the same stage table from its data per `references/flow.md` and say so) and name the constraint in a sentence: which stage, WAIT or WORK, minutes per week, and how it compares with the next stage. A scoped ask (one suite, one job) skips to Step 2's pipeline branch. With fewer than about 20 merged PRs in the window, reason from the workflow config and the volumes the user states, and label every number a projection.
 
 ### Step 2: Measure the constraint stage
 

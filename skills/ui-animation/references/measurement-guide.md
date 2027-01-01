@@ -66,7 +66,9 @@ eyeballing is unreliable.
 ## Choosing an ROI / bbox
 
 Auto-detection diffs each frame against frame 1 and tracks the changed region. Works when one
-element animates over a still backdrop. `--bbox X,Y,W,H` restricts that frame-diff detection
+element animates over a still backdrop that frame 1 shows bare. A close clip, or a move that
+starts on screen, has the element in frame 1 and measures the vacated area instead: put a
+background-only frame first (it must sort before the others, e.g. `frame_0000.png`). `--bbox X,Y,W,H` restricts that frame-diff detection
 to the region; the element is still tracked *inside* it, so position, scale, and opacity stay
 meaningful. Pass it when:
 

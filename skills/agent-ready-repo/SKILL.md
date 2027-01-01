@@ -47,7 +47,7 @@ Harden and Apply share these. Steps 1 to 3 always run; 4 to 6 run only when thei
 
 Reach for the strongest mechanism first: structure, then lint and CI, then prose, then human review.
 
-1. **Survey what exists:** package scripts, CI steps, hooks, lint config, the instruction file, the docs index. Wire checks that run locally but do not gate the merge, fix checks that run in CI but cannot fail (`references/verification-tiers.md`, "Commands that lie"), and delete config nobody invokes.
+1. **Survey what exists:** package scripts, CI steps, hooks, lint config, the instruction file, the docs index. Note checks that run locally but do not gate the merge, checks that run in CI but cannot fail (`references/verification-tiers.md`, "Commands that lie"), and config nobody invokes. Fix the ones behind this failure; report the rest.
 2. **Choose checks by the failure they prevent,** never by tool popularity (`references/guardrail-tooling.md`). Pick the two or three failures this repo actually shows.
 3. **Install each check:** pick a rung for the violations that already exist (`references/enforcement-ladder.md`), ship it green, then prove it bites: run it, break it on purpose, watch it fail with a message naming the fix, revert. Wire it into the hook and CI through the same command.
 4. **Wayfinding,** when agents cannot find the right thing (`references/wayfinding.md`): locality, one add-a-new-X recipe, a trust-labeled docs index whose paths all resolve.

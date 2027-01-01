@@ -82,7 +82,7 @@ Multi-tenant progress:
 
 6. Bind only what the tenant needs
 - **Cloudflare:** each user Worker gets its own bindings (KV namespace, D1 database, R2 prefix); adding a binding is an explicit redeploy. No shared globals.
-- **Vercel:** Global Config holds only `hostname -> { id, slug, plan }`; the database is the source of truth and write-through happens when a domain verifies. Feature flags and branding come from the database keyed by tenant id.
+- **Vercel:** Global Config holds only `hash(hostname) -> { id, slug, plan, hostname }`; the database is the source of truth and write-through happens when a domain verifies. Feature flags and branding come from the database keyed by tenant id.
 
 7. Support custom domains and per-tenant static files
 - Lifecycle to design and record: add domain -> show DNS target -> verify ownership -> certificate issued -> mapping activated -> removal or failure path.
@@ -160,7 +160,7 @@ Run against local or preview before calling the design done; mark N/A with a rea
 
 | Check | Command | Expected |
 |---|---|---|
-| Tenant boundary exists in code | `rg -n "x-tenant-id\|CREATE POLICY\|FORCE ROW LEVEL SECURITY\|DISPATCHER.get" .` | Hits in proxy or dispatch Worker and in the schema |
+| Tenant boundary exists in code | `rg -n -e x-tenant-id -e 'CREATE POLICY' -e 'FORCE ROW LEVEL SECURITY' -e 'DISPATCHER.get' .` | Hits in proxy or dispatch Worker and in the schema |
 | Unknown host is 404 | `curl -sI -H "Host: nope.acme.app" <url>` | `404` |
 | Forged header ignored | `curl -s -H "Host: a.acme.app" -H "x-tenant-id: tenant-b" <url>/api/whoami` | Tenant A |
 | Static files vary | `curl -s -H "Host: a.acme.app" <url>/robots.txt` vs `-H "Host: b.acme.app"` | Different bodies, `Content-Type: text/plain` |

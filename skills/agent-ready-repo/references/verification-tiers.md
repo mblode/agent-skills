@@ -16,9 +16,9 @@ Name the tiers, publish the routing, and state in the instruction file which tie
 
 | Tier | Contents | Runs when |
 |---|---|---|
-| `check` | lint, typecheck, format check | Continuously during an edit loop |
+| `check` | lint, typecheck, format check, guard scripts | Continuously during an edit loop |
 | `check:commit` | `check` plus unit tests | Before a commit |
-| `check:full` | `check:commit` plus integration, boot check, staleness gates | Before a push or in CI |
+| `check:full` | `check:commit` plus integration, boot check, staleness gates | In CI; the pre-push hook runs the fast `check:changed` |
 
 Keep every tier under the `check` prefix: `verify` usually already names the repo's run-the-app proof (`app-verification`), and two meanings for one command name send the agent to the wrong one. Three tiers is the useful number. Two collapses the edit loop into the test suite; four leaves the agent guessing which to pick.
 

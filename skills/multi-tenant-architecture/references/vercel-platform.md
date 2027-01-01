@@ -69,13 +69,18 @@ export async function proxy(request: NextRequest) {
   headers.set("x-tenant-slug", tenant.slug);
   headers.set("x-tenant-plan", tenant.plan);
 
+  // API routes live outside the tenant segment but still need the cleaned headers.
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    return NextResponse.next({ request: { headers } });
+  }
+
   const url = request.nextUrl.clone();
   url.pathname = `/s/${tenant.slug}${pathname}`; // robots.txt, sitemap.xml, llms.txt included
   return NextResponse.rewrite(url, { request: { headers } });
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
 ```
 

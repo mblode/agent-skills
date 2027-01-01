@@ -57,7 +57,7 @@ A deviation that would reverse a logged decision, or that the executor finds cro
 
 ## Testing the plan before handoff
 
-The planner cannot find the plan's gaps by re-reading it: every gap is filled from the conversation it remembers. Before handing off, give one fresh subagent only the plan path and the repository, never a summary of the chat, and ask it to list each step where it would have to guess, choose between options, or find a file the plan does not name. Each guess is a decision missing from the plan; write it into the plan and leave the subagent's opinions on the design out. One round is enough unless the fixes were substantive.
+The planner cannot find the plan's gaps by re-reading it: every gap is filled from the conversation it remembers. Before handing off, give one fresh subagent only the plan path and the repository, never a summary of the chat, and ask it to list each step where it would have to guess, choose between options, or find a file the plan does not name. Each guess is a decision missing from the plan; write it into the plan and leave the subagent's opinions on the design out. One round is enough unless the fixes were substantive. Where no subagent is available, list the guesses yourself and report that the stranger test was not run.
 
 ## Reviewing the result
 

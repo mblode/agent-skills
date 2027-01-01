@@ -10,7 +10,7 @@
 
 ## Monitor Tool or Background Bash
 
-Run the watch script below through the `Monitor` tool when the harness offers it: every stdout line arrives as an event, silence costs nothing, and the script's exit ends the watch. Pass `timeout_ms: 3600000`; the default of 300000 kills the watch after five minutes, before most CI runs finish, and the timeout reads like a quiet run. Without the Monitor tool, run the same script as a background Bash command (`run_in_background`); the completion notification carries the `TERMINAL:` line.
+Run the watch script below through the `Monitor` tool when the harness offers it: every stdout line arrives as an event, silence costs nothing, and the script's exit ends the watch. Pass the longest `timeout_ms` the tool allows; the default of 300000 kills the watch after five minutes, before most CI runs finish, and the timeout reads like a quiet run. If the watch ends with no `TERMINAL:` line, start it again. Without the Monitor tool, run the same script as a background Bash command (`run_in_background`); the completion notification carries the `TERMINAL:` line.
 
 Do not use `/loop` or a cron for this: each tick wakes the agent whether or not anything changed.
 
@@ -54,7 +54,7 @@ Each state change surfaces a new block; act on the first `TERMINAL:` line. Any c
 | Type | Indicators | Action |
 |------|-----------|--------|
 | Flaky test | Intermittent, passes on re-run, known flaky names | `gh run rerun <id> --failed`, restart the watch |
-| Infrastructure | Network timeout, runner lost, service unavailable | `gh run rerun <id>`, restart the watch |
+| Infrastructure | Network timeout, runner lost, service unavailable | `gh run rerun <id> --failed`, restart the watch |
 | Real failure | Consistent, reproducible, tied to the change | Fix, commit, push, start a fresh watch on the new SHA |
 | Release workflow failed on the changeset push | Log says "not permitted to create or approve pull requests", or the action errored | Repo settings or workflow config, not code; see the SKILL.md Gotchas and the PR-wait timeout checks in `references/version-pr-and-publish.md` |
 

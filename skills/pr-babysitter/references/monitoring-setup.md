@@ -78,8 +78,11 @@ while true; do
   newest_issue=$(gh api --paginate "repos/$OWNER/$REPO/issues/$PR/comments?per_page=100" \
     --jq '.[].updated_at' 2>/dev/null | sort | tail -1)
   newest=$(printf '%s\n%s\n' "$newest_review" "$newest_issue" | sort | tail -1)
+  # A review with only a body appears in neither comment feed.
+  review=$(gh api --paginate "repos/$OWNER/$REPO/pulls/$PR/reviews?per_page=100" \
+    --jq '.[].id' 2>/dev/null | tail -1)
   fp="$(jq -r '[.headRefOid,.mergeable,.mergeStateStatus,.reviewDecision] | join("|")' <<<"$view")"
-  fp="$fp|$checks|threads=$threads|awaiting=$awaiting|newest=$newest"
+  fp="$fp|$checks|threads=$threads|awaiting=$awaiting|newest=$newest|review=$review"
   if [ -n "$prev" ] && [ "$fp" != "$prev" ]; then echo "CHANGED: $fp"; fi
   prev="$fp"
   sleep "$INTERVAL"
@@ -187,7 +190,7 @@ Check PR #{N} in {owner}/{repo}. Run pr-babysitter monitor phases 2-5:
 4. Comments: compare open and awaiting-reply counts and newest updated_at with the state file; triage autonomously
 5. Readiness: report only transitions
 State file: .claude/pr-babysitter/babysit-pr-{N}.md
-Auto-resolve noise: yes
+Resolve noise threads: only if the user authorized it
 Auto-merge: no
 ```
 
@@ -231,7 +234,7 @@ Write to `.claude/pr-babysitter/babysit-pr-{N}.md` (create the folder; never sta
 
 ## Preferences
 
-- Auto-resolve noise: yes
+- Resolve noise threads: only if the user authorized it
 - Auto-merge when ready: no
 - Poll interval: every 2 minutes
 
@@ -264,7 +267,7 @@ Keep the history to the last 20 entries.
 |---------|---------|----------|
 | PR | Current branch | Pass PR number as argument |
 | Poll interval | Every 2 minutes | "Poll every 5 minutes" |
-| Auto-resolve noise | Yes | "Don't auto-resolve noise" |
+| Resolve noise threads | No | "Resolve noise threads" |
 | Auto-merge | No | "Enable auto-merge" (then `gh pr merge --auto` with the repo's merge method once Phase 5 says ready) |
 | CI platforms | From `gh pr checks` names and links | Always auto-detected |
 

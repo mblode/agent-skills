@@ -19,7 +19,7 @@ A `.md` exists where the user can open it, with this frontmatter, and reading it
 title: "<title>"
 source: "<URL or path>"
 date: "<date -u +%Y-%m-%dT%H:%M:%SZ, run now>"
-type: web | youtube | gdoc | sheet | slides | pdf | docx | tweet | conversation
+type: web | youtube | gdoc | sheet | slides | pdf | docx | epub | image | tweet | conversation   # PPTX is slides, XLSX is sheet
 ---
 ```
 

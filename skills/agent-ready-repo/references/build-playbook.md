@@ -132,4 +132,4 @@ The growth guard is `references/enforcement-ladder.md` rung 3 ("Close the growth
 
 ## Done
 
-`check` exits 0, CI's one required check is green, every guard added has been seen failing on a planted violation with its fix message, and AGENTS.md names each check rather than restating it.
+`check` exits 0, CI's one required check is wired (reported as unverified until an authorised push turns it green), every guard added has been seen failing on a planted violation with its fix message, and AGENTS.md names each check rather than restating it.

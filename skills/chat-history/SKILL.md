@@ -29,7 +29,7 @@ python3 "$HISTORY" search /path/to/state.vscdb --session COMPOSER_ID -e 'repair'
 python3 "$HISTORY" read /path/to/state.vscdb --session COMPOSER_ID --key 'bubbleId:COMPOSER_ID:BUBBLE_ID'
 ```
 
-Run the appropriate subcommand's `--help` for its interface. Stdout is NDJSON, stderr carries diagnostics; exit 0 means records returned, 1 means no matching records, 2 means an error (possibly after partial output). Compose with Unix tools or redirect results to a temporary file. Do not load whole histories into the conversation.
+Run the appropriate subcommand's `--help` for its interface. Stdout is NDJSON, stderr carries diagnostics; exit 0 means records returned, 1 means no matching records, 2 means an error (possibly after partial output). `search` covers user and assistant messages only: for text that appears only in commands or tool output, run `rg` on the session files, then `read --line`. Compose with Unix tools or redirect results to a temporary file. Do not load whole histories into the conversation.
 
 ## Evidence and performance contracts
 

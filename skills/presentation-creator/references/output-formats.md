@@ -61,7 +61,7 @@ Directive mechanics that matter:
 - Global directives (`theme`, `size`, `style`, `math`) go in the front matter once. `size` accepts `16:9` (1280x720) and `4:3` (960x720).
 - Local directives apply from the current slide onward (`<!-- paginate: true -->`); an underscore prefix makes a spot directive for the current slide only (`<!-- _class: lead -->`, `<!-- _backgroundColor: #e54f11 -->`). Section colours are spot `_class` directives, one per slide, styled in the front-matter `style` block.
 - `# <!-- fit --> Headline` scales a heading to the slide width: the big-statement slide.
-- A comment is a directive when its body parses as `key: value` lines, otherwise a presenter note. Start notes with a sentence, not a colon-separated pair.
+- A comment is a directive when its body parses as `key: value` lines and a key is one Marp knows (`class`, `header`, `footer`, `color`, `theme`, `paginate`), otherwise a presenter note. Do not start a note line with one of those words and a colon.
 
 For a handout, send only `deck.pdf`. Keep the notes in the source but exclude them from the PDF, even when exporting an existing talk. Marp needs a browser for PDF, PPTX and image exports. Install Chrome, Edge or Firefox.
 
@@ -129,7 +129,7 @@ Where its defaults differ from this skill's (bold titles, a visual on every slid
 ## Gotchas
 
 - `--pptx` from Marp and `--format pptx` from Slidev rasterise every slide to an image inside the `.pptx`. Text is not selectable, searchable, or editable. `--pptx-editable` in marp-cli is experimental and loses styling. When the recipient needs to edit, use the `pptx` skill.
-- A Marp presenter note whose first line looks like `Key point: speed` is parsed as a directive and vanishes from the notes export. Write `The key point is speed.` or move the colon.
+- A Marp presenter note that parses as `key: value` lines with a recognised directive key (`header: our new pricing`) is taken as a directive and vanishes from the notes export. Write it as a sentence.
 - `marp: true` is what Marp for VS Code keys on; without it the file previews as plain markdown and the `---` lines render as horizontal rules.
 - A Marp `style` block that sets `section` colours also needs `h1`, `h2`, `a`, and `code` colours: theme defaults are built for a light background and leave dark-blue links on a black slide.
 - reveal.js `---` separators need blank lines on both sides in external markdown, or the file renders as one slide.

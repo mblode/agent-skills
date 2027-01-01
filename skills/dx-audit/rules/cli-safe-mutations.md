@@ -18,7 +18,7 @@ program.command("delete <id>").action(async (id) => {
 });
 ```
 
-**Correct (dry-run previews; non-TTY requires an explicit flag):**
+**Correct (dry-run previews; a TTY confirms; non-TTY requires an explicit flag):**
 
 ```ts
 program
@@ -35,6 +35,7 @@ program
       process.exitCode = 1;
       return;
     }
+    if (!flags.yes && !(await confirm({ message: `Delete ${id}?` }))) return;
     await api.delete(id);
   });
 ```

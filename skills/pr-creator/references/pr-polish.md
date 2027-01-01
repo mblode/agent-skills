@@ -6,7 +6,7 @@ Do this before the first push wherever possible. Rewriting history under an open
 
 ## Guardrails
 
-- Snapshot the tree before any rewrite and compare after. Same hash means only history changed; a different hash means code changed, so stop and investigate before pushing.
+- Snapshot the tree before any rewrite and compare after. Same hash means only history changed; a different hash means code changed, so stop and investigate before pushing. A split changes the tree by design: check instead that `git diff "$TREE_BEFORE" HEAD` holds only the extracted files.
 
   ```bash
   TREE_BEFORE=$(git rev-parse HEAD^{tree})
@@ -33,7 +33,7 @@ Do this before the first push wherever possible. Rewriting history under an open
 Mark each stray commit as a fixup of its target, then let git fold them in. `GIT_SEQUENCE_EDITOR=true` accepts the generated todo list unchanged, so no editor opens.
 
 ```bash
-BASE=$(git merge-base HEAD origin/main)
+BASE=$(git merge-base HEAD origin/<pr-base>)
 git commit --fixup=<target-sha>              # for new stray changes; an existing stray commit needs the soft reset path unless its subject already starts with "fixup!"
 GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash "$BASE"
 ```
@@ -45,7 +45,7 @@ Git 2.44 and later also accept `git rebase --autosquash "$BASE"` with no `-i`; t
 For a full reorder, collapse the branch to one staged change and recommit it in reading order. This is non-interactive by construction, which is why it beats scripting `GIT_SEQUENCE_EDITOR` with `sed` for anything more than a squash.
 
 ```bash
-BASE=$(git merge-base HEAD origin/main)
+BASE=$(git merge-base HEAD origin/<pr-base>)
 git reset --soft "$BASE"                     # all changes stay staged, history is gone
 
 git commit -m "Add user role column migration" -- <schema-files>
@@ -70,7 +70,7 @@ Reading order, when the change has these layers:
 Extract the independent slice onto its own branch, then rebuild the original without it.
 
 ```bash
-git switch -c <new-branch> origin/main
+git switch -c <new-branch> origin/<pr-base>
 git cherry-pick <sha>...                     # the independent commits, oldest first
 git push -u origin HEAD                      # then gh pr create for this slice per SKILL.md
 

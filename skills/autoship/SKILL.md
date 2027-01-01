@@ -40,7 +40,7 @@ The action has two live majors with different input names: `@v1` takes `publish:
 | Full autoship (ship / release / publish) | 1-5 | Default entry point. End to end through publish, no intermediate prompts |
 | Create changeset only | 1 | Stage a release without pushing |
 | Fix gates and push | 1-3 | Changeset, fixes, commit, no CI watch |
-| Watch CI only | 4-5 | Changeset already pushed |
+| Watch CI only | 4a | Changeset already pushed; report the result, do not merge |
 | Merge Version Packages PR only | 4b-5 | CI already green; merges once preconditions hold |
 | Fix gates only | 2 | Inside a release flow; no changeset needed |
 | Diagnose a release that did not publish | read-only | `references/version-pr-and-publish.md` (PR-wait timeout checks, publish failure table) |
@@ -87,6 +87,7 @@ Autoship progress:
 ### Step 3: Commit and push the changeset
 
 - Stage the changeset file and in-scope fixes by explicit path; sweep `git status --porcelain` for hook artifacts (a root `schema.gql` is a known one) before committing.
+- Confirm the checkout is on the default branch and `git log @{u}..` holds only commits meant to ship; otherwise stop and say what would go out.
 - Commit (`chore: add <type> changeset for <package>`) and push.
 - The pushed commit must still contain `.changeset/*.md` (first Gotcha).
 
@@ -102,7 +103,7 @@ Autoship progress:
 - Find the open PR whose head is `changeset-release/<default-branch>`. If absent, run the PR-wait watch (10-minute cap).
 - Merge only when all three hold:
   - Head branch is `changeset-release/<default-branch>` (title normally "Version Packages", but `pr-title` can rename it). Never merge any other PR.
-  - `gh pr checks <n> --json name,bucket` reports `bucket: pass` for every check.
+  - `gh pr checks <n> --json name,bucket` reports `bucket: pass` for every check, and lists at least one. An empty list is not a pass (Merge Preconditions in the reference).
   - `gh pr view <n> --json mergeable` reports `MERGEABLE` (on `UNKNOWN`, wait and re-query).
 - Announce ("Merging Version Packages PR #N: <package>@<version>"), then `gh pr merge <n> --squash --delete-branch`, or the merge method the repo allows. Any failed precondition: stop and report, never merge.
 

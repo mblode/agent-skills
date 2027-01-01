@@ -38,7 +38,7 @@ If Options mode already ran in this conversation or project, reset before genera
 
 5. **Add a picker of plain links,** fixed to one edge, visually neutral so it reads as scaffolding rather than part of the design being judged. Links, not component state: `<a href="?hero=bold">`. The back button then works and every combination is a URL the user can send you.
 
-6. **Ask with `AskUserQuestion`.** One question per decision point, labels matching the picker exactly with the `(current)` suffix intact, custom input left enabled. Give each option one line on when it wins and one on what it costs, and do not pre-pick a favourite. If the user asks which you would choose, answer from the product's personality and how often the surface is used, not from aesthetics alone.
+6. **Ask through the host's question tool** (`AskUserQuestion` in Claude Code), or in plain text where there is none. One question per decision point, labels matching the picker exactly with the `(current)` suffix intact, custom input left enabled. Give each option one line on when it wins and one on what it costs, and do not pre-pick a favourite. If the user asks which you would choose, answer from the product's personality and how often the surface is used, not from aesthetics alone.
 
 7. **Promote,** in this order so no intermediate save leaves the app broken: inline the selected implementation and delete the conditional, then the dead variant components and their imports, then the picker and the `searchParams` plumbing that only existed to feed it. For another round, stop after the first of those and keep the picker.
 

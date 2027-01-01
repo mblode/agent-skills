@@ -68,7 +68,7 @@ Done when every reported gap is restored or rejected with source evidence, and e
 
 ## 7. Product defects
 
-A baseline failure that survives into a keeper is a bug report. Fix it at its owner in a separate commit and prove it through the real user flow, with a control run that reverts the fix and shows the old behavior. Record unrelated product discrepancies as follow-ups rather than fixing them in the campaign.
+A baseline failure that survives into a keeper is a bug report. Fix it at its owner, kept separate from the pruning (its own commit when commits were asked for), and prove it through the real user flow, with a control run that reverts the fix and shows the old behavior. Record unrelated product discrepancies as follow-ups rather than fixing them in the campaign.
 
 Done when each repaired defect has a failing control and a passing candidate on the same harness.
 

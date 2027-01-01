@@ -18,6 +18,7 @@ No shebang here: tsdown's `banner` injects it at build; a source shebang would d
 The entry ships agent-friendly defaults: a global `--output text|json`, `--no-input`, a stdout data / stderr log split, and a top-level handler that prints a JSON error envelope with a non-zero exit in json mode. Per-command patterns (input validation, dry-run, confirmation, schema) live in `references/agent-friendly-cli.md`; copy them in as commands are added.
 
 ```typescript
+import { createRequire } from "node:module";
 import { styleText } from "node:util";
 import { Command } from "commander";
 
@@ -25,12 +26,15 @@ import { Command } from "commander";
 const isInteractive =
   Boolean(process.stdout.isTTY) && !process.env.NO_COLOR && !process.env.CI;
 
+// Read at runtime, so `changeset version` bumps are reported without a source edit.
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+
 const program = new Command();
 
 program
   .name("{{bin}}")
   .description("{{description}}")
-  .version("0.0.1")
+  .version(version)
   .option("--output <format>", "output format: text or json", "text")
   .option("--no-input", "never prompt; fail if a required value is missing");
 
@@ -108,8 +112,8 @@ src/
 
 - Prefer `--output json` for machine-readable output; the default `text` is for humans and strips to plain when piped.
 - The CLI never prompts when stdin is not a TTY. Pass `--no-input` and provide every value as a flag.
-- Mutating commands support `--dry-run`; run it first. Destructive ops require `--yes` when stdin is not a TTY.
-- Exit codes: 0 on success, non-zero on failure. In `--output json` mode, errors print a `{ error, code, message, details }` envelope on stdout with a human hint on stderr.
+- Every mutating command you add supports `--dry-run`; run it first. Destructive ones require `--yes` when stdin is not a TTY.
+- Exit codes: 0 on success, non-zero on failure. In `--output json` mode, errors print a `{ error, code, message, details }` envelope on stdout.
 - The core logic lives in `src/index.ts` and can also back an MCP server; keep CLI-only concerns in `src/cli.ts`.
 ```
 
@@ -190,5 +194,5 @@ description: {{description}}. Use when the user wants to use {{bin}}, run {{bin}
 
 - Data goes to stdout, logs and progress to stderr.
 - Exit code is 0 on success, non-zero on failure.
-- Mutating commands support `--dry-run`; run it before executing.
+- Where a command changes state, run it with `--dry-run` before executing.
 ```

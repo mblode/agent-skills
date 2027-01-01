@@ -21,20 +21,7 @@ Drag, swipe, and gesture patterns where the user directly manipulates elements.
 
 Don't require dragging past a distance threshold; compute velocity at release so a quick flick dismisses.
 
-```ts
-function onPointerUp(e: PointerEvent) {
-  const timeTaken = Date.now() - dragStartTime;
-  const velocity = Math.abs(swipeAmount) / timeTaken;
-
-  if (Math.abs(swipeAmount) >= SWIPE_THRESHOLD || velocity > 0.11) {
-    dismiss();
-  } else {
-    snapBack();
-  }
-}
-```
-
-Default threshold: velocity > 0.11. Combine with a minimum distance (e.g. 20px) to prevent accidental dismissals.
+Default threshold: 0.11 px/ms, signed toward dismissal, with a minimum distance (e.g. 20px) to prevent accidental dismissals. Use the handler under [Swipe-to-dismiss pattern](#swipe-to-dismiss-pattern): an unsigned velocity dismisses a surface the user flicked back to cancel.
 
 ## Velocity handoff
 

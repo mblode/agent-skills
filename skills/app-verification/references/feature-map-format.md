@@ -104,7 +104,7 @@ The note list is virtualized past 50 rows; a check that scrolls to find a note b
 
 ## Colocated JSON variant
 
-When each feature already has a home folder (an API module, a route group), a `feature.json` beside its code keeps ownership next to what it owns and lets a schema validator parse it. Same fields, machine-shaped:
+When each feature already has a home folder (an API module, a route group), a `feature.json` beside its code keeps ownership next to what it owns and lets a schema validator parse it. Same fields, machine-shaped, with `reach` per feature and `expect` per path:
 
 ```json
 {
@@ -112,9 +112,10 @@ When each feature already has a home folder (an API module, a route group), a `f
   "title": "Create note",
   "paths": ["src/features/notes/"],
   "preconditions": ["signed in as the seeded default user"],
+  "reach": ["the \"New note\" button on /notes", "notes create in the CLI"],
   "userPaths": [
-    { "path": "create via button", "selectors": ["role=button[name=\"New note\"]"], "shortcuts": [] },
-    { "path": "create via cli", "selectors": [], "shortcuts": [] }
+    { "path": "create via button", "selectors": ["role=button[name=\"New note\"]"], "shortcuts": [], "expect": "the new note is first in the list without a reload" },
+    { "path": "create via cli", "selectors": [], "shortcuts": [], "expect": "exit 0, and notes list includes the new note" }
   ],
   "checks": [
     { "path": "create via button", "method": "browser", "spec": "e2e/notes.spec.ts", "grep": "creates a note from the button" },

@@ -100,6 +100,7 @@ Example: `36/40 = 90%` -> Grade `B`.
 Mark grade `F` regardless of score if any hold:
 
 - Commands are mostly broken/stale
+- Over a Size Budget ceiling in SKILL.md (root lines, or launch-path bytes)
 - Instructions are primarily generic advice, or restatements of default agent behavior
 - File is dominated by copied docs/templates rather than executable guidance
 - The intended tool does not load the shared instructions: check Claude Code version, built-in mod, Project instructions mode, and leftover project Claude files; absence of a CLAUDE.md wrapper is not a failure

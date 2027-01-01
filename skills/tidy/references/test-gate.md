@@ -4,7 +4,7 @@ Loads only when the diff adds or changes a test. A diff with no test changes ski
 
 For each new or changed test, answer:
 
-1. Does it pin behavior this diff changed? Name the hunk.
+1. Does it pin behavior this diff changed, or existing untested behavior the change set out to cover? Name the hunk or the contract.
 2. Would it fail if that behavior broke? If you cannot describe the break that turns it red, it pins nothing.
 3. Does it duplicate an existing test? Grep sibling tests for the same contract at the same boundary before treating a new one as needed.
 4. Is it a snapshot or implementation-detail test with no real assertion: a snapshot of output the test also defines, a private call-shape check (`toHaveBeenCalledWith` on an internal), or a rename-sensitive string match that a real behavior change would not fail?

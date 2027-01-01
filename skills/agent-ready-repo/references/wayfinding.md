@@ -13,7 +13,7 @@ Making the right thing cheap to find. Load when agents cannot locate things, kee
 ## Naming and locality
 
 - Name files for what someone would grep first: `invoice-refunds.ts`, not `utils2.ts` or `helpers.ts`.
-- Keep files small enough to read in one pass. The ~400-line lint cap doubles as a traversal budget.
+- Keep files small enough to read in one pass. The line cap (`references/build-playbook.md` step 4) doubles as a traversal budget.
 - Co-locate code that changes together. A feature spread across six directories is six reads before the first edit.
 - One canonical name per concept. Naming divergence, one concept with three names, is the strongest confusion signal for agents and humans alike. `codebase-architecture` Deepen mode recovers the vocabulary and owns the glossary format.
 

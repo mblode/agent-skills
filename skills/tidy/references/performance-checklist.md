@@ -16,7 +16,7 @@ Bottlenecks a diff shows on its face. Load when the diff touches data fetching, 
 | N+1 queries | Loop containing a query. Batch with `dataloader`, `JOIN`, or ORM `include` |
 | Unbounded data fetching | Missing pagination or limit on list endpoints |
 | Missing indexes | `WHERE`, `ORDER BY`, or `JOIN` on unindexed columns |
-| Redundant queries | Same data fetched multiple times. Use `cache()`, Redis, or `unstable_cache` |
+| Redundant queries | Same data fetched multiple times. Use `cache()`, Redis, or the framework's data cache (Next.js 16: `use cache`; earlier: `unstable_cache`) |
 | No response caching | Missing `Cache-Control` or `stale-while-revalidate` headers on stable data |
 | Blocking the event loop | `readFileSync`, `execSync`, sync crypto or compression inside a request handler or middleware. Use the async API, or do the work once at boot |
 

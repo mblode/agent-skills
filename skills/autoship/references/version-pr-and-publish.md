@@ -78,7 +78,7 @@ gh pr checks <n> --json name,bucket          # every bucket must be pass
 gh pr view <n> --json mergeable,headRefName  # MERGEABLE, changeset-release/<base>
 ```
 
-`bucket` is one of `pass`, `fail`, `pending`, `skipping`, `cancel`; anything but `pass` blocks. `mergeable` is `MERGEABLE`, `CONFLICTING`, or `UNKNOWN` (still computing: wait 30 seconds and re-query).
+`bucket` is one of `pass`, `fail`, `pending`, `skipping`, `cancel`; anything but `pass` blocks. An empty list is not a pass: on a PR opened with the default `GITHUB_TOKEN`, GitHub holds the workflow runs until someone with write access selects "Approve workflows to run". Report that and ask before merging; a GitHub App token in the release workflow removes the wait. `mergeable` is `MERGEABLE`, `CONFLICTING`, or `UNKNOWN` (still computing: wait 30 seconds and re-query).
 
 Merging is Yellow tier: announce one line, then execute. Do not prompt for re-confirmation; invoking autoship is the consent.
 
@@ -105,7 +105,8 @@ Run the commit watch script with that `SHA`. On `TERMINAL: failure`, `gh run vie
 ## Verifying on npm
 
 ```bash
-VERSION=$(jq -r .version package.json)     # on the merged default branch
+git fetch origin                            # the local checkout still has the old version
+VERSION=$(git show "$SHA:<package-dir>/package.json" | jq -r .version)   # once per released package; root package: $SHA:package.json
 npm view <package>@"$VERSION" version       # prints the version; E404 means not published
 npm view <package> dist-tags               # latest must point at $VERSION unless pre mode
 ```

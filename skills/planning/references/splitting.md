@@ -1,6 +1,6 @@
 # Splitting work into slices
 
-The exit from Create mode when the work is too big for one plan, and from Review mode when Scope cannot reach 5/5 because the plan is really two plans. The output is a set of **vertical slices**, one ticket each, every ticket declaring what blocks it.
+The exit from Create mode when the work is too big for one plan, and from Review mode when the plan is really two plans. The output is a set of **vertical slices**, one ticket each, every ticket declaring what blocks it.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Split when any of these hold:
 - The interrogation passed 10 questions without converging. More detail buys nothing: the plan cannot be executed in one pass.
 - The plan has more than one shippable outcome. Two things a user could notice separately are two plans.
 - Nothing can be verified until the last step lands. A plan whose Verification section only runs at the end is a stack of layers, not a plan.
-- Review keeps Scope below 5/5 because items serve different goals and cutting either one drops a current requirement.
+- Review finds items that serve different goals, and cutting either one drops a current requirement.
 
 Do not split to escape the interrogation. Slicing needs the same understanding a single plan needs: intent, scope, and the frame settled first. Split before the frame is settled and you slice the wrong axis, then every slice inherits the mistake.
 

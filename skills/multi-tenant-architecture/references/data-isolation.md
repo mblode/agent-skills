@@ -30,8 +30,8 @@ ALTER TABLE posts FORCE ROW LEVEL SECURITY;          -- owners are bound too
 
 CREATE POLICY posts_tenant ON posts
   FOR ALL TO app_user
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
 CREATE INDEX posts_tenant_id_idx ON posts (tenant_id);
 ```
@@ -50,7 +50,7 @@ COMMIT;
 - RLS enabled with no policy is default-deny: a forgotten policy shows up as empty results, not a leak. The dangerous failure is the reverse (owner connection or a permissive `USING (true)` policy), so test both directions.
 - Views run with the definer's privileges by default and bypass RLS; set `security_invoker = true` (Postgres 15+).
 - Grants and policies are separate: revoke default grants, then grant per role. A table protected only by policies still accepts `INSERT` from a role that keeps the grant.
-- `current_setting('name', true)` returns `NULL` instead of erroring when unset, which makes the policy evaluate to no rows rather than failing the query; log the unset case in the app so it never passes silently.
+- `current_setting('name', true)` returns `NULL` when never set, but `''` on a pooled connection where an earlier transaction set it locally, and `''::uuid` raises. `nullif(..., '')` makes both cases evaluate to no rows; log the unset case in the app so it never passes silently.
 
 ## RLS implementation notes (Postgres, Supabase, Drizzle)
 

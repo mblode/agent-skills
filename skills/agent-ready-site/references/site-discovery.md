@@ -19,7 +19,7 @@ Named AI-bot groups in addition to `*`, matching the owner's training vs retriev
 Homepage (and docs HTML) `Link` headers for what you actually publish, for example:
 
 ```http
-Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json", </llms.txt>; rel="describedby", </docs>; rel="alternate"; type="text/markdown"
+Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json", </llms.txt>; rel="describedby", </docs.md>; rel="alternate"; type="text/markdown"
 ```
 
 Only include relations whose targets return 200 with the advertised type.

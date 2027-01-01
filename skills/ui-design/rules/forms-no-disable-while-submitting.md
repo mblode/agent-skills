@@ -37,7 +37,7 @@ rg -l '<form' --type=ts src/ | while read f; do
 done
 
 # Submit buttons that hard-code disabled=false or no disabled at all
-rg '<button[^>]*type=["\']submit' --type=ts src/
+rg "<button[^>]*type=[\"']submit" --type=ts src/
 ```
 
 **False-positive guards:**

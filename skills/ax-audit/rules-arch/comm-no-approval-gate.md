@@ -37,7 +37,7 @@ A chat surface ships a confirmation modal for the three delete tools it knows ab
 **Concrete commands:**
 ```bash
 rg '(name|toolName).*["'"'"'](send|delete|remove|publish|deploy|charge|transfer)' --type=ts src/
-rg '(executeTool|callTool|invokeTool)' --type=ts -A 10 src/ | rg -v '(confirm|approve|requireApproval)'
+rg -n -A 10 '(executeTool|callTool|invokeTool)' --type=ts src/   # read each call site for a gate before it runs
 rg '(requireApproval|confirmBefore|approvalGate|stakesLevel)' --type=ts src/
 rg '(toolApproval|needsApproval|canUseTool|PreToolUse|permissionMode|bypassPermissions|readOnlyHint|destructiveHint)' --type=ts src/
 ```

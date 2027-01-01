@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Generate one production-ready image prompt for a fixed-structure 4K marketing-site brand case-study image. Output prompt text only; do not generate images.
+Generate one production-ready image prompt for a fixed-structure 4K marketing-site brand case-study image. The Rendering section decides what is delivered.
 
 Prioritize distinctive frontend art direction and production-grade public marketing-site mockups. Even for a web/desktop/mobile/SaaS product, the board shows that product's public marketing site, not an app-UI board or brand-system sheet: two real website surfaces plus a concise typography/color rail, not a cramped moodboard or component inventory.
 
@@ -28,7 +28,7 @@ Whitespace is non-negotiable across every mockup and section (stated once): gene
 - Thin but usable input: make careful creative inferences.
 - Ask a question only when there is no usable brand, product, company, idea, or concept.
 - Preserve user-supplied vocabulary, constraints, page requests, examples, references, attached-image inspiration, and avoid-list items.
-- Output only the final prompt: no preamble, rationale, commentary, follow-up, or setup text.
+- The prompt itself carries no preamble, rationale, commentary, follow-up, or setup text.
 
 ## Attached Images
 

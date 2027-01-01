@@ -25,7 +25,7 @@ Decide once, at the start of the design step, and hold it for the whole deck.
 
 Dark with accents is the default and never looks wrong in a dark room. Full-bleed is the bolder choice and the harder one to execute, because every pairing has to carry body text at real contrast.
 
-The venue overrides the default. Duarte's rule of thumb: dark backgrounds suit formal settings and large venues where the screen glows; light backgrounds suit small bright rooms and anything that doubles as a handout. A dark deck on a weak projector in daylight goes grey, and white body text disappears into it. When Step 1 says bright room, run the dark system's roles inverted (paper `#f6ebd9` or white background, near-black `#211f1e` text, the same section accents) or pick the full-bleed paper pair for most slides.
+The venue overrides the default. Duarte's rule of thumb: dark backgrounds suit formal settings and large venues where the screen glows; light backgrounds suit small bright rooms and anything that doubles as a handout. A dark deck on a weak projector in daylight goes grey, and white body text disappears into it. When Step 1 says bright room, run the dark system's roles inverted (paper `#f6ebd9` or white background, near-black `#211f1e` text; the section accents fail 3:1 on light backgrounds, so use them only for bars and rules, or darken each until it passes) or pick the full-bleed paper pair for most slides.
 
 ## Contrast thresholds
 
@@ -75,7 +75,7 @@ The alternative system. Black or zinc-900 throughout, white text, one accent per
 |---------|------|
 | Background | `#000000` or zinc-900 (`#18181b`) |
 | Text primary | `#FFFFFF` |
-| Text secondary / muted | `#9CA3AF` (7.0:1 on zinc-900, 9.0:1 on black) |
+| Text secondary / muted | `#9CA3AF` (7.0:1 on zinc-900, 8.3:1 on black) |
 | Accents | Section colours, listed with the section table in outline-structure.md; all seven sit above 7.5:1 on black and 6.4:1 on zinc-900, so an accent can carry a headline or a bold lead-in, but muted `#9CA3AF` stays the caption colour |
 | Font | Sans-serif (Geist Sans, Inter, or system) |
 | Code font | JetBrains Mono or Fira Code |

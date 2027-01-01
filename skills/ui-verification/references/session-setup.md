@@ -80,4 +80,4 @@ A probe that flips between runs is worse than no probe: it spends the credibilit
 
 ## When to stop
 
-Stop and report the session, not a finding list, when the app will not boot, the resolved route 404s, auth cannot be established, or the driver lacks what the selected probes need. Each of those is a reportable outcome. None of them is a clean run, and a report that presents an empty finding list without the session block is indistinguishable from a passing verification.
+Stop and report the session, not a finding list, when the app will not boot or no selected route can be reached. Otherwise record a route that 404s or needs auth as `unknown`, and a probe the driver cannot run as skipped, each with its reason, and run the rest. Each of those is a reportable outcome. None of them is a clean run, and a report that presents an empty finding list without the session block is indistinguishable from a passing verification.

@@ -23,7 +23,7 @@ Audit progress:
 - [ ] Step 5: Report per the contract; every finding has file:line, rule ID, fix
 ```
 
-1. Scope to changed files unless a full sweep is requested. For a PR, use the diff against its actual base merge-base, including committed changes, filtered to `.css`, `.scss`, `.html`, `.tsx`/`.jsx`, and template files.
+1. Scope to the files the user names, otherwise to changed files; with no changes, or when a full sweep is requested, cover everything. For a PR, use the diff against its actual base merge-base, including committed changes, filtered to `.css`, `.scss`, `.html`, `.tsx`/`.jsx`, and template files.
 2. Map code to categories via the signal table; skip categories with no signal.
 3. Load rule files by prefix (`rules/font-*.md`, etc.), only for the categories the signals selected.
 4. Run categories in priority order so CRITICAL findings surface even if the audit is cut short.
@@ -86,7 +86,7 @@ Report findings as:
 ## Gotchas
 
 - Report the rule's frontmatter `impact`, never the category's. Two rules get misreported most: `brand-color` is HIGH (it holds the WCAG contrast floor, not a brand nicety) and `punct-daggers` is LOW-MEDIUM (decoration, despite sitting in a CRITICAL category).
-- Punctuation rules apply to rendered copy only. Flagging straight quotes or `--` inside `<code>`, `<pre>`, or JS/TS string literals is a false positive; "fixing" them breaks the code.
+- Punctuation rules apply to rendered copy only. Flagging straight quotes or `--` inside `<code>`, `<pre>`, or string literals that never render as copy is a false positive; "fixing" them breaks the code. String literals shown as UI text (labels, placeholders, i18n entries) are in scope, and only their delimiters stay straight.
 - Confirm the rendered font and computed styles through `ui-verification` when a finding depends on them. A CSS declaration alone does not prove which face loaded.
 - Don't flag missing OpenType features without confirming the loaded font ships them. Browsers silently ignore unsupported `font-feature-settings` tags, so the fix does nothing.
 - An audit is not a redesign. Proposing new pairings or scales turns a 10-minute review into a design project; flag the issue and route redesign asks to `ui-design`.
