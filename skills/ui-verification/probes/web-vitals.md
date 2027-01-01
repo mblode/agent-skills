@@ -17,7 +17,9 @@ Read that boundary literally. A single headless run on a developer machine is no
 Inject the attribution build before navigation so the observers register early:
 
 ```js
-await page.addInitScript({ path: require.resolve('web-vitals/dist/web-vitals.attribution.iife.js') });
+// Each init script runs in its own scope, so the bundle's `var webVitals` must be put on window.
+const lib = fs.readFileSync(require.resolve('web-vitals/attribution').replace(/[^/]+$/, 'web-vitals.attribution.iife.js'), 'utf8');
+await page.addInitScript({ content: `${lib}\n;window.webVitals = webVitals;` });
 await page.addInitScript(() => {
   window.__vitals = {};
   addEventListener('load', () => {
@@ -35,7 +37,8 @@ Then drive a real interaction so INP has something to measure. INP with no inter
 
 ```js
 await page.getByRole('button', { name: /save|search|submit/i }).click();
-await page.waitForTimeout(500);
+// INP is reported from an idle callback, which a fixed sleep can miss. A timeout here means not measured, never a pass.
+await page.waitForFunction(() => window.__vitals.INP, null, { timeout: 8000 });
 const vitals = await page.evaluate(() => window.__vitals);
 ```
 
