@@ -54,15 +54,18 @@ For an explicitly required rebase, use `git rebase origin/{base_branch}`, `git r
 
 ## Auto-Resolvable Conflicts
 
-**Lockfiles** (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`): generated output, so never hand-edit the markers. Each package manager resolves a conflicted lockfile itself:
+**Lockfiles** (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`): generated output, so never hand-edit the markers. npm, yarn and pnpm resolve a conflicted lockfile themselves; bun needs one side restored first:
 
 ```bash
 npm install --package-lock-only     # npm >= 5.7 merges both sides' resolutions
 yarn install                        # Yarn 1 and Berry rewrite the conflicted file
 pnpm install                        # pnpm merges; its docs ask you to review the result
+git checkout --theirs bun.lock && bun install --lockfile-only   # bun: after package.json is resolved
 ```
 
-If `package.json` also conflicts, resolve it first when the intent is unambiguous, then run the install. Prove the result with a frozen install (`npm ci`, `yarn install --immutable`, `pnpm install --frozen-lockfile`) before `git add` and completing the update.
+Never run `bun install` over the markers. Bun ignores a lockfile it cannot parse, resolves every range again and exits 0, so unrelated packages move to newer versions with only a warning.
+
+If `package.json` also conflicts, resolve it first when the intent is unambiguous, then run the install. Prove the result with a frozen install (`npm ci`, `yarn install --immutable`, `pnpm install --frozen-lockfile`, `bun install --frozen-lockfile`) before `git add` and completing the update.
 
 **Generated files** (`*.generated.*`, `schema.graphql`, codegen output): take either side, re-run the project's generation command, stage the output.
 

@@ -11,7 +11,7 @@
 ### Primary install (recommended)
 
 ```bash
-npx skills add mblode/agent-skills -g
+bunx skills add mblode/agent-skills -g
 ```
 
 Installs all skills at user level via the `skills` CLI (see the deploy chain below). Without `-g` the CLI installs into the current project instead. Works with Claude Code, Codex, Cursor, and OpenCode.
@@ -19,7 +19,7 @@ Installs all skills at user level via the `skills` CLI (see the deploy chain bel
 Install a single skill:
 
 ```bash
-npx skills add mblode/agent-skills -g --skill tidy -y
+bunx skills add mblode/agent-skills -g --skill tidy -y
 ```
 
 ### Local dev: symlink hot-swap
@@ -76,7 +76,7 @@ Run the validator on every skill you touch, and `python3 -m unittest discover -s
 ## Gotchas
 
 - Reference files are only loaded when explicitly listed in the `SKILL.md`; dropping a file in the folder is not enough.
-- The `cp -R skills/* ~/.claude/skills/` approach bypasses the `~/.agents/skills` symlink chain. Use `npx skills add` instead.
+- The `cp -R skills/* ~/.claude/skills/` approach bypasses the `~/.agents/skills` symlink chain. Use `bunx skills add` instead.
 
 ## Commit & Pull Request Guidelines
 

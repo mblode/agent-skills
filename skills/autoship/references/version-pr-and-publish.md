@@ -28,18 +28,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v7
-        with: { node-version: 24, registry-url: https://registry.npmjs.org, cache: pnpm }
+        with: { node-version: 24, registry-url: https://registry.npmjs.org }
       - run: npm install -g npm@latest   # OIDC trusted publishing needs npm 11.5.1+
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - uses: changesets/action@v2
         with:
-          publish-script: pnpm run release
+          publish-script: bun run release
 ```
 
-- `release` is typically `pnpm build && changeset publish`. `changeset publish` detects pnpm from the lockfile and publishes each package with `pnpm publish`, which can hand the upload to the npm CLI on `PATH`; with `id-token: write`, npm 11.5.1+, and a trusted publisher configured on npmjs.com for this repo and this workflow filename, no token is involved and provenance is attached automatically (`NPM_CONFIG_PROVENANCE` and `--provenance` are redundant).
-- The same workflow on `@v1` uses `publish: pnpm run release` and `env: GITHUB_TOKEN`. Both majors default the PR title to "Version Packages" and the head branch to `changeset-release/<base>`; v2 also defaults `create-github-releases` and `push-git-tags` to true.
+- `release` is typically `bun run build && changeset publish`. `changeset publish` uses pnpm or yarn when the repo does and the npm CLI for everything else, so a bun repo publishes with `npm publish`; with `id-token: write`, npm 11.5.1+, and a trusted publisher configured on npmjs.com for this repo and this workflow filename, no token is involved and provenance is attached automatically (`NPM_CONFIG_PROVENANCE` and `--provenance` are redundant). Do not swap in `bun publish`: it errors on `--provenance`, and its docs describe token auth only.
+- In a bun monorepo, a published package must not depend on `workspace:*` or `catalog:`. `npm publish` does not rewrite either, so the literal string ships and installs fail for everyone. Use a plain range (`"@scope/core": "^1.2.0"`): bun still links the local package when it satisfies the range, and Changesets bumps it. Check with `npm pack`, then read `package/package.json` in the tarball.
+- The same workflow on `@v1` uses `publish: bun run release` and `env: GITHUB_TOKEN`. Both majors default the PR title to "Version Packages" and the head branch to `changeset-release/<base>`; v2 also defaults `create-github-releases` and `push-git-tags` to true.
 - v2 no longer writes `.npmrc` from `NPM_TOKEN`; token auth on v2 means the workflow sets `NODE_AUTH_TOKEN` itself, and only a granular token works (classic tokens are revoked).
 - Repository setting required for the PR to open: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".
 - Any `changeset:version` package script is invoked by the action, never locally.

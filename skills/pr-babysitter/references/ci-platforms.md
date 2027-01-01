@@ -151,7 +151,7 @@ In a monorepo, type-check fails when a dependency package's build output or gene
 Refresh before editing source:
 
 ```bash
-npm ci                                  # or: yarn install --immutable / pnpm install --frozen-lockfile
+npm ci                                  # or: yarn install --immutable / pnpm install --frozen-lockfile / bun install --frozen-lockfile
 turbo run build --filter=...[origin/{base}]   # or: nx affected -t build / make build-deps
 # regenerate codegen types the repo defines (GraphQL, OpenAPI), then re-run the type-check
 ```

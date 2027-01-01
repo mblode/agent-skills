@@ -3,7 +3,6 @@
 ## Contents
 
 - [package.json](#packagejson)
-- [pnpm-workspace.yaml](#pnpm-workspaceyaml)
 - [tsconfig.json](#tsconfigjson)
 - [tsdown.config.ts](#tsdownconfigts)
 - [.gitignore](#gitignore)
@@ -23,7 +22,7 @@
   "version": "0.0.1",
   "description": "{{description}}",
   "type": "module",
-  "packageManager": "pnpm@{{pnpm_version}}",
+  "packageManager": "bun@{{bun_version}}",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
@@ -49,7 +48,7 @@
     "test": "vitest run --passWithNoTests",
     "changeset": "changeset",
     "changeset:version": "changeset version",
-    "release": "pnpm run build && changeset publish"
+    "release": "bun run build && changeset publish"
   },
   "keywords": [],
   "author": "{{author}}",
@@ -72,7 +71,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
     "@types/node": "^24.13.3",
-    "tsdown": "^0.22.4",
+    "tsdown": "^0.23.13",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
   }
@@ -81,16 +80,9 @@
 
 `ultracite init` (post-scaffold) adds the `ultracite` (pinned exact), `oxlint`, `oxfmt`, and `lefthook` devDependencies plus the `check`, `fix`, and `prepare` scripts, which is why this template omits them.
 
-`{{pnpm_version}}` is the output of `pnpm --version`. `pnpm/action-setup` in both workflows reads the pnpm version from `packageManager`, and corepack refuses a mismatch, so keep the field even for a single-package repo.
+`{{bun_version}}` is the output of `bun --version`. `oven-sh/setup-bun` in both workflows reads the version from `packageManager`, so CI installs with the bun that wrote `bun.lock`. Without the field it takes the latest release.
 
-## pnpm-workspace.yaml
-
-```yaml
-allowBuilds:
-  lefthook: false
-```
-
-pnpm fails an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency has a build script that is neither allowed nor denied. `lefthook` has one (a `postinstall` that runs `lefthook install`), and the project's own `prepare: lefthook install` script already does that work, so the entry denies it. Every other dependency keeps pnpm's default protection. The file has no `packages` key because this is a single-package repo; pnpm reads its settings from here regardless.
+Add no `trustedDependencies`. Bun runs install scripts only for packages on its built-in list, which already includes `lefthook`, and defining the field replaces that list instead of extending it.
 
 ## tsconfig.json
 
@@ -101,6 +93,7 @@ pnpm fails an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency has a bui
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2024"],
+    "types": ["node"],
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
@@ -117,6 +110,8 @@ pnpm fails an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency has a bui
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }
 ```
+
+`"types": ["node"]` is required: TypeScript 7 no longer loads every `@types` package on its own, and without it `process` and `node:` imports fail the typecheck.
 
 ## tsdown.config.ts
 
@@ -147,7 +142,7 @@ export default defineConfig([
 ]);
 ```
 
-`fixedExtension: false` makes the extension follow the package type, so this `"type": "module"` package gets `.js` and `.d.ts`. tsdown's node-platform default emits `.mjs` and `.d.mts`, and then `bin`, `exports`, and `types` point at files that do not exist. It is the option tsdown documents for this; `outputOptions.entryFileNames` also yields `.js` but tsdown marks `outputOptions` "use with caution", so the template does not use it. After any build, list `dist/` and confirm every path in `bin`, `exports`, `main`, and `types` names an emitted file; `pnpm dlx publint` catches a mismatch.
+`fixedExtension: false` makes the extension follow the package type, so this `"type": "module"` package gets `.js` and `.d.ts`. tsdown's node-platform default emits `.mjs` and `.d.mts`, and then `bin`, `exports`, and `types` point at files that do not exist. It is the option tsdown documents for this; `outputOptions.entryFileNames` also yields `.js` but tsdown marks `outputOptions` "use with caution", so the template does not use it. After any build, list `dist/` and confirm every path in `bin`, `exports`, `main`, and `types` names an emitted file; `bunx publint` catches a mismatch.
 
 `banner` injects the shebang into `dist/cli.js` at build, which is why `src/cli.ts` carries none.
 
@@ -209,7 +204,7 @@ SOFTWARE.
 ```markdown
 # Changesets
 
-Run `pnpm run changeset` to add a changeset when making changes to {{name}}.
+Run `bun run changeset` to add a changeset when making changes to {{name}}.
 
 This generates a changeset file that describes the change and its semver bump type (patch, minor, or major). Changesets are consumed during release to update the version and generate changelog entries.
 ```
@@ -234,41 +229,41 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Changeset Status
         if: github.event_name == 'pull_request'
-        run: pnpm exec changeset status --since origin/main
+        run: bunx changeset status --since origin/main
 
       - name: Lint
-        run: pnpm run check
+        run: bun run check
 
       - name: Typecheck
-        run: pnpm run typecheck
+        run: bun run typecheck
 
       - name: Test
-        run: pnpm run test
+        run: bun run test
 
       - name: Build
-        run: pnpm run build
+        run: bun run build
 ```
 
 Notes:
 
-- `pnpm run check` is the ultracite-added lint script; it exists by CI time because post-scaffold `ultracite init` runs before the initial commit.
+- `bun run check` is the ultracite-added lint script; it exists by CI time because post-scaffold `ultracite init` runs before the initial commit.
 - `Changeset Status` fails PRs without a changeset on purpose; `fetch-depth: 0` is required for the `--since origin/main` comparison.
-- `pnpm/action-setup` must run before `actions/setup-node`: `cache: pnpm` looks for the pnpm binary to locate its store and fails without it. With no `version` input it installs the version named in `packageManager`.
-- `--frozen-lockfile` is the `npm ci` equivalent: it fails when `pnpm-lock.yaml` is out of date instead of rewriting it.
+- Node stays alongside Bun because the package ships to Node: `vitest`, `tsdown` and the built CLI all run on the version `engines` promises.
+- `setup-bun` caches the bun binary, not the packages. If install time matters, add `actions/cache` on `~/.bun/install/cache` keyed on `bun.lock`.
+- `--frozen-lockfile` is the `npm ci` equivalent: it fails when `bun.lock` is out of date instead of rewriting it.
 
 ## .github/workflows/npm-publish.yml
 
@@ -294,27 +289,26 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: pnpm
       - name: Upgrade npm for OIDC trusted publishing
         run: npm install -g npm@latest
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
       - name: Create release PR or publish
         uses: changesets/action@v2
         with:
-          publish-script: pnpm run release
+          publish-script: bun run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 Notes:
 
-- `changeset publish` detects pnpm from the lockfile and publishes with `pnpm publish`.
-- The `npm install -g npm@latest` step stays on purpose: `pnpm publish` can hand the upload to the npm CLI on `PATH`, and OIDC trusted publishing needs npm 11.5.1 or later.
+- `changeset publish` has no bun publisher: in a bun repo it runs `npm publish`. That is also what makes OIDC work, since `bun publish` rejects `--provenance` and its docs describe token auth only.
+- The `npm install -g npm@latest` step stays on purpose: OIDC trusted publishing needs npm 11.5.1 or later.

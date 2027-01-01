@@ -90,6 +90,7 @@ Whoever debugs a failure works from the output alone, and a structured failure i
 
 - Index for the product's most common query shape (usually `(tenant_id, filter, sort)`) and confirm it with `EXPLAIN`.
 - Every list query has a `LIMIT` and a deterministic order ending in a unique column (`ORDER BY created_at, id`); the list envelope above is its contract.
+- No queries in a loop. Fetch the set in one query (`WHERE id = ANY($1)`, a join, or a batched loader) instead of one round trip per row: it passes every test on ten rows and times out on ten thousand.
 - Let the database hold invariants it can hold: a unique constraint or `INSERT ... ON CONFLICT` instead of check-then-insert, which races under concurrent requests; a foreign key instead of an orphan sweep.
 
 ## Forwarded Credentials

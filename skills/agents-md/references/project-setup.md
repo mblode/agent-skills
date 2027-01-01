@@ -77,7 +77,7 @@ Do not put shared knowledge under `.claude/`. That path reads as Claude-only, an
 Install skills into the repo rather than the user's home when they encode this project's workflows:
 
 ```bash
-npx skills add <owner>/<repo>        # project scope is the default; -g would install to the home directory
+bunx skills add <owner>/<repo>        # project scope is the default; -g would install to the home directory
 ```
 
 Claude Code reads `.claude/skills/`; Codex and Cursor read `.agents/skills/`. The CLI writes each.

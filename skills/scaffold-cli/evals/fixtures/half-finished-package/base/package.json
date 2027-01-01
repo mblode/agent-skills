@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "description": "Work out business days and public holidays from the command line",
   "type": "module",
-  "packageManager": "pnpm@10.12.1",
+  "packageManager": "bun@1.4.5",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {

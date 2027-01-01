@@ -2,26 +2,26 @@
   "verify_workflow": "main-verify.yml",
   "checks": {
     "lint": {
-      "command": "pnpm lint",
+      "command": "bun run lint",
       "deterministic": true
     },
     "typecheck": {
-      "command": "pnpm typecheck",
+      "command": "bun run typecheck",
       "deterministic": true
     },
     "test": {
-      "command": "pnpm test",
-      "pr_command": "pnpm turbo run test --affected",
+      "command": "bun run test",
+      "pr_command": "bunx turbo run test --affected",
       "deterministic": false
     },
     "e2e": {
-      "command": "pnpm e2e",
+      "command": "bun run e2e",
       "deterministic": false
     }
   },
   "deploy": {
-    "build": "pnpm build",
-    "smoke": "pnpm smoke",
+    "build": "bun run build",
+    "smoke": "bun run smoke",
     "release": "echo 'replace with the release command'"
   },
   "risk": {
@@ -34,7 +34,7 @@
     ]
   },
   "agents": {
-    "install": "corepack enable && pnpm install --frozen-lockfile",
+    "install": "npm install -g bun && bun install --frozen-lockfile",
     "forbidden_paths": [
       ".github/*",
       "AGENTS.md",
