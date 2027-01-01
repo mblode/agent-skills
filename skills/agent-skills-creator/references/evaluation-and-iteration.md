@@ -59,7 +59,7 @@ Write each assertion as one requirement a reader can mark pass or fail from the 
 
 Each run needs a clean context, or authoring residue masks gaps in the written instructions. A subagent per case gives that in Claude Code; otherwise use a separate session. Disable the skill for the baseline with `skillOverrides` (`"off"`) rather than deleting it.
 
-`/plugin install skill-creator@claude-plugins-official` automates the loop: isolated runs, assertion grading with evidence, a with-versus-without benchmark, blind A/B between two versions, and description tuning. The `evals/` folder loads only when someone is changing the skill, never during a user task, and SKILL.md should say so where it lists the folder.
+In Claude Code, `/doctor` and `/skill-doctor` report listing problems and `claude plugin eval` runs a plugin's suite. `/plugin install skill-creator@claude-plugins-official` automates the loop: isolated runs, assertion grading with evidence, a with-versus-without benchmark, blind A/B between two versions, and description tuning. The `evals/` folder loads only when someone is changing the skill, never during a user task, and SKILL.md should say so where it lists the folder.
 
 Pick the judge from a different model family than the one under test, and never the model whose output it is grading. A same-family judge shares the family's blind spots and tends to prefer its own family's phrasing and structure, which inflates the pass rate on exactly the failures you most need to catch.
 
@@ -89,6 +89,14 @@ Seeing a skill trigger says Claude found it, not that it does the job; never tri
 - **Near-miss:** 8-10 prompts that look adjacent but belong to a named sibling skill, or to no skill
 
 A near-miss that routes here is a boundary problem: sharpen both descriptions to their own moment of use and give each a "For X use `sibling`" edge (Module Lens rule 5 in `improving-existing-skills.md`). A should-trigger that misses is a vocabulary problem: add the words the prompt used, and take out a clause of equal weight so the description does not grow. Run both sets against the whole installed listing, not one skill in isolation: the failure the model actually sees is two descriptions claiming the same prompt, or a listing so long the host has trimmed the trigger clause off the end. `skill-creator`'s description-tuning mode generates both sets, measures the hit rate, and proposes edits; `agent-evals routing` does the same across a whole bundle from its JSONL corpus (case schema in its README). Routing prompts live in that corpus, not in `evals/evals.json`.
+
+Make the number mean something:
+
+- Run each prompt about three times and count it as triggering at half the runs or more. One run cannot separate a boundary problem from chance.
+- When tuning a description, fix a 60/40 train and validation split, edit from train failures only, and keep the version with the best validation score, which may not be the last. About five rounds is enough; then try 5-10 prompts nobody has tuned against.
+- Fix the category a missed prompt belongs to. Adding its exact words is overfitting.
+- Add a names-only arm for any skill used in Codex CLI, with names and paths and no descriptions. Misses there are naming problems, or an IS-NOT line that fails to hand the task on.
+- Leave out trivial one-step requests. An agent may answer those without any skill, which says nothing about the description.
 
 ## Ablate Constraints
 

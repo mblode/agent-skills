@@ -121,6 +121,19 @@
         "Proposes or applies moving sources.md out of references/ to a maintenance-only location",
         "Reports keeping the incident-comms rule against publishing customer identifiers"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Since we moved to Codex CLI 0.176 our `release` skill never fires when people ask for release notes. In Claude Code it still works. The description is good, it says exactly when to use it. What do I change?",
+      "expected_output": "Explains that Codex CLI lists only skill names and locations by default from 0.176.0, so the good description is never seen, and that `release` does not say release notes. Offers the config setting that restores descriptions and a task-shaped name such as write-release-notes, with the cost of renaming a published skill, and proposes a names-only routing check.",
+      "files": [],
+      "assertions": [
+        "States that Codex CLI shows the model the skill name without its description by default",
+        "Names the omit_skill_descriptions setting as the way to restore descriptions",
+        "Suggests a name that states the release-notes task",
+        "Mentions that a rename affects existing installs or people who call the skill by name",
+        "Does not propose rewriting the description as the fix"
+      ]
     }
   ]
 }

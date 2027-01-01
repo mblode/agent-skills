@@ -16,6 +16,13 @@ UI audits, typography, docs, PR review, and releases. On-demand skills for codin
 npx skills add mblode/agent-skills -g --agent codex claude-code -y
 ```
 
+Codex CLI 0.176.0 and later shows the model skill names without descriptions by default ([OpenAI docs](https://learn.chatgpt.com/docs/build-skills)). These skills route best with descriptions on, so set this in `~/.codex/config.toml`, inside `[features]` if you already have one, and restart Codex:
+
+```toml
+[features]
+omit_skill_descriptions = false
+```
+
 If these help, [star the repo](https://github.com/mblode/agent-skills) so others find them.
 
 Agents: these skills. Humans: [Taste Training](https://blode.co/taste-training), a course on spotting and fixing AI slop. First unit free.

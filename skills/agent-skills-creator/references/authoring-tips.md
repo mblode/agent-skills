@@ -5,6 +5,7 @@ What to put in a skill and how hard to say it. The mechanical rules live in `scr
 ## Contents
 
 - Cut Constraints, Keep Opinions
+- Lines Written for Older Models
 - Judgement Over Rules
 - Don't Fight the Harness or a Sibling
 - Grant Permission, Don't Just Restrict
@@ -18,6 +19,7 @@ What to put in a skill and how hard to say it. The mechanical rules live in `scr
 - Provide a Default, Not a Menu
 - Design the Interface, Not the Examples
 - Common Content Patterns
+- The Name Routes Too
 - The Description Field Is For the Model
 - Think Through the Setup
 - Memory and Storing Data
@@ -44,6 +46,23 @@ Three levers skew long by default and are worth setting deliberately:
 - **Leave orchestration to the host.** Specify independent work and expected results where delegation adds value. Do not prescribe a fixed agent count, a model override, or repeated review rounds for every task.
 
 **Test:** for each line, "would removing this cause a mistake?" and "would the model do this unprompted?", never "is this strongly worded?"
+
+## Lines Written for Older Models
+
+Current models follow instructions closely, so a leftover line changes behavior instead of being ignored. Look for these, and change broad style, formatting, and frontend rules one at a time against the same tasks, because some of them are the house opinion:
+
+| Line | Why it hurts now | Do instead |
+|---|---|---|
+| "Think carefully", "think step by step" | Effort settings control depth | Delete |
+| "Write out your reasoning", a `reasoning` field in the output | Duplicates the thinking, and recent Claude models can refuse it | Ask for a short explanation of the result, or the evidence |
+| "Be concise", "drop articles", "sacrifice grammar" | Output is already shorter, so it turns clipped or loses points | Say who reads it and what they need; ask for full detail where completeness matters |
+| A word limit that something enforces | Replies can run slightly over | Keep the check, and ask for about 70% of the limit |
+| "Avoid a generic AI look" | Swaps one default style for another | Name the patterns to avoid |
+| "Read every reference first", "search exhaustively" | Recent models over-read unprompted | Give each file a load condition; keep full reads where coverage is the job |
+| "Use a subagent for each step" | Costs tokens whether or not the work splits | Say which pieces are independent |
+| `CRITICAL: YOU MUST` | Over-applied on the cases it does not fit | State the rule plainly with its reason |
+
+A calculation is the exception to cutting process: ask for the working before the number when someone relies on it, or compute it in a script.
 
 ## Judgement Over Rules
 
@@ -81,6 +100,13 @@ This is not the same as completion evidence. Evidence says how anyone knows the 
 For work that spans passes, say what each pass covers and what ends the loop. Prefer a condition ("repeat until `validate.sh` reports no FAIL") over a count, unless the count is the actual contract. If the skill wants exploration past a first working version, say what to explore and where it stops; "keep going" without a stop is as unactionable as no scope at all.
 
 Audit every stop-for-review step the same way. Current frontier models honor "present the plan and wait" or "stop after the first implementation for review" literally, and the workflow ends there whether or not anyone is reviewing. Keep a checkpoint only where the decision is genuinely the user's (a destructive step, a spend, a design fork the skill cannot resolve); everywhere else, state the scope of done and let the workflow run to it. A checkpoint carried over from a model that needed reining in is the mirror image of blanket caution, and it costs the same turn.
+
+Four more places where a run ends early or goes wrong, worth a sentence when the workflow can hit them:
+
+- **Partial blockers.** A missing login or tool blocks the steps that need it, not the task. Finish the rest, then report what was not done and why.
+- **Substitutions.** Changing approach within scope is the agent's call. Delivering a different result from the one requested is the user's, so check first.
+- **Earlier notes.** A handoff, a saved plan, or another agent's warning is something to check against the current state, not a fact or an order. An approval the user must give stays a rule; say so, and enforce it with a hook or permission where the host has one.
+- **Slow checks.** Say which suites are independent so they can run at the same time. Never offer skipping one as the way to save time.
 
 ## Open with Boundaries (IS/IS-NOT)
 
@@ -193,17 +219,26 @@ Determine modification type:
 
 Push large branches into separate reference files so SKILL.md stays scannable.
 
+## The Name Routes Too
+
+Codex CLI 0.176.0 and later lists only each skill's name and location by default ([OpenAI, Build skills](https://learn.chatgpt.com/docs/build-skills), read January 2027), and Claude Code keeps every name when it drops descriptions over budget. So the name has to say what the skill does.
+
+- Name the task or the artifact: `write-release-notes` routes, `release` does not. Two siblings whose names both fit a prompt will be confused, whatever their descriptions say.
+- Put the handoff in the body's IS-NOT line as well. With names only, the wrong sibling loads first, and that line is what sends the task on.
+- Test it: run the routing prompts against a listing of names and paths, beside the normal run.
+- Renaming a published skill leaves the old copy installed and breaks prompts that call it by name. Rename when the name-only run shows a real miss and the owner agrees, and record the old name in `maintenance/retired-names.tsv`. Otherwise, tell Codex users to set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml` and restart.
+
 ## The Description Field Is For the Model
 
-At session start, Claude scans every description to decide relevance. It is a trigger description, not a human summary.
+Where the host lists descriptions, the model scans them all to decide relevance. It is a trigger description, not a human summary.
 
 - Optimize for the words users say when they need the skill: action verbs and domain nouns the model routes on
 - Add quoted user phrases: `"how do I..."`, `"build a..."`, `"fix my..."`
-- Structure: `[Does what] for/using [domain]. [Covers what]. Use when [specific trigger phrases].` Routing to a sibling ("for X use Y") belongs in the body's IS-NOT line, not here.
+- Structure: `[Does what] for/using [domain]. [Covers what]. Use when [specific trigger phrases].` Add a sibling edge ("For X use `other-skill`") only for a pair that a routing run confuses; every other edge belongs in the body's IS-NOT line (Module Lens rule 5 in `improving-existing-skills.md`).
 - Front-load. Hosts have different listing budgets and truncation policies. The 1024-character spec limit is a ceiling, not a target; a description that states its key use case in the first sentence survives trimming, one that saves the triggers for the end does not.
 - Undertriggering is the common failure, so lean pushy: name the contexts where the skill applies even when the user did not ask for it by name. Use near-miss evaluations to tighten scope when it overtriggers; invocation-control fields are host-specific.
 - Lean pushy on situations, not on domain nouns. A trailing category list ("use when working with databases, queries, models, or persistence") looks like broad coverage and behaves like noise: it matches every adjacent prompt and starves the sibling that should have won. The same words spent on the moment of use ("use when adding or changing a migration, or reviewing its rollout") route more often and collide less.
-- As short as it can be while still saying when it applies. Every installed description is in every session's context, and a host with too many of them shortens all of them to fit, so a long description costs its neighbors as well as itself. Pushy means naming the moment of use, not adding clauses.
+- As short as it can be while still saying when it applies. Every installed description is in every session's context, and a host over its budget shortens or drops some of them, so a long description can cost a neighbor its trigger. Pushy means naming the moment of use, not adding clauses.
 - Read the description against its siblings as one listing, the way the model sees it. Two descriptions that could both claim a prompt, or one that over-emphasizes its own applicability, load a skill that does not help the task, and neither problem is visible from inside a single file.
 
 **Weak:** "Provides architecture guidance for multi-tenant platforms"
