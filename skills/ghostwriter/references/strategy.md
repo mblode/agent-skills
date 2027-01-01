@@ -8,7 +8,7 @@ Adapted from Wes Kao's frameworks via kinantid/skills (MIT); the warm no draws o
 
 **Name the obvious objection.** What will a sharp reader push back on in ten seconds? Say it and answer it in the same breath, one or two objections at most. Never name one with a handwaved answer; if there is no one-sentence answer, the pitch is not ready.
 
-**Make the yes easy.** Lead with the benefit to them, scope the work so the yes is approval not a project, bound the ask ("a review on <link>, ~50 lines"), and replace "ASAP" or "when you get a chance" with a date, a sequence, or a default ("if I don't hear back by 5pm I'll go with A"). Too big for an enthusiastic yes: ask for the direction, debate details after.
+**Make the yes easy.** Lead with the benefit to them, scope the work so the yes is approval not a project, bound the ask ("a review on <link>, ~50 lines"), and replace "ASAP" or "when you get a chance" with a date, a sequence, or a default ("if I don't hear back by 5pm I'll go with A") the writer supplied; where none was given, ask or leave `[date]`. Too big for an enthusiastic yes: ask for the direction, debate details after.
 
 **The warm no.** The no stays clear; the warmth lives in the close. Carry the next step yourself ("I'll ping you when we pick this up"), offer only what you will honour, and add one true specific about them. Three specifics read as a CRM record; a garbled one is worse than none.
 

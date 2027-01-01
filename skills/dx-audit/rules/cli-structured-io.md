@@ -7,7 +7,7 @@ tags: cli, json, agents, stdin, errors
 
 ## Accept and Emit Structured JSON, Errors Included
 
-An agent drives a CLI by piping a JSON payload in and parsing JSON out, so accept a `--json` or stdin payload instead of forcing an interactive prompt, and in structured mode emit either the result or a `{ error, code, message, details }` envelope on stdout with the human hint on stderr and a non-zero exit. This complements `cli-pipes-tty-and-json` (which owns the output and TTY side), reuses the code from `err-stable-error-codes`, and puts the remedy from `err-suggest-the-fix` on stderr.
+An agent drives a CLI by piping a JSON payload in and parsing JSON out, so accept an `--input <json>` or stdin payload instead of forcing an interactive prompt (`--json` stays the output switch), and in structured mode emit either the result or a `{ error, code, message, details }` envelope on stdout with the human hint on stderr and a non-zero exit. This complements `cli-pipes-tty-and-json` (which owns the output and TTY side), reuses the code from `err-stable-error-codes`, and puts the remedy from `err-suggest-the-fix` on stderr.
 
 **Incorrect (input only from a prompt, prose error mixed into stdout, exit 0):**
 
@@ -24,7 +24,12 @@ try {
 **Correct (structured payload in, JSON envelope out, hint to stderr, non-zero exit):**
 
 ```ts
-const payload = flags.json ? JSON.parse(flags.json) : JSON.parse(await readStdin());
+if (!flags.input && process.stdin.isTTY) {
+  console.error("Pass --input <json> or pipe a JSON payload."); // never wait on a terminal
+  process.exitCode = 1;
+  return;
+}
+const payload = JSON.parse(flags.input ?? (await readStdin()));
 try {
   const issue = await createIssue(payload);
   process.stdout.write(JSON.stringify(issue)); // clean, parseable result

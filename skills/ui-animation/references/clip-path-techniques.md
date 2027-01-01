@@ -72,13 +72,15 @@ import { useRef, useEffect, useState } from "react";
 
 export function RevealImage({ src, alt }: { src: string; alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // Starts shown, so the image survives without JS; hidden only once mounted and off screen.
+  const [state, setState] = useState<"static" | "hidden" | "shown">("static");
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || el.getBoundingClientRect().top < window.innerHeight) return;
+    setState("hidden");
     const io = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
+      ([entry]) => { if (entry.isIntersecting) { setState("shown"); io.disconnect(); } },
       { threshold: 0.1, rootMargin: "-100px" }
     );
     io.observe(el);
@@ -86,14 +88,16 @@ export function RevealImage({ src, alt }: { src: string; alt: string }) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      style={{
-        clipPath: visible ? "inset(0 0 0 0)" : "inset(0 0 100% 0)",
-        transition: "clip-path 800ms cubic-bezier(0.77, 0, 0.175, 1)",
-      }}
-    >
-      <img src={src} alt={alt} />
+    // Observe the unclipped outer element; clip the inner one.
+    <div ref={ref}>
+      <div
+        style={{
+          clipPath: state === "hidden" ? "inset(0 0 100% 0)" : "inset(0 0 0 0)",
+          transition: state === "shown" ? "clip-path 800ms cubic-bezier(0.77, 0, 0.175, 1)" : "none",
+        }}
+      >
+        <img src={src} alt={alt} />
+      </div>
     </div>
   );
 }

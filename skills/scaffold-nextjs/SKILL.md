@@ -99,14 +99,14 @@ From `references/deploy-and-launch.md`: create the GitHub repo with `gh`, deploy
 
 ### Phase 8: Pre-launch checklist
 
-From `references/deploy-and-launch.md`: add the CI workflow, set `metadataBase` to `https://{{domain}}`, register the site with Search Console and Bing, add `security.txt`, the favicon package, and the OG image, then run the validation checklist at the end of that file. Done only when every validation item passes; "the site loads" is not sufficient evidence.
+From `references/deploy-and-launch.md`: add the CI workflow, set `metadataBase` to `https://{{domain}}`, register the site with Search Console and Bing, add `security.txt`, the favicon package, and the OG image. Commit, push, and redeploy, then run the validation checklist at the end of that file. Done when every item passes, or is listed as blocked with what the user must do (a Search Console token, DNS for the domain); never mark a blocked item passed. "The site loads" is not sufficient evidence.
 
 ## Placeholder Reference
 
 Templates use `{{variable}}` syntax. Before Phase 7, sweep for missed placeholders:
 
 ```bash
-grep -rn '{{' --include='*.json' --include='*.ts' --include='*.tsx' --include='*.md' --include='*.yml' .
+grep -rnE '\{\{[a-z_]+\}\}' --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.turbo --exclude-dir=.git .
 ```
 
 A `{{name}}` left in `package.json` fails `pnpm install` (invalid-name error); a `{{domain}}` left in metadata ships broken OG URLs. Two placeholders in the root `package.json` template are not gathered in Phase 1: `{{ultracite_version}}` is copied from the `ultracite` entry that `ultracite init` wrote into `apps/web/package.json`, and `{{pnpm_version}}` is the output of `pnpm --version`.

@@ -35,7 +35,7 @@ rg -n 'className="[^"]*\b(bg-white|bg-black|text-black|text-white|bg-gray-\d{2,3
 rg -n '#(fff|000|FFF|000000|FFFFFF)\b' --type=ts --type=css
 
 # Storybook dark coverage
-find . -name '*.stories.tsx' -type f -exec rg -l 'dark|theme: ["\']dark' {} + 2>/dev/null
+find . -name '*.stories.tsx' -type f -exec rg -l "dark|theme: [\"']dark" {} + 2>/dev/null
 ```
 
 **False-positive guards:**

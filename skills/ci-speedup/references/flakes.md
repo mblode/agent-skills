@@ -47,7 +47,7 @@ Automatic retries cover infra exits only: the runner was lost, the container run
 
 A test assertion that fails gets no automatic retry. Retrying it converts a flake into a silent pass and deletes the evidence the measurement step needs. A single manual rerun on one PR is fine when it is recorded: it is the same evidence, counted in the rerun rate.
 
-Exit 137 is SIGKILL, usually the kernel's OOM killer. When several agent worktrees run suites on one machine, or one job runs many workers, 137 is memory pressure, and a retry lands on the same pressure. Cap workers, cut memory per worker, or move CI off the machine running agents. Retrying 137 makes the symptom intermittent instead of fixing it.
+Exit 137 is SIGKILL, usually the kernel's OOM killer. When several agent worktrees run suites on one machine, or one job runs many workers, 137 is memory pressure, and a retry lands on the same pressure. The one logged retry above covers a single kill. On a repeat, cap workers, cut memory per worker, or move CI off the machine running agents: more retries make the symptom intermittent instead of fixing it.
 
 ## Deflake Before Batching or Bisecting
 

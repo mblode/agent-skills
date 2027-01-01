@@ -97,7 +97,8 @@ def gemini(q, country):
             uri = (chunks[i].get("web") or {}).get("uri")
             if isinstance(uri, str) and uri.strip():
                 urls.append(uri)
-    return f"Gemini API {GEMINI_MODEL} + Google Search grounding (no locale control)", text, list(dict.fromkeys(urls))
+    # GEMINI_MODEL is a moving alias; the served version keeps two models out of one series.
+    return f"Gemini API {d.get('modelVersion') or GEMINI_MODEL} + Google Search grounding (no locale control)", text, list(dict.fromkeys(urls))
 
 
 ENGINES = {"openai": (openai, "OPENAI_API_KEY"), "claude": (claude, "ANTHROPIC_API_KEY"),
@@ -129,9 +130,13 @@ def run(a):
             rec["error"] = str(ex)
         with lock, open(a.out, "a") as f:
             f.write(json.dumps(rec) + "\n")
+        return "error" not in rec
 
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(job, jobs))
+        ok = sum(ex.map(job, jobs))
+    print(f"{ok}/{len(jobs)} calls succeeded", file=sys.stderr)
+    if ok < len(jobs):
+        sys.exit(1)
 
 
 def source(url, owned, off):

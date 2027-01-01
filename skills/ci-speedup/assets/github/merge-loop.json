@@ -12,7 +12,7 @@
     "test": {
       "command": "pnpm test",
       "pr_command": "pnpm turbo run test --affected",
-      "deterministic": true
+      "deterministic": false
     },
     "e2e": {
       "command": "pnpm e2e",

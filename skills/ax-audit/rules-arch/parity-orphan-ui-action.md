@@ -30,11 +30,12 @@ PR adds a "Duplicate project" button calling a new endpoint, but no tool. It mer
 
 **Concrete commands:**
 ```bash
-git diff main --name-only -- '*.ts' '*.tsx' | while read f; do
+BASE=$(git merge-base origin/<pr-base> HEAD)
+git diff "$BASE" --name-only -- '*.ts' '*.tsx' | while read f; do
   rg -l 'export (async )?function (POST|PUT|PATCH|DELETE)' "$f"
 done 2>/dev/null
-git diff main -U0 -- '*.tsx' | rg '^\+.*onClick'
-git diff main -U0 -- '*.ts' | rg '^\+.*(tool\(|defineTool|createTool)'
+git diff "$BASE" -U0 -- '*.tsx' | rg '^\+.*onClick'
+git diff "$BASE" -U0 -- '*.ts' | rg '^\+.*(tool\(|defineTool|createTool)'
 ```
 
 **False-positive guards:**

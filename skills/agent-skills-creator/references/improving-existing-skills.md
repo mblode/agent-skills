@@ -49,7 +49,7 @@ Treat every skill, reference, and section as a module with an interface (its loa
 1. **Deletion test per skill, reference, and section.** Delete it in your head. If the agent would do the same thing anyway, or a sibling already says it, it was a pass-through: cut it. If it would reappear across prompts or siblings, it earns its keep.
 2. **A gotcha stays in SKILL.md only if it fires before its reference loads.** Otherwise it lives in the reference only. The same fact in SKILL.md and in a reference that always loads is paid twice.
 3. **Files that never load during a task live in `evals/` or `maintenance/`, never in `references/`.** Evaluation scenarios go to the skill's `evals/`; Sources, Rejected, and provenance sections go to `maintenance/sources/<skill>.md`.
-4. **One owner per fact across the collection; siblings point.** Canonical owners: the tells list is `ghostwriter` `references/tells.md`; enforcement order is `codebase-architecture` `references/enforcement-ladder.md`; instruction-file wiring is `agents-md`; worktree isolation is `app-verification` `references/worktree-isolation.md`; copy rule IDs are `product-design`; severity mapping is `ui-design` `references/ship-readiness.md`; running evals and the keep/overfit/regression/within-noise verdicts belong to the `agent-evals` skill (agent-evals repo), and what to change each round to `evaluation-and-iteration.md` here. A script's `--help` or a tool description owns its own flags; SKILL.md points to it rather than restating them.
+4. **One owner per fact across the collection; siblings point.** Canonical owners: the tells list is `ghostwriter` `references/tells.md`; enforcement order is `agent-ready-repo` `references/enforcement-ladder.md`; instruction-file wiring is `agents-md`; worktree isolation is `app-verification` `references/worktree-isolation.md`; copy rule IDs are `product-design`; severity mapping is `ui-design` `references/ship-readiness.md`; running evals and the keep/overfit/regression/within-noise verdicts belong to the `agent-evals` skill (agent-evals repo), and what to change each round to `evaluation-and-iteration.md` here. A script's `--help` or a tool description owns its own flags; SKILL.md points to it rather than restating them.
 5. **Descriptions carry triggers first; a sibling edge stays only where routing shows a collision.** Keep a "For X use `other-skill`" clause in the description for a pair that a routing run confuses, or that it would confuse without the clause; move every other edge to the body's IS-NOT line, where it costs nothing until the skill loads. Measure before cutting an edge: the classifier reads these clauses, and removing tidy's "for UI defects use ui-design" sent UI review prompts to tidy on every run.
 
 When unsure whether a cut loses behaviour, keep it and record it as deferred. Never cut floor content: security, accessibility, data integrity, destructive-operation safety.
@@ -60,14 +60,14 @@ Use these dimensions to locate substantive gaps. Score 1-5 when an audit score i
 
 | # | Dimension | What 5/5 looks like |
 |---|-----------|---------------------|
-| 1 | Trigger coverage | Third-person description; "Use when..." with quoted user phrases; triggers distinct from siblings' without IS-NOT routing; no longer than it takes to say when it applies |
+| 1 | Trigger coverage | Name states the task well enough to route alone; third-person description; "Use when..." with quoted user phrases; triggers distinct from siblings' without IS-NOT routing; no longer than it takes to say when it applies |
 | 2 | Boundary clarity | IS/IS-NOT opener present and accurate where sibling skills exist |
 | 3 | Structure conformity | Pattern matches content; files in pattern-correct folders |
 | 4 | Signal density | Every line passes "would removing this cause Claude to make a mistake?"; one term per concept |
 | 5 | Gotchas quality | Each gotcha names a concrete command/value and consequence; from observed failures |
 | 6 | Freshness | No stale commands, paths, version pins, or model names; frontmatter fields valid for every place the skill is meant to run |
 | 7 | Progressive disclosure | Every reference earns its load condition and adds value SKILL.md does not already carry |
-| 8 | Workflow integrity | Dependencies clear; the scope of done stated upfront and the terminal step names observable completion evidence; every stop-for-review step guards a decision that is genuinely the user's |
+| 8 | Workflow integrity | Dependencies clear; a blocked step does not stop the rest; the scope of done stated upfront and the terminal step names observable completion evidence; every stop-for-review step guards a decision that is genuinely the user's |
 | 9 | Cross-skill coherence | Related Skills accurate; no trigger overlap with sibling descriptions |
 | 10 | Content patterns | Template, examples, and conditional patterns used where they fit; examples confined to style-sensitive output |
 | 11 | Constraint calibration | Absolutes confined to safety, data loss, and format contracts; other guidance phrased as an outcome; known-safe loops granted explicitly rather than left to per-step confirmation; no directive duplicating or contradicting the harness, a sibling skill, or a script's own interface |
@@ -82,6 +82,8 @@ Execute in order: correctness, then triggers, then structure, then deletion, the
 4. **Structure.** Apply the decision table below. After a move, update every link and grep all SKILL.md repo-wide for the old path.
 5. **Signal-density cut.** Delete lines Claude would do anyway; dedupe SKILL.md/reference overlap; merge near-duplicate sections.
 6. **Constraint cut.** Same pass over the same text, different target. Convert absolutes to outcome phrasing, delete rules the current model honors unsupervised, and delete anything an interface, sibling, or the harness already states. Blanket caution ("confirm before each edit", "ask before running anything") is the usual find here: replace it with a restriction on what deploys, sends, or spends, plus an explicit grant for the loop that is safe and the reason it is safe. The other usual find is a review checkpoint ("stop after the first implementation and present it", "wait for approval of the plan") that the current model honors literally and ends the task at. Keep it where the decision is the user's; otherwise delete it and make sure the scope of done in step 8 covers what the checkpoint was implicitly guarding.
+
+   Sweep for the table in "Lines Written for Older Models" (`authoring-tips.md`) in the same pass.
 
    **Stop condition:** an opinion particular to this repo, team, or product is the skill's payload. Never cut it for being opinionated, only for being wrong or already the model's default. The test is "would Claude do this unprompted", not "is this strongly worded". A skill stripped of its opinions validates clean and helps nobody.
 

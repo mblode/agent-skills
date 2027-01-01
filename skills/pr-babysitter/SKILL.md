@@ -24,7 +24,7 @@ Standing rules, every mode:
 - Monitoring or fixing code does not by itself authorize posting replies. Post, resolve threads, or request reviews only when the user authorized that communication; otherwise prepare replies and report them.
 - Resolve `scripts/fetch-comments.sh` relative to this installed SKILL.md. `${CLAUDE_SKILL_DIR}` below is a Claude Code adapter, not a portable environment variable.
 
-- No setup questions. Auto-detect the PR, the CI platforms, and the defaults (poll every 2 minutes, auto-resolve noise, no auto-merge), then start. Overrides arrive inline: "poll every 5 minutes", "enable auto-merge".
+- No setup questions. Auto-detect the PR, the CI platforms, and the defaults (poll every 2 minutes, triage noise without replying or resolving, no auto-merge), then start. Overrides arrive inline: "poll every 5 minutes", "enable auto-merge".
 - Skip closed PRs. Skip drafts (`isDraft`) unless asked. A merged PR goes on to the repo's post-merge watch: wait for the `watch/<env>` commit statuses on the merge SHA, stop at the first `failure` or `error`, and report the result (Post-merge Watch in `references/monitoring-setup.md`). If the base it merged onto (the merge commit's first parent, or for a rebase merge the commit before the PR's rebased commits) has no `watch/*` status, report "no post-merge watch". Either way, once the merge is live in production, smoke-test the change there read-only (Production smoke test in the same reference), report that too, and stop.
 - Comment triage runs autonomously; the plan file is an audit trail, not an approval gate.
 - Speak only on transitions. A quiet poll says nothing.
@@ -72,7 +72,7 @@ PR babysit progress:
 
 ### Phase 2: Conflict Check
 
-`gh pr view --json mergeable,mergeStateStatus`. `DIRTY` resolves; `BEHIND` updates; `UNKNOWN` means GitHub is still computing, recheck next tick; anything else moves on.
+`gh pr view --json mergeable,mergeStateStatus`. `DIRTY` resolves; `BEHIND` updates only when branch protection or the task requires it; `UNKNOWN` means GitHub is still computing, recheck next tick; anything else moves on.
 
 ```bash
 git fetch origin {base} && git merge origin/{base}
@@ -98,12 +98,12 @@ Follow the user's and repository's branch policy. Default to one merge, preservi
 ### Phase 4: Comment Check
 
 1. Count open threads and threads awaiting my reply (newest comment not mine, in any resolution state, minus a reviewer who resolved their own last comment).
-2. Compare both counts and the newest `updated_at` across review and issue comments against the state file. An edited-in-place bot comment and a reply on a resolved thread both have to register.
+2. Compare both counts, the newest `updated_at` across review and issue comments, and the latest review ID against the state file. An edited-in-place bot comment and a reply on a resolved thread both have to register.
 3. Any increase: run the Comment Triage Workflow, then notify "N new review comments on PR #{N}", counting only comments that are not noise. A poll whose new comments are all noise (such as the sticky `<!-- pr-evidence -->` comment, edited on every push) is a quiet poll.
 
 ### Phase 5: Readiness Check
 
-1. Ready means all of: `mergeable == MERGEABLE`, every required check `pass`, `reviewDecision == APPROVED` from a review whose `commit_id` is the head SHA, zero open blocking threads, zero threads awaiting my reply, every merge gate satisfied.
+1. Ready means all of: `mergeable == MERGEABLE`, every required check `pass`, `reviewDecision == APPROVED` from a review whose `commit_id` is the head SHA (where no review is required the field is empty: then no outstanding `CHANGES_REQUESTED`), zero open blocking threads, zero threads awaiting my reply, every merge gate satisfied.
 2. A merge-gate comment reading "Human review required" is a blocker to report with the criteria that forced it, not a finding to fix.
 3. Ready: notify "PR #{N} is ready to merge." Merge is a one-way door: `gh pr merge --auto` with the repo's merge method, and only when the user opted in.
 4. Not ready: name the blockers ("Waiting on: 2 checks pending", "Awaiting your answer: 2 questions from @reviewer", "Approval is stale: reviewed abc1234, head def5678").

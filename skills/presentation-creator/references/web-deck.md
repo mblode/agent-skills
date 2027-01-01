@@ -132,7 +132,7 @@ If any of those fails, ship a recording on the slide instead. A recording that p
 
 Every slide gets an OG image so any single slide is forwardable. Generate them from the slide title rather than hand-designing 20 images.
 
-Keep the deck one indexable document: canonical every slide route to the deck root and set `robots: { index: false, follow: true }` on the slides. Individual slides are thin and near-duplicate, and indexing 20 of them competes with the deck itself for the same query.
+Keep the deck one indexable document: canonical every slide route to the deck root, without `noindex`, which Google advises against for choosing a canonical page. Individual slides are thin and near-duplicate, and indexing 20 of them competes with the deck itself for the same query.
 
 Ship the speaker notes as a markdown file in the repo, and generate a Marp version of the deck from the same `SLIDES` array when a PDF is needed: a web deck has no export button, and `output-formats.md` covers the Marp side.
 

@@ -14,7 +14,7 @@ Reproduce first, in an isolated instance on `main`, before anyone fixes anything
 The handoff is Markdown with nothing before it, and its first line is exactly one of these three strings, with nothing else on the line:
 
 - **`Reproduced`.** It fails on current `main` the way the report says. File it with the template below.
-- **`Reproduced but already fixed on main`.** It does not fail on current `main`, but did (or plausibly would have) on the revision or timeframe the report names. Name the fixing commit if you found one; do not guess one. This closes the report without a fix run: write no fix, and no regression test either, unless you also found a case the earlier fix missed.
+- **`Reproduced but already fixed on main`.** It does not fail on current `main`, but you made it fail on an earlier revision. Name the fixing commit if you found one; do not guess one. This closes the report without a fix run: write no fix, and no regression test either, unless you also found a case the earlier fix missed.
 - **`Could not reproduce`.** It never fails on anything you tried. This still carries an attempt log; "could not reproduce" with no log is not a verdict, it is a shrug.
 
 A caller reads the first line literally (`head -n1`). `Reproduced (3/3)`, `**Reproduced**` or a preamble sentence all read as "not reproduced" to a script and stop the work; put counts, shas and detail on later lines.

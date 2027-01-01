@@ -17,7 +17,7 @@ State which one this run produced, every time:
 
 - **Clean.** Doctor passed, the live pass found nothing wrong, nothing needed changing.
 - **Changed.** One PR or commit landing proven corrections to the harness itself (a stale selector, a feature file describing a path the app no longer has, a doctor check that stopped detecting what it claims to).
-- **Blocked.** Name exactly what blocked it: doctor failed and could not be fixed in one retry, a dependency is unreachable, an isolation guarantee could not be confirmed.
+- **Blocked.** Name exactly what blocked every path: doctor failed on something they all need and could not be fixed in one retry, a dependency is unreachable, an isolation guarantee could not be confirmed. A missing driver blocks only its own paths: run the rest and record those as skipped with that reason.
 
 ## Scope
 
@@ -26,7 +26,7 @@ This mode edits the harness (feature files, `doctor`, `seed`, `verify`, their fi
 ## Steps
 
 0. **Doctor first.** Every session, before the first drive, and again after any failed drive. A doctor failure caused by harness drift (a stale port, a migration nobody ran) gets fixed and retried once before calling the run `blocked`.
-1. **Locate the harness.** The skill folder in the target repo per the main `SKILL.md`'s contract; if it is missing, this is Create mode, not Maintain.
+1. **Locate the harness.** The skill folder in the target repo per the main `SKILL.md`'s contract; if it is missing, this is Create mode, not Maintain (a bug report is the exception: see Bug investigation).
 2. **Index hygiene.** `features/README.md` (or equivalent) lists every feature file that exists, and nothing else.
 3. **Source wave.** One read-only pass per feature file: read the current source the feature describes, flag drift against the feature file with a citation (the file and line that no longer matches), and propose one corrected recipe. This pass never drives the app and never edits a file; it only reads and reports, which is what lets it run over every feature file at once without instances colliding.
 4. **Reconcile.** Merge overlapping proposals from the source wave, spot-check the drift each one cites against the actual file, and sweep recent commits for a feature that changed with no corresponding update to its map entry.
@@ -83,4 +83,4 @@ Aggregate per user path, not per check:
 
 ## Bug investigation
 
-A bug report routes here, not to Create mode. Reproduce in an isolated instance before doing anything else, then hand off per `references/bug-handoff.md`. The report is the trigger for a targeted `verify --feature <id>` run against the feature the report maps to, not a reason to run the whole maintenance loop.
+A bug report routes here, not to Create mode. With no harness in the repo, reproduce with the repo's own commands, report that no harness exists, and do not build one unasked. Reproduce in an isolated instance before doing anything else, then hand off per `references/bug-handoff.md`. The report is the trigger for a targeted `verify --feature <id>` run against the feature the report maps to, not a reason to run the whole maintenance loop.

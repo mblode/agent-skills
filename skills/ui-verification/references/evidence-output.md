@@ -70,7 +70,7 @@ Appended to any finding a probe touched:
 | `observed` | result is `reproduced` | the measurement, in units; for `probe: exploratory`, the behaviour in words plus the artifact that shows it |
 | `expected` | when the rule has a threshold | the threshold the measurement is judged against |
 | `evidence` | result is `reproduced` or `not-reproduced` | artifact paths that exist on disk |
-| `reruns` | always | how many times the probe ran. A reported fail is at least 2 |
+| `reruns` | always | how many times the probe ran. A timing-sensitive or inconsistent fail needs at least 2; a deterministic one with a captured trigger needs 1 |
 | `reason` | result is `unknown` | why the probe could not decide: `auth-required`, `no-route`, `theme-not-applied`, `driver-lacks-interception`, `flaky`, `probe-error` |
 | `clearedBy` | after a fix | the re-run that proved the finding gone |
 
@@ -142,7 +142,7 @@ Added to the audit's existing codes:
 ```text
 "probe-not-run"            // a finding claims a probe that is absent from session.probesRun
 "evidence-missing"         // a cited artifact path does not exist on disk
-"single-run-fail"          // a reproduced finding with reruns < 2
+"single-run-fail"          // a timing-sensitive or inconsistent finding with reruns < 2
 "conditions-not-recorded"  // a verification block missing route, viewport, or theme
 "cleared-without-rerun"    // applied: true on a probed finding with no clearedBy
 "unknown-as-pass"          // a probe returned unknown and the finding was dropped

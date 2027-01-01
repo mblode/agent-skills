@@ -52,9 +52,13 @@ Create at `{{name}}/pnpm-workspace.yaml`. pnpm reads workspaces from this file a
 ```yaml
 packages:
   - "apps/*"
+allowBuilds:
+  lefthook: false
 ```
 
-If create-next-app wrote `apps/web/pnpm-workspace.yaml` (recent versions do, to record which dependency build scripts such as `sharp` and `unrs-resolver` may run), copy its `onlyBuiltDependencies` / `ignoredBuiltDependencies` entries into this file and delete the app copy. pnpm only honours those settings at the workspace root, and a nested `pnpm-workspace.yaml` turns `apps/web` into a second root.
+`allowBuilds` answers pnpm's build-script check for the root `lefthook` dependency; without an entry the install stops with `ERR_PNPM_IGNORED_BUILDS`.
+
+If create-next-app wrote `apps/web/pnpm-workspace.yaml` (recent versions do, to record which dependency build scripts such as `sharp` and `unrs-resolver` may run), copy its `allowBuilds` entries into this file and delete the app copy. pnpm 11 removed `onlyBuiltDependencies` and `ignoredBuiltDependencies`; if the app copy uses them, rewrite them as `allowBuilds` entries (`true` and `false`). pnpm only honours those settings at the workspace root, and a nested `pnpm-workspace.yaml` turns `apps/web` into a second root.
 
 ## turbo.json
 

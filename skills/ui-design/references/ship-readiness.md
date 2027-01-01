@@ -64,9 +64,9 @@ Tier triggers:
 
 ## Tier assignment rules
 
-When a rule's default tier conflicts with surface context, use the higher tier:
+Surface context moves a rule's default tier as below. When two contexts apply, use the higher result:
 
-| Surface context | Default tier upgrades to |
+| Surface context | Default tier moves |
 |---|---|
 | Sign-in / sign-up | Bump 1 tier (sprint → blocker; backlog → sprint) |
 | Checkout / payment | Bump 1 tier: money flows are unforgiving |

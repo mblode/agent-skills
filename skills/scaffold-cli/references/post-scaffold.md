@@ -7,6 +7,7 @@ Run in order after all files are generated.
 - Command Sequence
 - Command Notes
 - Validation Checklist
+- Bootstrap GitHub and npm
 - Troubleshooting
 
 ## Command Sequence
@@ -38,6 +39,8 @@ Validation:
 - [ ] `head -1 dist/cli.js` prints exactly one `#!/usr/bin/env node` shebang
 - [ ] `pnpm run typecheck` passes with no errors
 - [ ] `pnpm run check` passes with no errors
+- [ ] `pnpm dlx publint` passes
+- [ ] `pnpm dlx @arethetypeswrong/cli --pack . --profile esm-only` passes
 - [ ] `pnpm run test` passes (0 test files; requires --passWithNoTests in the test script)
 - [ ] `node dist/cli.js --version` prints 0.0.1
 - [ ] `node dist/cli.js --help` shows the description and lists the `--output` and `--no-input` global options
@@ -50,6 +53,31 @@ Validation:
 - [ ] `skills/{{bin}}/SKILL.md` has frontmatter with name and description
 - [ ] `grep -rn '{{[a-z]' --exclude-dir=node_modules --exclude-dir=.git .` returns nothing (no leftover template placeholders; the pattern skips the `${{ secrets... }}` syntax in workflows)
 ```
+
+## Bootstrap GitHub and npm
+
+Only once the user has authorized it, and only for what they authorized. Ask public or private if they have not said; npm provenance needs a public repo.
+
+1. Create and push the repo:
+
+   ```bash
+   gh repo create {{repo}} --public --source=. --remote=origin --push   # or --private
+   ```
+
+2. Let Actions open the Version Packages PR (an org setting can override this):
+
+   ```bash
+   gh api -X PUT repos/{{repo}}/actions/permissions/workflow -F can_approve_pull_request_reviews=true
+   ```
+
+3. Publish 0.0.1 once by hand so the package exists. The user signs in to npm and enters any one-time code:
+
+   ```bash
+   pnpm run build && pnpm publish --access public
+   ```
+
+4. On npmjs.com, the user opens the package's settings and adds a trusted publisher: GitHub Actions, repository `{{repo}}`, workflow `npm-publish.yml`.
+5. Evidence: a green CI run on the pushed commit, and `npm view {{name}} version` printing `0.0.1`.
 
 ## Troubleshooting
 

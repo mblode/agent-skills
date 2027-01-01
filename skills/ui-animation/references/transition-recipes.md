@@ -103,8 +103,8 @@ Add this `:root` block once to your global stylesheet; every recipe reads these 
   --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Panel reveal */
-  --panel-open-dur: 400ms;
-  --panel-close-dur: 350ms;
+  --panel-open-dur: 300ms;
+  --panel-close-dur: 200ms;
   --panel-translate-y: 12px;
   --panel-blur: 4px;
   --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -551,6 +551,7 @@ Swap text in place with a blurred vertical transition ("Processing..." → "Done
   filter: blur(var(--text-swap-blur));
 }
 .t-text-swap.is-enter-start {
+  transition: none; /* jump to the start position, then animate from it */
   opacity: 0;
   transform: translateY(var(--text-swap-y));
   filter: blur(var(--text-swap-blur));

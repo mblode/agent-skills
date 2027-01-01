@@ -1,6 +1,6 @@
 ---
 name: ui-verification
-description: Runs scoped browser probes for focus, hit targets, overflow, themes, request failures, and performance attribution, with evidence linked to UI rule IDs, plus an exploratory pass that uses a finished feature like a real user. Use when asked to "verify this in the browser", "reproduce this UI finding", "re-measure after the UI fix", "review before and after screenshots", or "try to break this feature".
+description: Runs scoped browser probes for focus, hit targets, overflow, themes, request failures, and performance attribution, with evidence linked to UI rule IDs, plus an exploratory pass that uses a finished feature like a real user. Use when asked to "verify this in the browser", "reproduce this UI finding", "re-measure after the UI fix", "review before and after screenshots", or "try this feature like a real user". For worst-case data in one component use ui-design.
 compatibility: Requires access to the target app and browser automation. Bundled JavaScript recipes use the Playwright page API.
 ---
 

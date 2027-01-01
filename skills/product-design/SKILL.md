@@ -37,7 +37,7 @@ Resolve one mode from the user's verb and artifact before acting, then load that
 
 Modes chain: shape leads into spec; review leads into harden. When intent is ambiguous, use the narrowest mode the verb supports. A URL, screenshot, route, or component identifies scope; it does not authorize edits.
 
-Whether a standard belongs in the consuming project's linter rather than in this skill is `codebase-architecture`'s enforcement ladder. `evals/evals.json` never loads during a user task; it is the regression set for anyone changing this skill.
+Whether a standard belongs in the consuming project's linter rather than in this skill is `agent-ready-repo`'s enforcement ladder. `evals/evals.json` never loads during a user task; it is the regression set for anyone changing this skill.
 
 ## Workflow
 

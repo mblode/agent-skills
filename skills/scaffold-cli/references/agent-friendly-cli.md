@@ -100,7 +100,7 @@ program
         flag: opt.long,
         description: opt.description,
         default: opt.defaultValue,
-        required: opt.required,
+        required: opt.mandatory, // opt.required only means the flag takes a value
       })),
     }));
     process.stdout.write(JSON.stringify(schema));

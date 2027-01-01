@@ -11,7 +11,7 @@ Use this style for the explanation requested. Keep it for later replies only whe
 
 - Preserve exact identifiers, paths, commands, errors, numbers, and quoted source text. Explain around them.
 - Avoid minimizers: simply, obviously, just, easy, of course, as you know.
-- No em dashes in authored prose; do not substitute a spaced hyphen. For promotional vocabulary and other machine tells, run `ghostwriter/references/tells.md`, the collection's one list; literal technical uses and quotations stay.
+- No em dashes in authored prose; do not substitute a spaced hyphen. For promotional vocabulary and other machine tells, check longer prose against the `ghostwriter` skill's `references/tells.md` where it is installed; literal technical uses and quotations stay.
 - Use an analogy only when it clarifies the mechanism; identify its limit if that affects the answer. If an explanation did not land, change the framing instead of making the same analogy longer.
 - Put the explanation or result first. Include a next action only when the reader needs to act. Do not assign the user work the agent is already authorized to complete.
 

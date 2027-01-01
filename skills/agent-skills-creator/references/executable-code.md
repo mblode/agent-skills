@@ -8,6 +8,7 @@ For skills that include scripts, depend on packages, inject live context, or inv
 - Paths and Permissions
 - Dynamic Context Injection
 - Solve, Don't Punt
+- An Interface an Agent Can Use
 - No Voodoo Constants
 - Plan-Validate-Execute
 - Runtime Environment
@@ -54,6 +55,15 @@ Substitution runs once; command output is not rescanned for more placeholders.
 Handle recoverable errors in the script, not defer them to Claude. Punting wastes a turn and is non-deterministic.
 
 A script that returns `open(path).read()` hands Claude a `FileNotFoundError` to interpret; one that catches it, creates the default, and says so keeps the turn deterministic. Return a sensible default, or fail with a specific actionable message. Never raise raw exceptions to Claude.
+
+## An Interface an Agent Can Use
+
+- **No prompts.** An agent's shell has no one to answer, so a prompt hangs. Take every input as a flag, an environment variable, or stdin, and fail with the missing flag's name.
+- **Data on stdout, diagnostics on stderr,** and structured output (JSON, TSV) where another step parses it.
+- **Bounded output.** Hosts cut tool output somewhere around 10,000 to 30,000 characters. Print a summary and write the full result to a file, or page with `--limit` and `--offset`.
+- **Safe to run twice.** Agents retry. Create if missing instead of failing on a duplicate, and give destructive commands a `--dry-run`.
+- **Distinct exit codes** for bad input, not found, and failed check, listed in a short `--help`.
+- **Pinned versions** in one-off commands (`npx tool@1.2.3`), so a run next year behaves like today's.
 
 ## No Voodoo Constants
 

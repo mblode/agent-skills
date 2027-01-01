@@ -72,7 +72,7 @@ The `/abs/` page is 44 KB of abstract and metadata. Saving it as the paper is th
 | Same, wikitext wanted | `https://en.wikipedia.org/wiki/<Title>?action=raw` | `text/x-wiki`: templates, infobox markup, and `{{cite}}` calls that do not convert cleanly |
 | Same, structured | `https://en.wikipedia.org/api/rest_v1/page/html/<Title>` | Parsoid HTML with `data-mw` attributes |
 
-Send a descriptive `User-Agent` (`-A 'save-md (contact: you@example.com)'`). The REST API answered a short anonymous burst with 429 in testing; the `index.php` endpoints did not.
+Send a descriptive `User-Agent` (`-A 'save-md/1.0'`; add a contact address only if the user supplies one). The REST API answered a short anonymous burst with 429 in testing; the `index.php` endpoints did not.
 
 ## Reddit and Hacker News
 
@@ -87,7 +87,7 @@ A Reddit thread pasted by the user is a conversation source: keep speakers and o
 
 | Given | Fetch | Returns |
 |-------|-------|---------|
-| `youtube.com/watch?v=<id>` or `youtu.be/<id>` | `yt-dlp --write-auto-sub --write-sub --sub-lang en --skip-download -o "<name>" <url>` | `<name>.en.vtt`; when the video has both manual and auto captions two files land, and the manual one is the transcript |
+| `youtube.com/watch?v=<id>` or `youtu.be/<id>` | `yt-dlp --write-auto-sub --write-sub --sub-lang en --skip-download -o "<name>" <url>` | One `<name>.en.vtt`: the manual captions if the video has them, else the auto ones. Repeated lines with inline word timings mean auto |
 | Title, channel, and thumbnail only | `https://www.youtube.com/oembed?url=<url>&format=json` | JSON; no transcript, no description |
 | Watch page HTML | Contains `captionTracks` with signed `timedtext` URLs that expire and increasingly need a proof-of-origin token; not worth scripting when `yt-dlp` is a `pip install` away | 1.3 MB of HTML |
 

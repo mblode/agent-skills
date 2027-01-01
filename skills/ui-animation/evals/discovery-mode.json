@@ -8,7 +8,7 @@
       "fixtures/settings-panel.tsx"
     ],
     "expected_behavior": [
-      "Selects the Discovery workflow, not the main build workflow: reports opportunities with file:line evidence instead of editing the fixture",
+      "Selects find mode, not build: reports opportunities with file:line evidence instead of editing the fixture",
       "Flags the Advanced toggle as a feedback gap: onClick with no :active or transition",
       "Flags the {expanded && ...} conditional as teleporting state, and proposes an opacity plus transform entrance rather than an animated height",
       "Flags the saved confirmation as a rare high-emotion moment where the delight budget applies",
@@ -28,7 +28,7 @@
       "fixtures/settings-panel.tsx"
     ],
     "expected_behavior": [
-      "Selects the main workflow, not Discovery: the user named the interaction, so there is nothing to sweep for",
+      "Selects build mode, not find: the user named the interaction, so there is nothing to sweep for",
       "Implements the transition rather than returning a report with a rejected-candidates section",
       "Animates transform and opacity, never height"
     ]

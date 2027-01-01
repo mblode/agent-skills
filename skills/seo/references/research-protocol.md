@@ -12,7 +12,7 @@ Query the primary and relevant secondary terms in the connected keyword tool. Us
 
 ## Prompt metrics
 
-House reporting uses the vendor's **Exact** prompt match figure. Match definitions vary by vendor; record the definition, engine, locale, sampling/estimation method and date window where available. Do not define Phrase or Exact universally by word order, or substitute keyword volume for prompt demand.
+When reporting vendor prompt demand, use the **Exact** match figure, labelled as a modelled estimate for relative comparison, not a count of that prompt. Match definitions vary by vendor; record the definition, engine, locale, sampling/estimation method and date window where available. Do not define Phrase or Exact universally by word order, or substitute keyword volume for prompt demand.
 
 When Exact is absent, report `No data (Exact unavailable)` rather than substituting Phrase, broad or a related prompt. A Phrase figure may be separately labeled as context, never placed in the Exact column. Distinguish a measured zero from missing data. Vendor-estimated demand and repeated prompt-panel visibility are separate measurements.
 

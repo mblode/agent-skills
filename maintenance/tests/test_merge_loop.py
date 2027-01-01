@@ -157,11 +157,11 @@ class Decide(MergeLoop):
 class Attribute(MergeLoop):
     HEAD = 'b' * 40
 
-    def attribute(self, green, status='ahead', commits=1):
+    def attribute(self, green, status='ahead', commits=1, check='typecheck'):
         replies = {
             'run view 9 ': {'headSha': self.HEAD, 'attempt': 1, 'createdAt': '2026-01-02T00:00:00Z',
                             'url': 'https://example.test/9', 'event': 'push',
-                            'jobs': [{'name': 'check (test)', 'conclusion': 'failure',
+                            'jobs': [{'name': f'check ({check})', 'conclusion': 'failure',
                                       'steps': [{'name': 'check', 'conclusion': 'failure'}]}]},
             'pr list ': [],
             'run list ': [{'databaseId': 8, 'headSha': green, 'conclusion': 'success',
@@ -177,6 +177,12 @@ class Attribute(MergeLoop):
 
     def test_direct_parent_green_reverts(self):
         self.assertEqual(self.attribute('a' * 40)[0], 'revert')
+
+    def test_template_never_reverts_on_tests(self):
+        for check in ('test', 'e2e'):
+            action, reason = self.attribute('a' * 40, check=check)
+            self.assertEqual(action, 'escalate')
+            self.assertIn('not marked deterministic', reason)
 
     def test_several_commits_bisect(self):
         self.assertEqual(self.attribute('a' * 40, commits=3)[0], 'bisect')

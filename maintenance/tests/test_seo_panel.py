@@ -42,8 +42,14 @@ class PromptPanel(unittest.TestCase):
         with patch.dict("os.environ", KEYS, clear=True), patch(
             "urllib.request.urlopen", side_effect=lambda *a, **kw: io.BytesIO(payload)
         ):
-            self.cli("run", "--engines", engine)
-        return [json.loads(line) for line in self.out.read_text().splitlines()]
+            code = 0
+            try:
+                self.cli("run", "--engines", engine)
+            except SystemExit as stop:
+                code = stop.code
+        rows = [json.loads(line) for line in self.out.read_text().splitlines()]
+        self.assertEqual(code, 1 if any("error" in row for row in rows) else 0)
+        return rows
 
     def score(self, rows):
         self.out.write_text("".join(json.dumps(r) + "\n" for r in rows))

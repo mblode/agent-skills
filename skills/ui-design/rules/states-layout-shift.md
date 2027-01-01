@@ -47,7 +47,7 @@ rg '<img\s' --type=ts --type=js src/ | rg -v 'width=.*height=|height=.*width='
 rg '<Image\s' --type=ts src/ | rg -v 'width=|fill'
 
 # Fonts not using swap
-rg 'next/font' --type=ts app/ src/ | rg -v 'display: ["\']swap'
+rg 'next/font' --type=ts app/ src/ | rg -v "display: [\"']swap"
 
 # @font-face without font-display
 rg -l '@font-face' --type=css | while read f; do

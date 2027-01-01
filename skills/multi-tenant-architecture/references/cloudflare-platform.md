@@ -1,6 +1,6 @@
 # Cloudflare platform primitives (Workers for Platforms + Cloudflare for SaaS)
 
-Applies to steps 3 to 7 when Cloudflare is the chosen platform. Numbers here were checked 2026-09-01; the limits file carries the dated table.
+Applies to steps 3 to 7 when Cloudflare is the chosen platform. Numbers here were checked 2026-09-01; re-read current values from the sources in the limits file.
 
 ## Contents
 
@@ -33,7 +33,7 @@ Dispatch Worker shape:
 export default {
   async fetch(request, env) {
     const host = new URL(request.url).hostname;
-    let tenant = await env.TENANTS.get(host, { type: "json" }); // KV: hostname -> { script, plan, cpuMs, subRequests }
+    let tenant = await env.TENANTS.get(host, { type: "json" }); // KV: hostname -> { id, script, plan, cpuMs, subRequests }
     if (!tenant) tenant = await lookupInD1(env, host);         // KV misses for ~60 s after onboarding
     if (!tenant) return new Response("Not found", { status: 404 });
     try {
@@ -41,6 +41,7 @@ export default {
         limits: { cpuMs: tenant.cpuMs, subRequests: tenant.subRequests },
       });
       const headers = new Headers(request.headers);
+      for (const k of [...headers.keys()]) if (k.startsWith("x-tenant-")) headers.delete(k); // clients never supply tenant context
       headers.set("x-tenant-id", tenant.id);
       headers.set("x-tenant-plan", tenant.plan);
       return await worker.fetch(new Request(request, { headers }));

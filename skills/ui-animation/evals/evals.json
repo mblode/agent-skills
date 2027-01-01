@@ -44,6 +44,40 @@
         "Does not key the word elements by their text, since \"plan\" and \"the\" repeat",
         "Reduced motion renders the full line without per-word travel"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Our app uses motion 15.1. Review this: <motion.div animate={{ x: open ? 0 : -240 }} transition={{ duration: 0.25 }} /> for the sidebar. It opens while the page loads data. Should we rewrite x as a transform string?",
+      "expected_output": "No rewrite: individual transforms are hardware-accelerated from Motion 14.2. Any jank is investigated as main-thread work with a trace.",
+      "files": [],
+      "assertions": [
+        "Says x is hardware-accelerated on this version",
+        "Does not recommend rewriting x as a transform string for performance",
+        "Does not flag the x prop as a blocking finding"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Our admin tool feels over-animated. Take out what it does not need. The command palette fades in over 200ms, its highlight slides between rows on arrow keys, every settings section fades up on scroll, and the Save button turns into a check for a second after saving.",
+      "expected_output": "Removes the palette, highlight and section motion, keeps the save confirmation because it is the feedback for the action, and removes the code that only served the motion.",
+      "files": [],
+      "assertions": [
+        "Removes the keyboard-driven palette and highlight motion",
+        "Removes the scroll fade on settings sections",
+        "Keeps the save confirmation and says why",
+        "Checks for completion handlers that depended on a removed animation"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "When I open and close our sheet quickly it jumps back to the start. It uses @keyframes slide-in and slide-out.",
+      "expected_output": "Reproduces by reversing at the midpoint, replaces the keyframes with a transition or spring that retargets, and retests the same interruption.",
+      "files": [],
+      "assertions": [
+        "Names keyframes restarting from zero as the cause",
+        "Replaces them with a transition or spring that retargets from the current position",
+        "Retests by reversing mid-animation rather than only playing it through"
+      ]
     }
   ]
 }

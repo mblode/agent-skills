@@ -2,7 +2,7 @@
 
 Read when the report is Mintlify Agent Score, `pnpm dlx afdocs`, or any `llms.txt` / markdown / truncation finding.
 
-Follow the published formats exactly. Do not invent page copy; reuse titles and URLs already in the docs. Ask for source files when a listed page is not in the repo.
+Follow the published formats exactly. Do not invent page copy; reuse titles and URLs already in the docs. When a listed page is not in the repo, finish the rest and list it under remaining items with the source needed.
 
 ## Contents
 

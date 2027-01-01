@@ -1,6 +1,6 @@
 # Diagnostics that name the fix
 
-The pattern and the reasoning belong to agent-skills `codebase-architecture`, section "Self-explaining failures" in `references/enforcement-ladder.md`: say what is wrong in this repo's terms, the API or owner to use instead, and why when it is not obvious, in one or two sentences an agent can act on mid-edit. This file keeps worked examples.
+The pattern and the reasoning belong to the section "Self-explaining failures" in `enforcement-ladder.md`: say what is wrong in this repo's terms, the API or owner to use instead, and why when it is not obvious, in one or two sentences an agent can act on mid-edit. This file keeps worked examples.
 
 ## Lint messages
 

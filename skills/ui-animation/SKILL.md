@@ -1,6 +1,6 @@
 ---
 name: ui-animation
-description: Builds, reviews, and measures UI motion, including springs, gestures, scroll effects, curve fitting from recordings, and sparse interface sound. Use when asked to "add animation", "match this easing", "reverse engineer this motion", "add a click sound", or find animation opportunities.
+description: Builds, reviews, audits, removes, and measures UI motion, including springs, gestures, scroll effects, interruption and dropped-frame fixes, curve fitting from recordings, and sparse interface sound. Use when asked to "add animation", "review this animation", "where should this animate", "this is over-animated", "it jumps when I click fast", "this animation is janky", "match this easing", or "add a click sound".
 ---
 
 # UI Animation
@@ -8,18 +8,34 @@ description: Builds, reviews, and measures UI motion, including springs, gesture
 - **IS:** designing, implementing, reviewing, debugging UI motion (springs, gestures, drag, easing, CSS transitions, keyframes, Motion), sweeping an interface for the moments that would genuinely benefit from motion, measuring motion from a recording (extract frames, track, fit curves) to emit code plus a handoff spec, naming a described motion effect (reverse-lookup vocabulary), and gating sparse interface sound.
 - **IS NOT:** choosing overall visual direction, palettes, or typography (use `ui-design` Direction mode), auditing a whole page's UI quality (use `ui-design` Audit mode), or named text-effect specs (use the external `animate-text` skill where installed).
 
+## Modes
+
+Pick one from the request and say which. A mode name after the skill name (`ui-animation remove`) picks it directly. Every mode uses the same rules below.
+
+| Mode | The user asks for | Run |
+| --- | --- | --- |
+| **build** (default) | "add animation", a named interaction | [Workflow](#workflow) |
+| **review** | a verdict on a diff or one component | [references/review-format.md](references/review-format.md): table, then Block or Approve |
+| **audit** | "audit our motion" across an app | The same ten standards over every animation in scope. Group repeats by pattern, rank by how often users meet them, and report without editing |
+| **find** | "where should this animate?" | Opportunity sweep in [references/decision-framework.md](references/decision-framework.md). Report only |
+| **remove** | "over-animated", "make it feel faster" | Removal sweep in [references/decision-framework.md](references/decision-framework.md) |
+| **interrupt** | "it jumps when I click fast", "it ignores my click" | Interruption sweep in [references/debugging-symptoms.md](references/debugging-symptoms.md) |
+| **performance** | "janky", "drops frames" | [references/performance-deep-dive.md](references/performance-deep-dive.md) |
+| **measure** | "match this easing", a screen recording | [references/reverse-engineer.md](references/reverse-engineer.md): seven steps using the bundled `scripts/`, ending in code plus a handoff spec |
+| **name** | "what's it called when..." | [references/vocabulary.md](references/vocabulary.md) |
+
 ## Reference files
 
 | File | Read when |
 | --- | --- |
-| [references/decision-framework.md](references/decision-framework.md) | Default: deciding whether/why to animate, picking easing character; also the Discovery sweep ("where should this animate") |
+| [references/decision-framework.md](references/decision-framework.md) | Default: deciding whether/why to animate, picking easing character; also the opportunity and removal sweeps |
 | [references/spring-animations.md](references/spring-animations.md) | Spring physics, Motion `useSpring`, configuring spring params, Apple damping/response values, asymmetric open/close character, interruption mechanics |
 | [references/component-patterns.md](references/component-patterns.md) | Buttons, toasts, crossfades, list stagger and removal, hover, step forms, Motion layout morphs and auto height, 3D |
 | [references/clip-path-techniques.md](references/clip-path-techniques.md) | clip-path for reveals, tabs, hold-to-delete, comparison sliders |
 | [references/gesture-drag.md](references/gesture-drag.md) | Drag, swipe-to-dismiss, momentum, pointer capture, velocity handoff, momentum projection, rotary/knob drag, detents, carousel `touch-action` |
 | [references/scroll-animations.md](references/scroll-animations.md) | Scroll-triggered reveals, scrubbed/scroll-driven animation (`animation-timeline`, `useScroll`), parallax, sticky scrollytelling, and when a scroll animation shouldn't exist |
-| [references/performance-deep-dive.md](references/performance-deep-dive.md) | Jank, looping or drag motion, motion during navigation or data loading, `will-change`, CSS vs JS, WAAPI, CSS variables trap, Motion `x`/`y` vs `transform` |
-| [references/debugging-symptoms.md](references/debugging-symptoms.md) | An animation feels off and the cause isn't named: symptom-indexed tables for sluggish, robotic, cheap, jumpy, and misfiring motion |
+| [references/performance-deep-dive.md](references/performance-deep-dive.md) | Jank, looping or drag motion, motion during navigation or data loading, `will-change`, CSS vs JS, WAAPI, CSS variables trap, which Motion versions accelerate `x`/`y` |
+| [references/debugging-symptoms.md](references/debugging-symptoms.md) | An animation feels off and the cause isn't named: symptom tables for sluggish, robotic, cheap, jumpy, and misfiring motion; also the interruption sweep |
 | [references/svg-animation.md](references/svg-animation.md) | Animating vector art: line drawing (`stroke-dashoffset`), SVG transform-origin traps, path morphing, shakes, ambient life |
 | [references/review-format.md](references/review-format.md) | Reviewing animation code: ten standards (each with flag-on-sight triggers), Before/After/Why table, Block/Approve verdict |
 | [references/contextual-animations.md](references/contextual-animations.md) | Contextual icon swaps, word-level stagger entrances, peripheral de-emphasis, fixed-offset exits |
@@ -33,7 +49,7 @@ description: Builds, reviews, and measures UI motion, including springs, gesture
 - Keep keyboard focus and repeated navigation immediate. A state transition may animate if focus and task completion do not wait for it.
 - Prefer CSS transitions for interruptible UI: keyframes restart from zero on interruption, transitions retarget. Use keyframes only for predetermined sequences.
 - Implementation priority: CSS transitions > WAAPI > CSS keyframes > JS (`requestAnimationFrame`); under load CSS stays smooth while JS drops frames.
-- Asymmetric timing: occasional interactions can enter slightly slower, exit fast. High-frequency ephemeral UI (hover highlights, popovers, panel toggles) inverts this: enter instantly (0ms), exit with a brief fade (100-150ms) so the action feels immediate.
+- Asymmetric timing: occasional interactions can enter slightly slower, exit fast. UI reopened many times a day (list hover highlights, often-toggled popovers and panels) inverts this: enter at 0ms, exit with a brief fade (100-150ms). Occasional popovers and hovers use the table below.
 - Tappable controls press on `:active` at 0ms and set `touch-action: manipulation`.
 - Use `@starting-style` for DOM entry; fall back to a `data-mounted` attribute where unsupported.
 - A small `filter: blur(2px)` hides rough crossfades between swapped content.
@@ -117,22 +133,11 @@ High-signal failures not covered above:
 
 ## Workflow
 
-Copy and track:
-
-```text
-Animation progress:
-- [ ] Step 1: Decide whether the interaction should animate
-- [ ] Step 2: Choose purpose, easing, and duration
-- [ ] Step 3: Pick the implementation style
-- [ ] Step 4: Load the relevant component or technique reference
-- [ ] Step 5: Validate timing, interruption, and device behavior
-```
-
 1. Answer the four questions in [references/decision-framework.md](references/decision-framework.md): animate? purpose? easing? speed?
 2. Pick duration from the easing defaults table above. If the value is contested, dial it live in the DevTools bezier editor (Chrome or Firefox; Safari has none) against the real component, then paste the literal into source beside the other timing constants: a DevTools edit dies on navigation.
 3. Choose implementation by the Core rules priority; springs where motion needs physics.
 4. Load the reference for your component or technique.
-5. When reviewing, apply the strict posture in [references/review-format.md](references/review-format.md): measure against the ten standards, output the Before/After/Why table, then a tiered verdict ending in a Block/Approve decision.
+5. Run the Validation checks below on the result.
 
 ## Validation
 
@@ -145,13 +150,9 @@ Produce evidence for each check (DevTools observations, not "looks fine"):
 - Test touch interactions on real devices; simulators under-report gesture and hover-on-tap issues.
 - Honor `prefers-reduced-motion`: replace spatial travel with immediate state changes or restrained fades. Pause looping decorations with `animation-play-state: paused` (do not yank them with `display: none`). Keep explicit user-triggered feedback. Exercise the same task in that mode.
 
-## Discovery workflow
+## Measure mode references
 
-For "where should this animate", run the Discovery sweep in `references/decision-framework.md`. Report opportunities supported by purpose and usage frequency, plus the rejected ones. Implement a suggestion only when implementation is in scope.
-
-## Reverse-engineer workflow
-
-To measure an existing animation from a screen recording and emit code plus a handoff spec, load [references/reverse-engineer.md](references/reverse-engineer.md): seven steps from frame extraction through curve fitting to validation, using the bundled `scripts/`. Its steps also load [references/measurement-guide.md](references/measurement-guide.md) for the vision pass, [references/curve-fitting.md](references/curve-fitting.md) when fitting, [references/choreography.md](references/choreography.md) for multi-element or multi-phase timing, and [references/code-output.md](references/code-output.md) when emitting CSS, Motion, SwiftUI, React Native, or UIKit.
+[references/reverse-engineer.md](references/reverse-engineer.md) also uses [references/measurement-guide.md](references/measurement-guide.md) for the vision pass, [references/curve-fitting.md](references/curve-fitting.md) when fitting, [references/choreography.md](references/choreography.md) for multi-element or multi-phase timing, and [references/code-output.md](references/code-output.md) when emitting CSS, Motion, SwiftUI, React Native, or UIKit.
 
 ## Related skills
 
@@ -160,4 +161,4 @@ To measure an existing animation from a screen recording and emit code plus a ha
 - `ui-design` Audit mode: page/feature-level UI quality audit. Motion craft and fixes belong here.
 - Optional external `animate-text` skill where installed: curated named text effects (typewriter, line reveal, stagger builds) with exact JSON specs.
 
-Maintenance only: `evals/` holds the regression scenarios (`evals.json`, and `discovery-mode.json` for Discovery routing and the gate) and their fixtures; none of it loads during a user task.
+Maintenance only: `evals/` holds the regression scenarios (`evals.json`, and `discovery-mode.json` for find-mode routing and the gate) and their fixtures; none of it loads during a user task.

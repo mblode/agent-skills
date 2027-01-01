@@ -74,7 +74,7 @@ For composition, dispatch `compositionstart`, `compositionupdate` and `compositi
 
 | Observation | Rule id |
 |---|---|
-| `escaped: true` mid-traversal, before the cycle completed | `interaction-keyboard-operable` |
+| `escaped: true` before every tabbable element was reached (one `body` step after the last is the browser's normal wrap-around) | `interaction-keyboard-operable` |
 | Focus order diverges from visual reading order | `interaction-keyboard-operable` |
 | Pixel delta under threshold on a focused control | `interaction-focus-visible` |
 | Tab leaves an open modal, or Escape does not close it | `focus-broken-focus-trap` |

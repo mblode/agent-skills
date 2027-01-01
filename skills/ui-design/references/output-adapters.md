@@ -55,7 +55,7 @@ Silently editing a shared component to clear a blocker is the single worst failu
 
 ## Considered and rejected
 
-Every report names **2 to 5 things the audit looked at and deliberately did not flag**, each with the guard that killed it. This section is required, including on a clean run.
+Every report names the plausible candidates the audit looked at and deliberately did not flag, up to 5, each with the guard that killed it. Keep the section even when it is empty and write `none`; never invent a rejection to fill it.
 
 It is what keeps the taste rules honest. `slop-` findings are judgement calls against a threshold, and a rule that only ever fires reads as a rule with no threshold at all. Naming the near-misses proves the threshold was applied rather than pattern-matched.
 
@@ -153,7 +153,7 @@ Rules:
 - Unicode emoji for tier (`⛔ ⚠️ 📋`, `✔` for applied); ASCII fallback (`X ! . +`) on `--no-emoji`.
 - Line numbers as `L42` not `:42` (easier to spot in terminals).
 - One line per fix; if longer, truncate with `→` and keep the full text in JSON.
-- `CONSIDERED AND REJECTED` is required and never empty.
+- `CONSIDERED AND REJECTED` is always present; `none` is a valid entry.
 - Close with the defer-to, suppression, and self-check footers.
 
 A clean run is short and stays short:
@@ -258,7 +258,6 @@ Default tier comes from the rule's frontmatter (`defaultTier`); the rule's `surf
 "counts-do-not-reconcile"      // found ≠ applied + remaining, per tier or total
 "applied-not-described"        // An applied finding has no `appliedChange`
 "out-of-scope-applied"         // An edit landed outside audit.scope.files
-"too-few-rejections"           // consideredAndRejected has < 2 entries
 "uniform-tier"                 // ≥5 findings and every one landed in the same tier
 ```
 
@@ -330,7 +329,7 @@ The suppression token is literally `ui-audit-ignore:`, matching what already exi
 - Every `outOfScope: true` finding has `applied: false`, an `outOfScopeReason`, and a `proposedDiff`.
 - `summary.found` = `summary.applied` + `summary.remaining`, per tier and in total.
 - `verdict` is derived from `summary.remaining` only.
-- `consideredAndRejected` has 2 to 5 entries, each with `candidate`, `rule`, and `guard`.
+- `consideredAndRejected` has 0 to 5 entries, each with `candidate`, `rule`, and `guard`.
 - Every `detect: static` or `detect: rendered` fail finding has `observed`.
 - Every `detect: rubric` finding has `score` AND `anchor`.
 - Every `unknown` finding has `reason`, no tier, and no `applied`.

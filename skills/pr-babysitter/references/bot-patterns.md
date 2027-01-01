@@ -316,11 +316,7 @@ Each file's `patch` has diff hunks. If the flagged line is not in an added (`+`)
 
 ### Irrelevant file types
 
-Bot comments on these are almost always false positives:
-- `.md`, `.json`, `.yaml`, `.yml` config files (unless security-related)
-- `.lock` files (auto-generated)
-- `.sql` migration files (auto-generated)
-- files with "auto-generated" or "DO NOT EDIT" headers
+File type is not an ignore reason. Bots are often wrong about lockfiles, generated files ("DO NOT EDIT" headers), and config, but CI workflows, `package.json`, and hand-written migrations carry real defects. Check the finding against the file, and dismiss it only under a legal reason in `fix-plan-template.md`.
 
 ### Convention contradictions
 

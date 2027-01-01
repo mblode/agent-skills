@@ -131,9 +131,9 @@ pnpm typecheck && git commit --no-edit
 **Scan ready PRs on each main push.** `git merge-tree` finds conflicts without a checkout (git 2.38 or later):
 
 ```bash
+git fetch --quiet origin main
 gh pr list --state open --json number,headRefName,isDraft,isCrossRepository --jq \
   '.[] | select((.isDraft or .isCrossRepository) | not) | "\(.number) \(.headRefName)"' |
-git fetch --quiet origin main
 while read -r n ref; do
   git fetch --quiet origin "$ref"
   out=$(git merge-tree --write-tree --name-only --no-messages origin/main FETCH_HEAD) && continue

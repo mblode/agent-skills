@@ -139,7 +139,7 @@ Tone throughout: reference the specific section and claim, no preamble praise, f
 
 ## Integration with plan review
 
-In review, verify the plan's load-bearing checkable claims before asking anything; a NOT VERIFIED claim drops its dimension a point and becomes the first question.
+In review, verify the plan's load-bearing checkable claims before asking anything; when a claim is NOT VERIFIED, fix the plan from the evidence, and ask only when the fix needs a decision the user owns.
 
 In an interview, when the user responds with a verifiable claim:
 

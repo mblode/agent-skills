@@ -28,14 +28,14 @@ Check each step's audit row first and skip it if it passes. For each step you in
 - **Rule:** one command (`check`) runs lint, format, every guard script and types, in parallel, and keeps going past a failure so one run reports everything. A `check:changed` variant lints only changed files and falls back to the whole repo when lint config, dependencies or a tsconfig changed, printing which it chose and why.
 - **Because:** agents run what AGENTS.md names. Four commands means one gets skipped; a check that stops at the first failure costs a round trip per error.
 - **Check:** `check` exits 0 on main; break two unrelated things and both are reported in one run.
-- **Owner:** `codebase-architecture` `verification-tiers.md`.
+- **Owner:** `references/verification-tiers.md`.
 
 ## 2. Strict compiler and dead-code settings
 
 - **Rule:** the strictest TypeScript base (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `isolatedModules`, `noImplicitOverride`), listed as a global input to the task runner so changing it re-checks everything. Dead-code detection (knip) with `includeEntryExports: true` when packages export `"./*"`; without it every file is an entry and no unused export is ever reported.
 - **Because:** an agent fills an unchecked index or an optional field with a confident guess; the compiler is the cheapest reviewer.
 - **Check:** knip clean; its ignore list is a shrink-only list (step 5).
-- **Owner:** `codebase-architecture` `guardrail-tooling.md`.
+- **Owner:** `references/guardrail-tooling.md`.
 
 ## 3. Boundary lint that names the fix
 
@@ -49,7 +49,7 @@ Check each step's audit row first and skip it if it passes. For each step you in
   - anti-slop rules: no object-literal parameters that hide arity, no `unknown` returned to callers, no widen-then-assert casts, no module mocking.
 - **Because:** an agent copies the nearest example. One router that queried the database directly became the pattern in the next three PRs.
 - **Check:** plant each banned import; each fails with its message.
-- **Owner:** `codebase-architecture` `guardrail-tooling.md`; messages in `diagnostics.md`.
+- **Owner:** `references/guardrail-tooling.md`; messages in `diagnostics.md`.
 
 ## 4. File size cap
 
@@ -59,7 +59,7 @@ Check each step's audit row first and skip it if it passes. For each step you in
 
 ## 5. Exception lists only shrink
 
-The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Close the growth gap"): one script fails an added entry and a stale entry in every exception list. Point it at all of them: lint ceilings, size exemptions, knip ignores, "apps without tests", package-manager exceptions, unregistered folders. What the owner does not say:
+The growth guard is `references/enforcement-ladder.md` rung 3 ("Close the growth gap"): one script fails an added entry and a stale entry in every exception list. Point it at all of them: lint ceilings, size exemptions, knip ignores, "apps without tests", package-manager exceptions, unregistered folders. What the owner does not say:
 
 - **Rule:** every entry carries its reason, and a date or PR when it is temporary. "Not done yet" is not a reason. When the format cannot hold comments (JSON), keep the reasons in a sibling file the guard also reads.
 - **Rule:** legacy or imported code gets per-rule, per-file ceilings, never a folder-wide exception. New files in that folder inherit every rule.
@@ -74,11 +74,11 @@ The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Clo
 - **Rule:** enforce one package manager per toolchain. Scan scripts (including shebangs) and workflows as well as Dockerfiles and deploy config. Name the replacement for each finding.
 - **Rule:** every dependency pin, override and patch has a written reason, in a file that allows comments; a patch for a security fix has a test proving it.
 - **Because:** registries drift the moment a second agent adds an app; an agent "fixing" a failing migration by editing it corrupts every database that already ran it.
-- **Owner:** `codebase-architecture` `guardrail-tooling.md` (regenerate-and-diff).
+- **Owner:** `references/guardrail-tooling.md` (regenerate-and-diff).
 
 ## 7. Hooks instead of prose
 
-- **Rule:** a post-edit hook runs the formatter and the autofixing linter on the edited file, exiting with the harness's blocking code when findings remain (`codebase-architecture` `agent-runtime.md` has the detail).
+- **Rule:** a post-edit hook runs the formatter and the autofixing linter on the edited file, exiting with the harness's blocking code when findings remain (`references/agent-runtime.md` has the detail).
 - **Rule:** a pre-push hook runs `check:changed` (a few seconds). "A step an agent must remember is a step it skips."
 - **Rule:** one idempotent `setup.sh` installs pinned, checksummed tools and sets the hooks path; every agent's session start calls it (Claude Code session-start hook, Codex profile, Cursor environment file), so cloud agents get the same tools as people.
 - **Rule:** `skills/` is the one skills folder; `.claude/skills` and `.agents/skills` are symlinks to it, so a new skill is discovered with no extra step.
@@ -90,7 +90,7 @@ The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Clo
 - **Rule:** one root AGENTS.md holds the rules; each app or package AGENTS.md holds only what differs, under a shared heading set: `Commands`, `Verify`, `Layout`, `Decisions`, `Rules`, `Departures from the required stack`. A package file can be five lines.
 - **Rule:** `## Verify` names the one command that proves the app, what it proves, and what it does not (real sign-in, live telemetry, provider delivery). A check fails an app without it.
 - **Rule:** every rule in AGENTS.md names the check that enforces it, or is marked as prose to promote.
-- **Rule:** a docs index with trust labels and consult-when lines (`codebase-architecture` `wayfinding.md`); current docs are edited in place and git keeps history, with no decision-record chains to reconcile.
+- **Rule:** a docs index with trust labels and consult-when lines (`references/wayfinding.md`); current docs are edited in place and git keeps history, with no decision-record chains to reconcile.
 - **Rule:** a dated, append-only lessons log. A person correcting the same thing twice, a wrong skill step, or a shipped job each add a line; a scheduled pass turns repeated lessons into rules or skill edits.
 - **Owner:** `agents-md`.
 
@@ -132,4 +132,4 @@ The growth guard is `codebase-architecture` `enforcement-ladder.md` rung 3 ("Clo
 
 ## Done
 
-`check` exits 0, CI's one required check is green, every guard added has been seen failing on a planted violation with its fix message, and AGENTS.md names each check rather than restating it.
+`check` exits 0, CI's one required check is wired (reported as unverified until an authorised push turns it green), every guard added has been seen failing on a planted violation with its fix message, and AGENTS.md names each check rather than restating it.

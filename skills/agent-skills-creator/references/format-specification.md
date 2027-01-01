@@ -40,6 +40,19 @@ Put the task, completion evidence, and essential constraints in SKILL.md. Give e
 
 Skills do not provide a universal context budget, reload policy, compaction behavior, installation directory, or dependency manager. Resolve those from the active host and installer. One documented case shapes this collection: Claude Code keeps an invoked skill in the conversation as a single message, and after auto-compaction re-attaches only the first 5,000 tokens of each, with older skills dropped first once the 25,000-token combined budget fills. A body longer than that loses its tail mid-task, so the validator's `body-within-compaction-budget` check caps SKILL.md size with headroom for code-heavy markdown. A sibling skill named in prose may be absent; give a fallback or report the specific missing dependency when it is essential.
 
+## Listing
+
+What the model sees before any skill loads, from the host documentation read in January 2027. Recheck it before relying on a number.
+
+| Host | Listed by default | Budget | Over budget |
+|---|---|---|---|
+| Claude Code | Name and description, at most 1,536 characters per entry | 1% of the context window | Names stay; descriptions of the least-used skills are dropped first |
+| Codex CLI 0.176.0 and later | Name and location only; `omit_skill_descriptions = false` under `[features]` restores descriptions | 2% of the context window, or 8,000 characters when the window is unknown | Descriptions are shortened first, then skills are omitted with a warning |
+
+Sources: [Claude Code skills](https://code.claude.com/docs/en/skills), [OpenAI, Build skills](https://learn.chatgpt.com/docs/build-skills). OpenAI scopes the names-only default to the CLI and does not state it for the desktop app, IDE, or cloud.
+
+Codex also reads an optional `agents/openai.yaml` for display fields and `policy.allow_implicit_invocation`. It sits beside SKILL.md, so it does not affect portability.
+
 ## Validation and execution
 
 Run this collection's validator after edits. For an independent format check, use `skills-ref validate <skill-directory>` from the [official reference implementation](https://github.com/agentskills/agentskills/tree/main/skills-ref), recording the revision used. Its scope is metadata and naming, not workflow correctness or host compatibility.

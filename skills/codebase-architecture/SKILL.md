@@ -1,14 +1,14 @@
 ---
 name: codebase-architecture
-description: Designs module interfaces, deepens shallow modules, and installs enforceable repository guardrails and agent wayfinding. Use when asked to "design the architecture", "simplify our modules", "find shallow modules", "harden the repo", "gate an unattended agent fix job", or "triage alerts with an agent".
+description: Designs repository structure and module interfaces, and deepens shallow modules where change has become expensive. Use when asked to "design the architecture", "simplify our modules", "find shallow modules", or "where should this code live". For guardrails, CI checks and unattended agent jobs use agent-ready-repo.
 ---
 
 # Codebase Architecture
 
-Decide a TypeScript codebase's structure, improve it where change has become expensive, and make it hold. The target is a codebase a reader can hold in their head: few surfaces, one canonical way to do each job, and behaviour where you would first look for it.
+Decide a TypeScript codebase's structure and improve it where change has become expensive. The target is a codebase a reader can hold in their head: few surfaces, one canonical way to do each job, and behaviour where you would first look for it.
 
-- **IS:** folder structures, module interfaces, request context and middleware pipelines, frontend/backend boundaries; architecture briefs; domain language and decision records; domain-informed deepening; guardrail tooling, CI gates, and agent wayfinding.
-- **IS NOT:** scaffolding a new repo (`scaffold-nextjs` for a Next.js turborepo, `scaffold-cli` for a TypeScript CLI), multi-tenant domain/isolation/routing (`multi-tenant-architecture`), the content of AGENTS.md itself (`agents-md`), a plan for one feature (`planning`), a diff-scoped cleanup pass (`tidy`), structural review of a local diff (`tidy`), a product's own verify CLI, doctor command, and feature map (`app-verification`, call it by name), or an end-to-end agent-readiness build or audit across instructions, verification and CI (`agent-ready-repo`).
+- **IS:** folder structures, module interfaces, request context and middleware pipelines, frontend/backend boundaries; architecture briefs; domain language and decision records; domain-informed deepening.
+- **IS NOT:** scaffolding a new repo (`scaffold-nextjs` for a Next.js turborepo, `scaffold-cli` for a TypeScript CLI), multi-tenant domain/isolation/routing (`multi-tenant-architecture`), the content of AGENTS.md itself (`agents-md`), a plan for one feature (`planning`), a diff-scoped cleanup pass (`tidy`), structural review of a local diff (`tidy`), a product's own verify CLI, doctor command, and feature map (`app-verification`, call it by name), or the checks, markers and docs that make a structure hold (`agent-ready-repo`).
 
 ## Contents
 
@@ -16,7 +16,6 @@ Decide a TypeScript codebase's structure, improve it where change has become exp
 - References
 - Design mode (new codebase)
 - Deepen mode (existing codebase)
-- Harden mode (make it stick)
 - Validation loop
 - Gotchas
 - Related skills
@@ -29,24 +28,23 @@ Pick by the problem, not by the artifact, and say which you picked.
 |------|-------------------|--------|
 | **Design** | Starting a new app, service, or surface, and the structure is not decided yet | An architecture brief |
 | **Deepen** | The code works, but change is expensive: concepts scattered, seams leaking, one idea under three names | Ranked opportunities, then one migrated slice |
-| **Harden** | The structure is decided and keeps decaying, or agents keep doing the wrong thing in this repo | Wired checks, markers, and recipes |
 
-**Modes compose, and running more than one is normal.** Design ends in Harden, because a contract with no check is a suggestion. Deepen ends in Harden, so the new seam cannot decay back. Harden runs alone when the structure is already right and only the enforcement is missing, which is the common case in a repo that agents work in.
+**Design and Deepen both end at enforcement**, because a contract with no check is a suggestion. Name the check here, then run `agent-ready-repo` Harden mode to wire it in the same task when the request covers it ("and make sure it stays that way").
 
-**When two look equally right, prefer Deepen.** "Agents keep using the old pattern" sounds like Harden, but if the cause is one concept living in two places, quarantine only freezes the duplicate: Deepen deletes it and Harden holds the line until that lands. Harden alone is right when the old thing genuinely has to stay.
+**"Agents keep using the old pattern" can be either skill.** If the cause is one concept living in two places, Deepen deletes the duplicate; a guardrail only freezes it. If the old thing has to stay, go straight to `agent-ready-repo`.
 
-**When you cannot write to the repo** (no checkout, read-only request, or a question rather than a change), each mode's output degrades to its plan: the brief, the ranked opportunities, or the named checks with their rungs. Say which checks remain unproven, since none of them are wired.
+**When you cannot write to the repo** (no checkout, read-only request, or a question rather than a change), each mode's output degrades to its plan: the brief or the ranked opportunities, with the named checks marked unproven.
 
-**As simple as possible, no simpler.** Every mode cuts: surfaces in Design, concepts in Deepen, dual paths and dormant config in Harden. The floor does not get cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, observability on anything deployed, and whatever was explicitly asked for. A simplification that reaches one of those is a bug. Where a corner is cut on purpose, mark it with its ceiling and upgrade path rather than leaving the next reader to guess whether it is finished.
+**As simple as possible, no simpler.** Every mode cuts: surfaces in Design, concepts in Deepen. The floor does not get cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, observability on anything deployed, and whatever was explicitly asked for. A simplification that reaches one of those is a bug. Where a corner is cut on purpose, mark it with its ceiling and upgrade path rather than leaving the next reader to guess whether it is finished.
 
 Copy this to track progress, and delete the lines for modes you are not running:
 
 ```text
 Codebase architecture progress:
-- [ ] Modes chosen and stated (Design / Deepen / Harden)
+- [ ] Mode chosen and stated (Design / Deepen)
 - [ ] Design: assumptions stated, repo shape, every contract names its check, brief written
 - [ ] Deepen: git hot spots, glossary, ranked opportunities with paths, one slice migrated
-- [ ] Harden: existing checks surveyed, checks picked by failure, each landed green and proven to bite
+- [ ] Contracts that need a check handed to `agent-ready-repo` Harden mode
 - [ ] Validation loop run for the modes used; evidence recorded, N/A items named
 ```
 
@@ -64,35 +62,14 @@ Load only when the condition applies.
 | [references/brief-conventions.md](references/brief-conventions.md) | Design | Writing the conventions, testing, quality-bar, or rollout and rollback sections of the brief |
 | [references/deepening-existing.md](references/deepening-existing.md) | Deepen | Running Deepen: the steps, opportunity patterns, design it twice, ranking, measuring an agent-facing change, output template |
 | [references/domain-language.md](references/domain-language.md) | Deepen | Writing or fixing a glossary, resolving naming divergence, recording a decision |
-| [references/enforcement-ladder.md](references/enforcement-ladder.md) | Harden | Adding any check to a repo that already violates it |
-| [references/guardrail-tooling.md](references/guardrail-tooling.md) | Harden | Choosing and wiring the actual checks: dead code, duplication, cycles, module and package boundaries, file size, staleness gates |
-| [references/wayfinding.md](references/wayfinding.md) | Harden | Agents cannot find things, or keep re-deriving the same path |
-| [references/contagion-markers.md](references/contagion-markers.md) | Harden | The repo has legacy, generated, dual-path, or deliberately simplified code |
-| [references/verification-tiers.md](references/verification-tiers.md) | Harden | Defining which commands an agent should run, and when |
-| [references/agent-runtime.md](references/agent-runtime.md) | Harden | Configuring the post-edit hook, the permission allowlist, or a job where an agent drafts fixes or triages alerts unattended |
 
 ## Design mode (new codebase)
 
-Load [references/design-mode.md](references/design-mode.md) for the seven steps and the brief template. The shape: question whether each surface needs to exist, state constraints and assumptions, choose the repo shape, define backend module interfaces and request context, set frontend boundaries, plan testing and release in reversible slices, and name the check behind every contract before continuing into Harden mode. Size the brief to the decisions it carries, not to the template.
+Load [references/design-mode.md](references/design-mode.md) for the seven steps and the brief template. The shape: question whether each surface needs to exist, state constraints and assumptions, choose the repo shape, define backend module interfaces and request context, set frontend boundaries, plan testing and release in reversible slices, and name the check behind every contract before handing the contracts to `agent-ready-repo`. Size the brief to the decisions it carries, not to the template.
 
 ## Deepen mode (existing codebase)
 
-Goal: domain-informed deepening, not a rewrite. Load [references/deepening-existing.md](references/deepening-existing.md) for the six steps, opportunity patterns, and output template. The shape: map the domain language and decisions, scope the scan by where git history shows change lands, find opportunities with file paths and check deletion first on each, rank by leverage, migrate one vertical slice, and enforce the new seam before continuing into Harden mode. Design the interface twice for the top candidate only.
-
-## Harden mode (make it stick)
-
-Two halves: **guardrails** stop the wrong thing landing, **wayfinding** makes the right thing cheap to find. Both exist because agents arrive by grep, not by reading docs, so the warning has to live where they land and the rule has to be an exit code rather than a sentence someone might recall.
-
-Reach for the strongest mechanism first: structure, then lint and CI, then prose, then human review; every review comment, incident, or repeated mistake is a missing check ([references/enforcement-ladder.md](references/enforcement-ladder.md)).
-
-Steps 1 to 3 always run. Steps 4 to 6 run only when their condition holds, and a request to add one check stops at step 3. Running all six for every request loads most of the bundle and is the failure this mode is most prone to.
-
-1. **Survey what exists.** Package scripts, CI steps, hook config, lint config, the instruction file, the docs index. Find three things: checks that run locally but do not gate the merge, checks that run in CI but cannot fail (`verification-tiers.md`, "Commands that lie"), and dormant config nobody invokes. Wire the first, fix the second, delete the third ([references/contagion-markers.md](references/contagion-markers.md)).
-2. **Choose checks by the failure they prevent**, never by tool popularity. Categories and tools in [references/guardrail-tooling.md](references/guardrail-tooling.md). Pick the two or three failures this repo actually exhibits; installing the full set at once forces the weakest enforcement rung on all of them.
-3. **Install each check:** pick an enforcement rung for the violations that already exist ([references/enforcement-ladder.md](references/enforcement-ladder.md)), ship it green, then prove it bites (run it, break it on purpose, watch it fail with a message naming the fix, revert). Wire it into both a pre-commit hook and CI.
-4. **Wayfinding** per [references/wayfinding.md](references/wayfinding.md): naming and locality, the add-a-new-X recipe file, the trust-labeled docs index, one canonical instruction file.
-5. **Contagion markers** per [references/contagion-markers.md](references/contagion-markers.md): anything an agent must not copy or must not edit gets a greppable marker at the code site naming what to use instead.
-6. **Runtime ergonomics:** verification tiers in [references/verification-tiers.md](references/verification-tiers.md); session hooks, the permission allowlist, unattended fix jobs, and alert triage in [references/agent-runtime.md](references/agent-runtime.md); review gating at rung 4 of the enforcement order.
+Goal: domain-informed deepening, not a rewrite. Load [references/deepening-existing.md](references/deepening-existing.md) for the six steps, opportunity patterns, and output template. The shape: map the domain language and decisions, scope the scan by where git history shows change lands, find opportunities with file paths and check deletion first on each, rank by leverage, migrate one vertical slice, and enforce the new seam through `agent-ready-repo` Harden mode. Design the interface twice for the top candidate only.
 
 ## Validation loop
 
@@ -102,15 +79,11 @@ Run the items matching the modes you ran, and record results in the output. Each
 2. **Enforceability** (all): every contract names its lint rule, type check, or test. Evidence: an enforcement note per contract, and for any check actually installed, the pass, then fail on a deliberate violation, then pass after revert.
 3. **Operability** (Design): per deployable surface, health checks, a rollback path, and observability that shows slow or stuck (p95/p99 latency per route; queue depth and oldest-job age per job type). Slow, retryable, or third-party work runs as a durable job whose state is a row in the app's existing database, not a new queue or store; call modules directly and use an event only when the caller must neither wait for nor know the consumer ([references/distributed-correctness.md](references/distributed-correctness.md)). Every automated job has a killswitch that needs no deploy; every feature states whether it fails open or closed when a dependency is down. Evidence: the rollout section names each; an event or queue between modules names why a direct call would not do.
 4. **Quality gates** (whenever code changed): the repo's lint, type-check, and targeted tests (`pnpm lint`, `pnpm check-types`, `pnpm --filter <pkg> test` or equivalents). Evidence: passing output, quoted.
-5. **CI and local agree** (Harden): the CI step invokes the same umbrella command a developer runs, or the difference is deliberate and stated.
-6. **No dangling pointers, and a recipe works cold** (Harden): a grep proving every path named in the docs index and instruction file exists, plus a fresh-context agent following one add-a-new-X recipe end to end with no further guidance.
-7. **Net simplicity** (all): the result leaves a reader less to hold, not more. Evidence: the net change in files, surfaces, and exported names, with every increase named and paid for by what it removed elsewhere; plus, for each layer, port, or indirection introduced, the second caller or implementation that made it real. An architecture pass that only adds has failed this check even when every other item passes.
+5. **Net simplicity** (all): the result leaves a reader less to hold, not more. Evidence: the net change in files, surfaces, and exported names, with every increase named and paid for by what it removed elsewhere; plus, for each layer, port, or indirection introduced, the second caller or implementation that made it real. An architecture pass that only adds has failed this check even when every other item passes.
 
 On failure: fix the brief, the conventions, or the wiring, then re-run the loop.
 
 ## Gotchas
-
-Harden-mode gotchas live in the reference each step loads (`guardrail-tooling.md`, `enforcement-ladder.md`, `contagion-markers.md`, `verification-tiers.md`, `wayfinding.md`).
 
 - Microservices for a team under 5 buy a deploy pipeline, contract versioning, and an on-call surface per service. Start with a modular monorepo; split when a boundary is proven by team or scale pressure.
 - App-level deps in a monorepo's root `package.json` hoist silently, so an app builds locally and breaks when deployed alone. Each app owns its deps.
@@ -124,12 +97,13 @@ Harden-mode gotchas live in the reference each step loads (`guardrail-tooling.md
 
 ## Related skills
 
-- `agents-md`: the AGENTS.md / CLAUDE.md file itself. This skill owns the checks and docs tree that file points at; a rule a linter can enforce goes here as an exit code, not there as prose.
-- `tidy`: review and diff-scoped cleanup, which Harden's guardrails keep small.
+- `agents-md`: the AGENTS.md / CLAUDE.md file itself. This skill decides the structure that file describes.
+- `agent-ready-repo`: the lint rules, CI gates, legacy markers, recipes and agent jobs that keep a decided structure from decaying. Design and Deepen both end by handing it their contracts.
+- `tidy`: review and diff-scoped cleanup.
 - `planning`: a plan for one feature; architecture briefs from Design mode feed into it.
 - `scaffold-nextjs`, `scaffold-cli`: creating the repo this skill then structures.
 - `multi-tenant-architecture`: tenant identification, isolation, and routing; this skill supplies the module layout underneath.
 - `dx-audit`: the developer-facing surface a package ships outward; `api-design.md` here covers only the contract shape.
-- `app-verification`: builds and maintains the verify CLI, doctor command, and feature map a repo runs itself with; this skill's Harden mode wires the CI checks that harness's own scripts and fixtures should pass. Call it by name.
+- `app-verification`: builds and maintains the verify CLI, doctor command, and feature map a repo runs itself with. Call it by name.
 
 Maintenance only: `evals/evals.json` and `evals/evaluation-scenarios.md` hold regression scenarios for changes to this skill; neither loads during a user task.

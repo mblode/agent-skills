@@ -105,7 +105,7 @@ gh api "repos/{owner}/{repo}/pulls/{pr}/comments/{comment_database_id}/replies" 
   -f body="Done: fixed in latest push."
 ```
 
-`comment_database_id` is the `databaseId` of the thread's last comment (reply to the most recent message).
+`comment_database_id` is the `databaseId` of the thread's first comment; GitHub does not support replying to a reply's ID.
 
 GraphQL alternative (use if REST fails):
 

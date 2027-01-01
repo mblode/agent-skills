@@ -10,6 +10,7 @@ Turn "this feels off" into a named cause, then make the smallest fix that addres
 - ["It's janky / drops frames"](#its-janky--drops-frames)
 - ["It jumps / snaps / shifts"](#it-jumps--snaps--shifts)
 - ["It fires when it shouldn't / flickers"](#it-fires-when-it-shouldnt--flickers)
+- [Interruption sweep](#interruption-sweep)
 - [When no row matches](#when-no-row-matches)
 
 ## The loop
@@ -74,6 +75,25 @@ If it janks only sometimes (on open, on the first run, during navigation, while 
 | Hover states firing on phones | Touch taps trigger phantom hovers. Gate with `@media (hover: hover) and (pointer: fine)`. |
 | Every tooltip in a row animates as the cursor sweeps | Once one tooltip is open, siblings open with no delay and no animation (Base UI exposes `data-instant`; set `transition-duration: 0ms` on it). |
 | Animation replays every time it scrolls into view or on back-navigation | Intro and reveal animations run once. Unobserve after firing or persist a has-played flag. |
+
+## Interruption sweep
+
+For "it jumps when I click fast", or to check every animation a user can re-trigger. Slow playback to 10-25% so the midpoint is easy to hit, then run each one through four interruptions in a browser:
+
+1. **Reverse at the midpoint.** Open, then close at about half way. It turns around from where it is. A jump to either end means the new animation starts from the target value, not the on-screen one.
+2. **Repeat the trigger quickly,** five times. The final state matches the last input, and nothing queues up and plays afterwards.
+3. **Click something else mid-animation.** The click lands. An exiting overlay that still takes pointer events swallows it.
+4. **Grab it mid-flight,** if it can be dragged. It stops under the pointer and keeps its velocity on release.
+
+| Result | Fix |
+| --- | --- |
+| Restarts from zero | Replace keyframes with a CSS transition or a spring, both of which retarget |
+| Jumps to an end, then animates | Read the current computed transform and start there; in Motion, animate the existing motion value instead of setting `initial` again |
+| Ends in the wrong state | Drive state from the last input, and cancel the old `setTimeout` or `.finished` handler before starting the next |
+| Ignores input until it finishes | Drop the "is animating" guard; set `pointer-events: none` on the exiting layer |
+| Old and new copies overlap | Give the element a stable `key` so the exit reverses instead of a second copy mounting |
+
+Retest the same interruption after each fix, at slow and full speed, and once with reduced motion on.
 
 ## When no row matches
 

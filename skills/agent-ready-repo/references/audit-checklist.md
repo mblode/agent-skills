@@ -30,27 +30,27 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 
 | # | Rule | Check | Owner |
 |---|---|---|---|
-| 1.1 | One place per noun | AGENTS.md or a generator names where each kind of thing lives | `codebase-architecture` `wayfinding.md` |
+| 1.1 | One place per noun | AGENTS.md or a generator names where each kind of thing lives | `references/wayfinding.md` |
 | 1.2 | One name everywhere | Folder, package and deploy target share a name; the generator rejects a bad one with the fix (P9) | `build-playbook.md` |
 | 1.3 | Registries match folders | A check fails when a registry and the folders disagree (P6) | `build-playbook.md` |
-| 1.4 | Boundaries on the import graph | Lint bans cross-layer imports (web to database, router to ORM, service to framework) (P3) | `codebase-architecture` `guardrail-tooling.md` |
-| 1.5 | One paved path | AGENTS.md names one reference module or a generator walks it | `codebase-architecture` `wayfinding.md` |
+| 1.4 | Boundaries on the import graph | Lint bans cross-layer imports (web to database, router to ORM, service to framework) (P3) | `references/guardrail-tooling.md` |
+| 1.5 | One paved path | AGENTS.md names one reference module or a generator walks it | `references/wayfinding.md` |
 | 1.6 | No history comments | `rg -n -i -e "per review" -e workaround -e "as discussed" -g "*.ts" -g "*.tsx"` returns nothing, or each hit states a current constraint | `codebase-architecture` |
-| 1.7 | Legacy is fenced | Legacy or imported code carries a marker or per-rule ceilings, never a folder-wide exception (P5) | `codebase-architecture` `contagion-markers.md` |
+| 1.7 | Legacy is fenced | Legacy or imported code carries a marker or per-rule ceilings, never a folder-wide exception (P5) | `references/contagion-markers.md` |
 
 ## 2. Enforcement ladder
 
 | # | Rule | Check | Owner |
 |---|---|---|---|
-| 2.1 | One command runs every static gate | `check` exits 0 on main and reports every failure in one run (P1) | `codebase-architecture` `verification-tiers.md` |
-| 2.2 | Gates fire at edit, push and CI | Post-edit hook, pre-push hook and a blocking CI check all present (P7, P11) | `codebase-architecture` `agent-runtime.md` |
+| 2.1 | One command runs every static gate | `check` exits 0 on main and reports every failure in one run (P1) | `references/verification-tiers.md` |
+| 2.2 | Gates fire at edit, push and CI | Post-edit hook, pre-push hook and a blocking CI check all present (P7, P11) | `references/agent-runtime.md` |
 | 2.3 | Diagnostics name the fix | Every custom lint and guard message says what to use instead | `references/diagnostics.md` |
-| 2.4 | Rules bite | A planted violation fails with its message; revert passes | `codebase-architecture` `enforcement-ladder.md` |
+| 2.4 | Rules bite | A planted violation fails with its message; revert passes | `references/enforcement-ladder.md` |
 | 2.5 | No prose duplicates a check | No AGENTS.md line restates a lint rule, type or test | `agents-md` |
 | 2.6 | Exception lists only shrink | Adding an entry to any exception list fails; a stale entry fails (P5) | `build-playbook.md` |
 | 2.7 | Exceptions carry reasons | Every entry or override has a reason, and a date or PR when temporary | `build-playbook.md` |
-| 2.8 | Dead code gated | knip or equivalent clean; ignores are a shrink-only list (P2) | `codebase-architecture` `guardrail-tooling.md` |
-| 2.9 | Size capped | A file over the cap fails; existing ones are listed per file (P4) | `codebase-architecture` `guardrail-tooling.md` |
+| 2.8 | Dead code gated | knip or equivalent clean; ignores are a shrink-only list (P2) | `references/guardrail-tooling.md` |
+| 2.9 | Size capped | A file over the cap fails; existing ones are listed per file (P4) | `references/guardrail-tooling.md` |
 
 ## 3. Laws and repo promises
 
@@ -85,9 +85,9 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 | 5.3 | Shared headings | Nested AGENTS.md files use one heading set including `Verify` (P8) | `build-playbook.md` |
 | 5.4 | Rules name checks | Each rule names its enforcing check, or is marked as prose to promote | `build-playbook.md` |
 | 5.5 | Review aims at over-production | `REVIEW.md` blocks one-caller abstractions, duplicates, mock-asserting tests and widened exceptions (P12) | `tidy` |
-| 5.6 | Docs index | Trust labels and consult-when lines; every path resolves | `codebase-architecture` `wayfinding.md` |
+| 5.6 | Docs index | Trust labels and consult-when lines; every path resolves | `references/wayfinding.md` |
 | 5.7 | Lessons written back | A dated lessons log exists and has entries in the last month | `build-playbook.md` |
-| 5.8 | Setup is one script | `setup.sh` is idempotent and every agent's session start calls it (P7) | `codebase-architecture` `agent-runtime.md` |
+| 5.8 | Setup is one script | `setup.sh` is idempotent and every agent's session start calls it (P7) | `references/agent-runtime.md` |
 
 ## 6. Skills
 
@@ -115,7 +115,7 @@ Run each row against the repo's default branch in a clean worktree. Evidence is 
 |---|---|---|---|
 | 8.1 | Strict compiler | The base tsconfig has the flags in P2 | `build-playbook.md` |
 | 8.2 | One package manager per toolchain | A guard names the replacement for any competing manager or runner (P6). | `build-playbook.md` |
-| 8.3 | Env in one place | Runtime code reads env only through `env.ts`; `.env.example` lists every key | `codebase-architecture` `guardrail-tooling.md` |
+| 8.3 | Env in one place | Runtime code reads env only through `env.ts`; `.env.example` lists every key | `references/guardrail-tooling.md` |
 | 8.4 | Pins have reasons | Every override, pin and patch has a written reason (P6) | `build-playbook.md` |
 | 8.5 | Migrations immutable | CI fails an edit to a shipped migration (P6) | `build-playbook.md` |
 

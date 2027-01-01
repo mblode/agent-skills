@@ -20,3 +20,8 @@ Provenance for `skills/ui-animation`. Never loads during a task.
 
 - Word reveals timed to spoken cadence, from [gobacktobasics.com/bts](https://gobacktobasics.com/bts): the page reveals Scorsese's line at 120ms a word with an extra 400ms after the comma (read from the inline `animation-delay` values), matched to his GQ interview audio. That one measurement gives the principle and the comma pause of about three beats in `references/contextual-animations.md`. The 80-120ms beat keeps this skill's earlier 80ms; the five-beat full-stop pause is a starting value to tune, not a measurement. The old `key={word}` example, which collides on repeated words, was fixed in the same edit.
 - "I will not animate icons": the flair-icon anti-pattern in SKILL.md and the illustration-only scope on ambient loops in `references/svg-animation.md`. The reason is the existing frequency rule, so it stands without the site. The icon swap stays, because it reports a state change.
+
+## 2027-01 mode table
+
+- One skill with named modes, from Emil Kowalski's [skills changelog](https://aiforui.dev/skills/changelog) (2.0, January 2027), which folded six motion skills into one. This skill already covered review, find, performance and measure; the removal and interruption sweeps were the gaps. Both are written here from this skill's own rules, not copied from `remove-animations` or `interrupt-ui`.
+- Motion 14.2 acceleration: the same changelog, checked against [Motion's CHANGELOG](https://github.com/motiondivision/motion/blob/main/CHANGELOG.md) (14.2.0 "Hardware accelerated independent transforms"; 15.0.0 runs them on the main thread when `onUpdate` is defined).

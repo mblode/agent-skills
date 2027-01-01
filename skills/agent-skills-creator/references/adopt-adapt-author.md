@@ -53,10 +53,6 @@ A rejection is worth more later than an adoption. The next agent, or you in six 
 Two forms, both fine:
 
 - **Machine-readable, for vendored files.** A `skills-lock.json` beside the bundle, pinning each vendored skill's upstream source and a content hash, so drift is detectable rather than assumed.
-- **Prose, for derivations.** A short `## Sources` section in the skill that names what it drew on, what it took, and what it left. Put it in the file, not only in the commit message: the next repo is cloned from a copy, not from the history, so anything that lives only in a commit message does not travel.
+- **Prose, for derivations.** A short source note that names what the skill drew on, what it took, and what it left. Keep it in a tracked file outside the skill folder (`maintenance/sources/<skill>.md` in this collection), so it never loads during a task, and not only in the commit message, which nobody evaluating the next candidate will read.
 
 Record the reason, not just the verdict. "Rejected: teaches craft the model already has" and "Rejected: depends on six siblings we did not take" lead to different decisions next time.
-
-## Sources
-
-Vercel, [State of agent skills](https://vercel.com/blog/state-of-agent-skills), September 25, 2026: extends the existing author-over-adopt guidance with organization policy, ownership checks before authoring, and job portability. Its effectiveness and code-maintenance arguments inform the retention and evaluation guidance. Registry statistics are omitted because installs do not establish quality.

@@ -6,6 +6,7 @@
 - [3. What easing should it use?](#3-what-easing-should-it-use)
 - [4. How fast should it be?](#4-how-fast-should-it-be)
 - [Finding opportunities: where motion is missing](#finding-opportunities-where-motion-is-missing)
+- [Removal sweep: where motion should go](#removal-sweep-where-motion-should-go)
 
 Answer these four questions in order before writing animation code. SKILL.md carries the duration table, the named curves, and the pattern-to-recipe map; this file is the reasoning that picks between them.
 
@@ -88,3 +89,21 @@ Sweep these seam classes. The skill is done sweeping when each has either yielde
 The last row is where the delight budget lives, and it is the only tier where bounce, generous stagger, or a longer beat are welcome.
 
 **Report both halves.** A discovery pass caps at five to seven suggestions ordered by leverage, each with `file:line`, what happens today, the named purpose, the frequency tier, and exact values (property, duration, curve) from the SKILL.md easing and transition tables, closing with the single highest-leverage one; and it must also list two to five places deliberately *not* suggested, each naming the question that killed it ("command palette open/close: keyboard-initiated, 100+/day, never animate"). The rejected list is what separates a discovery pass from an animation wishlist. Where the interface is already close to right, saying so is the correct result, not a failure.
+
+## Removal sweep: where motion should go
+
+The reverse of the sweep above: start from every animation that exists and make each one earn its place. Inventory them first (`transition`, `animate-`, `@keyframes`, `motion.`, `useSpring`, `.animate(`, `data-aos`), one row per pattern with its trigger and how often a user meets it.
+
+| Found | Do |
+|---|---|
+| Motion on a keyboard action (shortcut, command palette, arrow-key highlight) | Remove it; the highlight moves on keydown |
+| Hover, menu, or tab motion met tens of times a day | Remove it, or keep a brief exit fade only |
+| Fade-in or slide-up on every section, on mount, or above the fold | Remove it; content is there when the page is |
+| A loop or icon wiggle that reports no state | Remove it |
+| Container and children both animating in | Keep one |
+| The only feedback for a press, a save, or an error | Keep it, or replace it with an instant state change. Never leave the action silent |
+| Motion that shows where a surface came from or went | Keep it; shorten it if it runs over the duration table |
+
+Delete the code that only served the motion too: wrappers, `AnimatePresence`, variants, `will-change`, timers, and the dependency if nothing else imports it. Before deleting an exit, check what waits on it: an `onAnimationComplete`, `onExitComplete`, or `transitionend` handler that unmounts, navigates, or moves focus stops firing with the animation, so call that work directly.
+
+Report what was removed, what was kept and the purpose that saved it. Remove only when the request asked for the change; a question ("is this over-animated?") gets the table.

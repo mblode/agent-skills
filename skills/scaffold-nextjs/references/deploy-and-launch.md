@@ -18,8 +18,10 @@ git init
 git add -A
 git commit -m "initial commit"
 git branch -M main
-gh repo create {{repo}} --public --source=. --remote=origin --push
+gh repo create {{repo}} --private --source=. --remote=origin --push
 ```
+
+Use `--public` only when the user asked for a public repo. If they have not asked for a remote or a deployment, confirm before creating the repo or running `vercel --prod`.
 
 Creates the repo and pushes in one step via the GitHub CLI (`gh`). If `gh` is unavailable:
 
@@ -136,11 +138,11 @@ After deployment, run these skills in order:
 After all phases, verify:
 
 - [ ] `pnpm run dev` starts from project root (turbo runs apps/web) and the dev overlay reports no instant-navigation insight on the home route
-- [ ] `pnpm run build` succeeds with no errors, and `pnpm --filter web start` serves the production build (kill anything on port 3000 first; `next start` on a taken port fails silently while the old server keeps answering)
+- [ ] `pnpm run build` succeeds with no errors, and `pnpm --filter web start` serves the production build (use a free port with `next start -p <port>` and confirm the server answering is this build: on a taken port the old server keeps answering. Stop only processes you started)
 - [ ] `pnpm run check` passes lint, format, and type checks from the root
 - [ ] `pnpm exec lefthook run pre-commit --all-files` passes from the root
 - [ ] The root holds the only `pnpm-lock.yaml` and `pnpm-workspace.yaml`: none in `apps/web/`, and no `package-lock.json` anywhere
-- [ ] The CI workflow ran green on the first pull request
+- [ ] The CI workflow ran green on the pushed commit
 - [ ] `apps/web/AGENTS.md` ends with the Next-managed `nextjs-agent-rules` block (written on the first `next dev` from a coding agent) and is committed; any duplicate `apps/web/CLAUDE.md` wrapper is removed; the Phase 5.1 Instant Navigations and design-system lint sections (including `ultracite fix` / `ultracite fix --codex`) are present outside those markers
 - [ ] `babel-plugin-react-compiler` is not in `apps/web/package.json`; `ultracite` (≥ 7.12), `oxlint` (≥ 1.80), `oxfmt`, `lefthook`, and `@shadcn/lint` are pinned, not `latest`
 - [ ] `apps/web/oxlint.config.ts` extends `ultracite/oxlint/{core,next,react,shadcn}` (framework order may vary) and hoists `jsPlugins: shadcn.jsPlugins`. It does not use a hand-rolled `jsPlugins: ["@shadcn/lint"]` plus starter-only `no-restyle` block. `shadcn/no-restyle` stays off for `**/components/ui/**` via the preset (or a matching override when `aliases.ui` is a different path)

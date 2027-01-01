@@ -8,11 +8,11 @@ tags: kerning, tracking, metrics, optical, letter-spacing
 
 Use the font's built-in kern tables (metrics kerning), not optical kerning: quality fonts ship crafted kern pairs. Adjust overall tracking (letter-spacing) before individual pairs. Reserve manual kerning for large display type and logos.
 
-**Incorrect (optical kerning or excessive manual adjustment):**
+**Incorrect (kerning disabled, or excessive manual adjustment):**
 
 ```css
 body {
-  font-kerning: auto; /* may not use metrics */
+  font-kerning: none; /* drops the font's kern pairs */
 }
 
 /* Over-kerning body text */
@@ -25,7 +25,7 @@ body {
 
 ```css
 body {
-  font-kerning: normal; /* use font's built-in kern tables */
+  font-kerning: normal; /* forces the built-in kern tables on; the default `auto` is not a defect */
 }
 
 /* If large heading spacing feels off, adjust tracking first */

@@ -34,11 +34,11 @@ Before any of this, ask whether each surface needs to exist. A module, service, 
    - Unit tests stay DB-free; integration/E2E run in parallel with dynamically generated IDs so runs never collide on fixtures.
    - Release in small, complete, reversible vertical slices with a rollback plan per change.
    - A slice is complete only when reliability, error paths, observability, and user-facing states are covered; deferring them to a polish pass is how they never ship.
-7. Every contract in the brief names the lint rule, type check, or test that catches its violation, then continue into Harden mode to wire them.
+7. Every contract in the brief names the lint rule, type check, or test that catches its violation, then hand them to `agent-ready-repo` Harden mode to wire.
 
 ## Output template
 
-Design mode produces this brief. Deepen mode's ranked-opportunity template is in `deepening-existing.md`. Harden mode's output is the wiring itself plus the validation loop's evidence, not a document.
+Design mode produces this brief. Deepen mode's ranked-opportunity template is in `deepening-existing.md`.
 
 ```markdown
 # Architecture brief

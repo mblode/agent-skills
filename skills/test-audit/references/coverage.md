@@ -29,13 +29,16 @@ When the repo sets coverage thresholds in config, the budget cannot be looser th
 Aggregate coverage hides a file that lost its only test. Compare per production file:
 
 ```bash
-# Vitest, Jest, and c8 json-summary: print files whose line coverage fell by more than 2 points
+# Vitest, Jest, and c8 json-summary: print files whose line or branch coverage fell by more than 2 points
 node -e '
 const [a, b] = process.argv.slice(1).map((f) => require(require("path").resolve(f)));
 for (const [file, m] of Object.entries(a)) {
-  if (file === "total" || !b[file]) continue;
-  const d = b[file].lines.pct - m.lines.pct;
-  if (d < -2) console.log(d.toFixed(1).padStart(6), file);
+  if (file === "total") continue;
+  if (!b[file]) { console.log("missing from new run:", file); continue; }
+  for (const kind of ["lines", "branches"]) {
+    const d = b[file][kind].pct - m[kind].pct;
+    if (d < -2) console.log(d.toFixed(1).padStart(6), kind, file);
+  }
 }' baseline-summary.json coverage/coverage-summary.json
 ```
 
@@ -59,11 +62,11 @@ For a broader signal, run the repo's mutation tool on the touched files only, be
 
 ## Counting tests
 
-Count declarations with the runner's own listing where one exists, since a grep misses table rows and dynamic cases:
+Count cases with the runner's own listing where one exists, since a grep misses table rows and dynamic cases. The listing shows one entry per table row, so when measuring a declaration target count each table once:
 
 - Vitest: `vitest list --json`
 - Jest: `jest --listTests` for files; declarations via `--json` on a run
 - pytest: `pytest --collect-only -q`
 - Go: `go test -list '.*' ./...`
 
-Count test and support lines with `git ls-files` filtered to test paths piped into `wc -l`, so generated and ignored files stay out.
+Count test and support lines with `git ls-files -z -- <test paths> | xargs -0 cat | wc -l`, so generated and ignored files stay out. Piping the file list straight into `wc -l` counts files.
